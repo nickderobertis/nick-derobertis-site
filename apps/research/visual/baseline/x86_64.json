@@ -8,7 +8,7 @@
         "state": "empty",
         "viewport": "desktop"
       },
-      "hash": "f88f28edb2771a8e1e8118c07d94c0c67debb16f3edbeede1091ed7b4d10bc60"
+      "hash": "94e50fe4f8c6123fb034181949bd0c1b83cf258ea996766b052a0b4b16f92fa3"
     },
     {
       "name": "research",
@@ -17,7 +17,7 @@
         "state": "empty",
         "viewport": "mobile"
       },
-      "hash": "a6073665a420d42d8dfdbb25f831641018bac6063efc84da09b018b5a5aceb42"
+      "hash": "347d963b0dc3b0b1ec0d00b3140f8f3da369732ace8505efa2fdb3de7b5e5dcc"
     },
     {
       "name": "research",
@@ -26,7 +26,7 @@
         "state": "empty",
         "viewport": "tablet"
       },
-      "hash": "70994a49f723714165f2397c1a812b97f23a1a858479e254041ecf9e14b8a8ad"
+      "hash": "ccb077a2f4a061de4b9e697a1cb2a4f1cb8136b51a98c2bf93a683b3c17b920c"
     },
     {
       "name": "research",
@@ -35,7 +35,7 @@
         "state": "error",
         "viewport": "desktop"
       },
-      "hash": "6ca15677b33f6005d42b677091ec0fd59cc11f132dda22117c0d5aecbc550e7b"
+      "hash": "4a19d29dade7c6e80b52d6347e5d52e68dabbd99f5336e5b80ed3533cb873112"
     },
     {
       "name": "research",
@@ -44,7 +44,7 @@
         "state": "error",
         "viewport": "mobile"
       },
-      "hash": "ca8af6357ef57dc07ad01116b6d18ae76f3c902952be21898dc58cf363a53170"
+      "hash": "5cfa87b528d963025fb25563e7cfdfe7150f8808b0144c3d9dd38e939fc7a617"
     },
     {
       "name": "research",
@@ -53,7 +53,7 @@
         "state": "error",
         "viewport": "tablet"
       },
-      "hash": "482ce448c5b72afafaf7d12a5e79e0ef5c92a0e3e3901b096f655e320978fd7e"
+      "hash": "55f948e0d911e739beebec3a7ab9079841da24d82f0f600f88c67b7f4cf33801"
     },
     {
       "name": "research",
@@ -62,7 +62,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "a26979e531f981dc17b6e97fd9eb57f96350f5f3b22c4895c43a1751e2200a92"
+      "hash": "15c1812cca7c736e9ec5cf26dcb14268eb5615c7b958daf6f74eafb7e2292839"
     },
     {
       "name": "research",
@@ -71,7 +71,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "7043362ee517fde252dd2c1168c01f6836aaaec61b0cc40358ebb1ee61667f63"
+      "hash": "531c1f71639068cfde7db907ffddfab0ed61180bc69c3af5f55017b9b855fc88"
     },
     {
       "name": "research",
@@ -80,7 +80,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "6f9db475e4af4e2b7341d0b1103a61a1fd88bdb9976d29adb90aa21ef9abf090"
+      "hash": "63d874ef14f712c6ab2e222b40d26dce4378bc182ebe4953d38e66a7624c5048"
     },
     {
       "name": "research",
@@ -89,7 +89,7 @@
         "state": "empty",
         "viewport": "desktop"
       },
-      "hash": "592539c221ab2d9cdf50269679b195e2e92e1f72124978c5aad51b906f86328e"
+      "hash": "39eee20e5f53db21a4869516833fa35fa0bcbadf093632885921334f64bb8aa1"
     },
     {
       "name": "research",
@@ -98,7 +98,7 @@
         "state": "empty",
         "viewport": "mobile"
       },
-      "hash": "71fa5b1a961cd9c602541284e7afecbeb5bb67f20e7e7d65df868a24cb58c704"
+      "hash": "8888f8f30097ffd42e5d694343e784eb49c9b06430aab1032825a08409340afc"
     },
     {
       "name": "research",
@@ -107,7 +107,7 @@
         "state": "empty",
         "viewport": "tablet"
       },
-      "hash": "69b09af58bf828ca1df940c21fe43bdd814c368d8f5b0cbea2c9508f671d445f"
+      "hash": "5e9abb319825510ee085947b93a186166a3b874d9037a53957daa0a18ba775bf"
     },
     {
       "name": "research",
@@ -116,7 +116,7 @@
         "state": "error",
         "viewport": "desktop"
       },
-      "hash": "ffb07c295c6e20884121aa60f73592785e107f5f27989e9d402264c8916d53e4"
+      "hash": "ec34bfabdf8fe9cde377faa80009e50d47dd3d7979d15e67b46491b07e3560c8"
     },
     {
       "name": "research",
@@ -125,7 +125,7 @@
         "state": "error",
         "viewport": "mobile"
       },
-      "hash": "90c428988952865b00ea85056c204d56d09ef0e7425ff797948b0dcb23be77e7"
+      "hash": "698144c0e1511fd51da850d3f37ffcce8b6ba2835217e7631a1d8fcc998d3268"
     },
     {
       "name": "research",
@@ -134,7 +134,7 @@
         "state": "error",
         "viewport": "tablet"
       },
-      "hash": "b8c24e83c4e0f6853e2e256ed1af7bf22373a78140ae99799f3de2f4e2eb129b"
+      "hash": "a108c90723a5e6a46d34c6b1a788c042c2a45c9ac8727e5a97332caa938cf8c8"
     },
     {
       "name": "research",
@@ -143,7 +143,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "dfc7f4f6080c864bce546e26417193814a8cde9d290399e28d9c13cc128ecf30"
+      "hash": "998ef931471e557ec2d56699e6ca1899828994a720805f01ce8471953f9f55fb"
     },
     {
       "name": "research",
@@ -152,7 +152,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "eeeda5e13958bf76361081ba7b0c642703df94e0e3d8be27fbb28ce5400d74dc"
+      "hash": "2dcfbb47193177e748ba86dae5215f099eaee963bc33a05503e5aa8ffa42df1f"
     },
     {
       "name": "research",
@@ -161,7 +161,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "6cd46797ba29814da779179e9c6b3fb8b10064d402d31d11b92d016ad98c227c"
+      "hash": "665365b84a3ffd3320d521519674ee897ffdfe6c311787863ce96f55741bd181"
     },
     {
       "name": "research",
@@ -170,7 +170,7 @@
         "state": "loading",
         "viewport": "desktop"
       },
-      "hash": "93396c54d6b22f055bfba414a0ae8efbad0e5208c8d2607ff70701cdb49daf50"
+      "hash": "43aaaf71b79ea70bcec69a00b2f280cb0367e156739b4f17b8a6f8de10ac415c"
     },
     {
       "name": "research",
@@ -179,7 +179,7 @@
         "state": "loading",
         "viewport": "mobile"
       },
-      "hash": "7af125d36afd9242c7014e7d0ca33303a4088dd22635190512199fe335b6d368"
+      "hash": "d5c220cc6d290f3ffa6aa6e6682b82f74fea9002d6c0a5f741692dfcc1d59a08"
     },
     {
       "name": "research",
@@ -188,7 +188,7 @@
         "state": "loading",
         "viewport": "tablet"
       },
-      "hash": "d5a3039027f312def064955890e4829e5f2124a03866232babdf46742ef90074"
+      "hash": "6dc6729e8891630c9453c01f3446e4af4d3ada39dbdf50d6070a26a29f6190e3"
     }
   ]
 }
