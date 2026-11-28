@@ -231,6 +231,34 @@ describe("the Pages-base site server", () => {
     );
   });
 
+  it("serves every image type the optimization pipeline writes as that image type", async () => {
+    const root = await artifact();
+    const images = {
+      "banner-640.avif": "image/avif",
+      "banner-640.webp": "image/webp",
+      "banner-1920.jpg": "image/jpeg",
+      "portrait.jpeg": "image/jpeg",
+      "cover-1920.png": "image/png",
+      "logo.svg": "image/svg+xml",
+    };
+    await Promise.all(
+      Object.keys(images).map((file) =>
+        writeFile(join(root, "remotes/bio", file), "bytes"),
+      ),
+    );
+    const origin = await serve({ root });
+
+    const served = await Promise.all(
+      Object.keys(images).map(async (file) => [
+        file,
+        (await fetch(`${origin}${base}/remotes/bio/${file}`)).headers.get(
+          "content-type",
+        ),
+      ]),
+    );
+    expect(Object.fromEntries(served)).toEqual(images);
+  });
+
   it("empties a list domain as a list rather than as research's envelope", async () => {
     const root = await artifact();
     const origin = await serve({ root });

@@ -5,6 +5,7 @@ import { NxAppRspackPlugin } from "@nx/rspack/app-plugin.js";
 import { NxReactRspackPlugin } from "@nx/rspack/react-plugin.js";
 import type { Compiler } from "@rspack/core";
 import { consumeFederatedTypes, FederatedTypesPlugin } from "./federated-types";
+import { ImageAssetsPlugin } from "./image-assets";
 import { PublishedFragmentPlugin } from "./published-fragment";
 import { type RemoteProject, remoteRegistry } from "./remote-registry";
 import { isDevelopmentBuild, withDevelopmentOverrides } from "./rspack-dev";
@@ -204,6 +205,7 @@ export function remoteConfig(name: string, options: RemoteOptions = {}) {
           runtimeChunk: false,
         }),
         new SeparateExposedChunksPlugin(),
+        new ImageAssetsPlugin(),
         new NxReactRspackPlugin(),
         // llmlint: ignore[changed_behavior_has_e2e] Each app's ownership.spec.ts drives its published remote through standalone and host-composed browser boundaries, and the feature journey specs cover their happy and recovery states.
         new PublishedFragmentPlugin(name),

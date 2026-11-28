@@ -6,6 +6,7 @@ import type { Locator, Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 import { validatePagesBase } from "@site/artifact-contracts";
 import { createSiteServer } from "@site/e2e-fixtures";
+import { captureContentTypes } from "./content-types.ts";
 
 // The Pages base has exactly one source, libs/data-access-core/src/site.config.json,
 // and a capture that restated it would serve every remote from a prefix the
@@ -94,14 +95,7 @@ export async function captureVisualSuite(
   );
   const server = createSiteServer({
     base: pagesBase,
-    contentTypes: {
-      ".css": "text/css; charset=utf-8",
-      ".html": "text/html; charset=utf-8",
-      ".js": "text/javascript; charset=utf-8",
-      ".json": "application/json; charset=utf-8",
-      ".png": "image/png",
-      ".svg": "image/svg+xml",
-    },
+    contentTypes: captureContentTypes,
     // A `loading` capture must still show its skeleton when the shot is taken, so
     // the steered domain stays pending well past the capture itself.
     dataLoadingMs: 5_000,

@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { createElement, type JSX } from "react";
 import { classNames } from "./class-names";
 
 /**
@@ -39,26 +39,24 @@ export function ResponsiveImage({
   priority = false,
   className,
 }: ResponsiveImageProps): JSX.Element {
-  return (
-    <picture className={classNames("responsive-image", className)}>
-      {image.sources.map((source) => (
-        <source
-          key={source.type}
-          type={source.type}
-          srcSet={source.srcSet}
-          sizes={sizes}
-        />
-      ))}
-      <img
-        src={image.src}
-        width={image.width}
-        height={image.height}
-        alt={alt}
-        sizes={sizes}
-        decoding="async"
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
-      />
-    </picture>
+  // createElement, as every primitive here is written: JSX would pull the
+  // automatic runtime into the design system's share, which every remote's
+  // eager entry carries.
+  return createElement(
+    "picture",
+    { className: classNames("responsive-image", className) },
+    ...image.sources.map(({ type, srcSet }) =>
+      createElement("source", { key: type, type, srcSet, sizes }),
+    ),
+    createElement("img", {
+      src: image.src,
+      width: image.width,
+      height: image.height,
+      alt,
+      sizes,
+      decoding: "async",
+      loading: priority ? "eager" : "lazy",
+      fetchPriority: priority ? "high" : undefined,
+    }),
   );
 }

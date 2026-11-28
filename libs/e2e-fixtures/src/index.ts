@@ -4,6 +4,7 @@ export {
   createSiteServer,
   heldRemoteCodeHeader,
   holdRemoteCodeQuery,
+  imageContentTypes,
   type SiteNotFound,
   type SiteRouting,
   type SiteServerOptions,

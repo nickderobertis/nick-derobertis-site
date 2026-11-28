@@ -45,11 +45,27 @@ export interface SiteServerOptions {
   route?: (url: URL) => SiteRouting | undefined;
 }
 
+/**
+ * The image types `just optimize-images` writes and the originals it reads.
+ * A browser journey that asserts a derivative's content type, and a capture
+ * that has to decode one, both need these served as images rather than as
+ * `application/octet-stream`.
+ */
+export const imageContentTypes: Readonly<Record<string, string>> = {
+  ".avif": "image/avif",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+};
+
 const defaultContentTypes: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".html": "text/html",
   ".js": "text/javascript",
   ".json": "application/json",
+  ...imageContentTypes,
 };
 
 /**
