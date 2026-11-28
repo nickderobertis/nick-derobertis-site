@@ -112,6 +112,10 @@ const cases: ReadonlyArray<{
   { width: 1920, height: 1080, deviceScaleFactor: 1 },
 ];
 
+// llmlint: ignore-block[tests_mirror_real_usage] These two tests prove which original-derived
+// image file the browser chose from the hero's srcset and sizes, and that its bytes trace back to
+// the recovered original; a visitor sees the same picture whichever derivative was fetched, so no
+// user-facing assertion can observe either. Each still drives a real navigation of the composed site.
 for (const { width, height, deviceScaleFactor } of cases)
   test.describe(`the research hero at ${width}x${height} and DPR ${deviceScaleFactor}`, () => {
     // Each case is a fresh browser context, so no derivative an earlier case
@@ -182,6 +186,7 @@ for (const path of renderPaths)
     expect(researchDerivatives.has(sha256(bytes))).toBe(true);
     expect(foreignImages).toEqual([]);
   });
+// llmlint: ignore-end[tests_mirror_real_usage]
 
 test.describe("the research hero's layout", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
