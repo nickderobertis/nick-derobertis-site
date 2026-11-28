@@ -95,6 +95,24 @@ export function parseManifest(text, manifestPath) {
   });
 }
 
+/**
+ * One `// derivative <file> sha256 <hash>` line of an entry's module, or
+ * undefined when it is not one: the file must be a basename the pipeline
+ * writes for that entry, so a hand-edited record cannot point `--check` at a
+ * path outside `optimized/`.
+ */
+function derivativeRecord(entry, line) {
+  const match = /^\/\/ derivative (\S+) sha256 ([0-9a-f]{64})$/.exec(line);
+  if (!match) return undefined;
+  const [, file, hash] = match;
+  if (file === `${entry.name}.svg`) return { file, hash, width: 0 };
+  // The name is validated kebab-case, so it is safe inside a pattern.
+  const raster = new RegExp(
+    `^${entry.name}-([1-9][0-9]*)\\.(?:avif|webp|jpg|png)$`,
+  ).exec(file);
+  return raster ? { file, hash, width: Number(raster[1]) } : undefined;
+}
+
 /** The header lines a module records; `--check` compares exactly these. */
 function moduleHeader(entry, originalHash, derivatives) {
   return [
@@ -276,30 +294,54 @@ async function checkOwner(owner) {
       problems.push(`${entry.name}: missing module optimized/${entry.name}.ts`);
       continue;
     }
-    const lines = (await readFile(modulePath, "utf8")).split("\n");
-    const recorded = lines
-      .filter((line) => line.startsWith("// derivative "))
-      .map((line) => {
-        const [, file, , hash] = line.slice(3).split(" ");
-        return { file, hash };
-      });
+    const text = await readFile(modulePath, "utf8");
+    const lines = text.split("\n");
+    const records = lines.filter((line) => line.startsWith("// derivative "));
+    const recorded = records.flatMap((line) => {
+      const record = derivativeRecord(entry, line);
+      return record ? [record] : [];
+    });
+    if (recorded.length !== records.length) {
+      problems.push(
+        `${entry.name}: stale module optimized/${entry.name}.ts (a derivative record is not "// derivative ${entry.name}<-width>.<avif|webp|jpg|png|svg> sha256 <hash>")`,
+      );
+      continue;
+    }
     for (const { file } of recorded) expected.add(file);
-    const want = moduleHeader(
-      entry,
-      sha256(await readFile(join(assets, entry.original))),
-      recorded,
-    );
+    const originalBytes = await readFile(join(assets, entry.original));
+    const want = moduleHeader(entry, sha256(originalBytes), recorded);
     if (want.some((line, index) => lines[index] !== line))
       problems.push(
         `${entry.name}: stale module optimized/${entry.name}.ts (its original, its images.json entry or the pipeline version changed)`,
       );
+    let derivativesCurrent = true;
     for (const { file, hash } of recorded) {
       const path = join(optimized, file);
-      if (!existsSync(path))
+      if (!existsSync(path)) {
+        derivativesCurrent = false;
         problems.push(`${entry.name}: missing derivative optimized/${file}`);
-      else if (sha256(await readFile(path)) !== hash)
+      } else if (sha256(await readFile(path)) !== hash) {
+        derivativesCurrent = false;
         problems.push(
           `${entry.name}: stale derivative optimized/${file} (its bytes differ from the hash its module records)`,
+        );
+      }
+    }
+    // The body is the generator's output for what the header records, so an
+    // edited width, height, src or srcSet is drift even when the header holds.
+    if (derivativesCurrent && recorded.length > 0) {
+      const largest = await sharp(
+        entry.original.endsWith(".svg")
+          ? originalBytes
+          : await readFile(join(optimized, recorded.at(-1).file)),
+      ).metadata();
+      const generated = moduleSource(entry, sha256(originalBytes), recorded, {
+        width: largest.width,
+        height: largest.height,
+      });
+      if (generated !== text && want.every((line, i) => lines[i] === line))
+        problems.push(
+          `${entry.name}: stale module optimized/${entry.name}.ts (its body differs from what the pipeline generates for the derivatives it records)`,
         );
     }
   }
@@ -368,8 +410,8 @@ if (import.meta.url === `file://${process.argv[1]}`)
     (error) => {
       console.error(
         error instanceof UsageError
-          ? `optimize-images: ${error.message}`
-          : `optimize-images: ${error.stack ?? error}`,
+          ? `optimize-images: ${error.message}\noptimize-images: fix the images.json entry or argument named above, then rerun just optimize-images`
+          : `optimize-images: ${error.stack ?? error}\noptimize-images: this is a pipeline failure rather than a refused entry; run bun install so sharp and svgo match the lockfile, then rerun just optimize-images`,
       );
       process.exitCode = error instanceof UsageError ? 2 : 1;
     },

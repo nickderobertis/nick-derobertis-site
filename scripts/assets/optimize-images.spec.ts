@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { discoverOwners } from "./optimize-images.mjs";
+import { discoverOwners, parseManifest } from "./optimize-images.mjs";
 
 type Entry = {
   name: string;
@@ -252,6 +252,39 @@ describe("just optimize-images --check", () => {
     expect(checked.output).not.toContain("photo:");
   });
 
+  test("names the image whose module body was edited", async () => {
+    const owner = await copyOfFixture("edited-body");
+    const modulePath = join(owner, "src/assets/optimized/badge.ts");
+    const module = await readFile(modulePath, "utf8");
+    const edited = module.replace(/^ {2}height: \d+,$/m, "  height: 1,");
+    expect(edited).not.toBe(module);
+    await writeFile(modulePath, edited);
+    const checked = optimizeImages("--check", owner);
+    expect(checked.status).not.toBe(0);
+    expect(checked.output).toContain(
+      "badge: stale module optimized/badge.ts (its body differs",
+    );
+    expect(checked.output).not.toContain("photo:");
+  });
+
+  test("names the image whose module records a derivative outside its own files", async () => {
+    const owner = await copyOfFixture("foreign-record");
+    const modulePath = join(owner, "src/assets/optimized/photo.ts");
+    const module = await readFile(modulePath, "utf8");
+    await writeFile(
+      modulePath,
+      module.replace(
+        /^\/\/ derivative photo-100\.avif /m,
+        "// derivative ../../escape.avif ",
+      ),
+    );
+    const checked = optimizeImages("--check", owner);
+    expect(checked.status).not.toBe(0);
+    expect(checked.output).toContain(
+      "photo: stale module optimized/photo.ts (a derivative record is not",
+    );
+  });
+
   test("names a missing derivative", async () => {
     const owner = await copyOfFixture("missing-derivative");
     await rm(join(owner, "src/assets/optimized/photo-100.webp"));
@@ -300,9 +333,10 @@ describe("the committed tree", () => {
     expect(owners.length).toBeGreaterThan(0);
     for (const owner of owners) {
       const assets = join(owner, "src/assets");
-      const { images } = JSON.parse(
+      const images: Entry[] = parseManifest(
         await readFile(join(assets, "images.json"), "utf8"),
-      ) as { images: Entry[] };
+        join(assets, "images.json"),
+      );
       for (const entry of images) {
         const largest = entry.widths.at(-1);
         const extension = entry.original.split(".").at(-1);
