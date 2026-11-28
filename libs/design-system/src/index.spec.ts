@@ -10,6 +10,7 @@ test("publishes every primitive an app composes its pages from", () => {
     "Card",
     "PageShell",
     "PaneState",
+    "ResponsiveImage",
     "SectionHeading",
     "Skeleton",
   ]);

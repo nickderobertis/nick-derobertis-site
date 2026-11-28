@@ -2,7 +2,8 @@
  * The primitives every route and pane composes: the shell a page mounts into,
  * the heading that opens a section, the card that carries one record, the
  * action link that leaves for another route, the state a pane shows instead of
- * its content, and the skeleton that stands in while it loads.
+ * its content, the skeleton that stands in while it loads, and the responsive
+ * image every remote shows its imagery through.
  *
  * Each primitive states the shape all of its uses share and reads the parts
  * that legitimately differ from custom properties, so an app that looks
@@ -14,6 +15,16 @@
 
 .pane {
   position: relative;
+}
+
+/* Fills its slot; the width and height attributes reserve the box's ratio. */
+.responsive-image {
+  display: block;
+}
+.responsive-image > img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .pane-contained {
   width: min(1100px, calc(100% - 2 * var(--space)));
