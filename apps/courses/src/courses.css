@@ -46,6 +46,8 @@
 .course-card {
   --card-surface: var(--blush);
   --card-border: 0;
+  /* A band bled to both viewport edges has no corner to round. */
+  --card-radius: 0;
   --card-shadow: none;
   --card-padding: clamp(2.5rem, 7vw, 6rem)
     max(var(--space), calc((100vw - 1100px) / 2));
