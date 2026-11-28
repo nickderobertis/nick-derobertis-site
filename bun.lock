@@ -333,6 +333,7 @@
     "libs/layout": {
       "name": "@site/layout",
       "dependencies": {
+        "@site/design-system": "workspace:*",
         "@site/testing": "workspace:*",
       },
     },
