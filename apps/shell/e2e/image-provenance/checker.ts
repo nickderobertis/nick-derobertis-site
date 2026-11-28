@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ElementHandle, Page, Response } from "@playwright/test";
+import { JSDOM } from "jsdom";
 import { z } from "zod";
 
 // llmlint: ignore-file[code_lands_in_the_domain_that_owns_it] Image
@@ -21,9 +22,27 @@ import { z } from "zod";
  * the stand-ins a route's pending list still names.
  */
 
+// A pending selector reaches `element.matches` in the page, so it is parsed
+// as a CSS selector here, where the list is loaded, rather than failing there.
+const selectorDocument = new JSDOM("").window.document;
+function isSelector(selector: string) {
+  try {
+    selectorDocument.documentElement.matches(selector);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const pendingSchema = z.array(
   z.strictObject({
-    selector: z.string().min(1),
+    selector: z
+      .string()
+      .min(1)
+      .refine(isSelector, {
+        error: (issue) =>
+          `${JSON.stringify(issue.input)} is not a CSS selector`,
+      }),
     kind: z.enum(["gradient", "inline-svg", "external", "data-uri"]),
     resolution: z.string().min(1),
   }),

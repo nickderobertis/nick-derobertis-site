@@ -10,6 +10,7 @@ import {
   collectRendered,
   type PaneRoots,
   type PendingEntry,
+  readPending,
   recordImageResponses,
 } from "./checker";
 
@@ -314,6 +315,37 @@ test.describe("the image-provenance checker refuses", () => {
       },
     );
     expect(failures).toHaveLength(2);
+  });
+});
+
+test.describe("a route's pending list", () => {
+  const entry = (selector: string) => ({
+    selector,
+    kind: "gradient",
+    resolution: "banner",
+  });
+
+  test("loads entries whose selectors are CSS selectors", async () => {
+    const file = join(root, "pending-valid.json");
+    await writeFile(
+      file,
+      JSON.stringify([entry(".hero"), entry('img.logo[alt="A logo"]')]),
+    );
+    expect(readPending(file).map(({ selector }) => selector)).toEqual([
+      ".hero",
+      'img.logo[alt="A logo"]',
+    ]);
+  });
+
+  test("refuses an entry whose selector is not a CSS selector, naming it", async () => {
+    const file = join(root, "pending-malformed.json");
+    await writeFile(
+      file,
+      JSON.stringify([entry(".hero"), entry("img.logo[alt=")]),
+    );
+    expect(() => readPending(file)).toThrow(
+      /"img\.logo\[alt=" is not a CSS selector\s*→ at \[1\]\.selector/,
+    );
   });
 });
 
