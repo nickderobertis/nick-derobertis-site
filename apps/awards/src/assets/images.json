@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "name": "laurel",
+      "original": "originals/laurel.svg",
+      "widths": [],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/laurel.svg"
+    }
+  ]
+}

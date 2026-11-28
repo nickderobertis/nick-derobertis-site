@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@eslint/js": "10.0.1",
     "@nx/eslint": "24.1.0",
     "@nx/eslint-plugin": "24.1.0",
     "@nx/js": "24.1.0",
@@ -27,6 +28,7 @@
     "@nx/rspack": "24.1.0",
     "@nx/vite": "24.1.0",
     "@nx/workspace": "24.1.0",
+    "@onebudgetspec/cli": "0.2.2",
     "@playwright/test": "1.65.1",
     "@rspack/cli": "2.3.4",
     "@rspack/dev-server": "2.2.3",
@@ -63,11 +65,11 @@
     "jsdom": "31.0.1",
     "lighthouse": "13.6.0",
     "nx": "24.1.0",
+    "sharp": "0.35.5",
+    "svgo": "4.1.0",
     "typescript": "6.0.3",
     "vite": "8.4.0",
-    "vitest": "5.1.2",
-    "@eslint/js": "10.0.1",
-    "@onebudgetspec/cli": "0.2.2"
+    "vitest": "5.1.2"
   },
   "workspaces": [
     "apps/*",

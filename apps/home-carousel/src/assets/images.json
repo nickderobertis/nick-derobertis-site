@@ -1,0 +1,28 @@
+{
+  "images": [
+    {
+      "name": "software-engineering-banner",
+      "original": "originals/software-engineering-banner.jpg",
+      "widths": [640, 1280, 1920],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/software-engineering-banner.jpg"
+    },
+    {
+      "name": "finance-research-banner",
+      "original": "originals/finance-research-banner.jpg",
+      "widths": [640, 1280],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/finance-research-banner.jpg"
+    },
+    {
+      "name": "data-science-banner",
+      "original": "originals/data-science-banner.jpg",
+      "widths": [640, 1280],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/data-science-banner.jpg"
+    },
+    {
+      "name": "teaching-banner",
+      "original": "originals/teaching-banner.jpg",
+      "widths": [640, 1280],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/teaching-banner.jpg"
+    }
+  ]
+}

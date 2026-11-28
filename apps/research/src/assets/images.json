@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "name": "research-banner",
+      "original": "originals/research-banner.jpg",
+      "widths": [640, 1280, 1920],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/research-banner.jpg"
+    }
+  ]
+}
