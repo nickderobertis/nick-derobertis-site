@@ -6,6 +6,19 @@ import { composedArtifactRoot } from "@site/build-config/composed-artifact";
 import { z } from "zod";
 import { committedDerivativeHashes } from "./image-provenance/checker";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design (CLAUDE.md, Journeys): `shell:e2e` depends on `shell:prerender`,
+// which composes the production artifact, and scripts/serve/serve-e2e.mjs
+// serves those built bytes, so this spec drives what a visitor receives
+// rather than a dev server.
+// llmlint: ignore-file[e2e_uses_accessible_selectors] The research hero is
+// decorative (alt=""), so it is deliberately absent from the accessibility
+// tree and no role or text locator can reach it; and what these assertions
+// read — the <picture>'s <source> types and srcsets, the <img>'s currentSrc
+// and box — are markup and layout with no accessible form. Locating it by its
+// hero container is the only stable handle a decorative image has.
+
 // The prerender build has to resolve an image a page imports to the URL the
 // client build emitted it at, or the document a visitor first receives would
 // name images that are not there and hydration would swap them. And nothing on
@@ -74,7 +87,15 @@ test("every image in the composed artifact is byte-identical to a committed deri
       const manifest = join(assets, "images.json");
       if (!existsSync(manifest)) continue;
       const { images } = z
-        .object({ images: z.array(z.object({ original: z.string() })) })
+        .object({
+          images: z.array(
+            z.object({
+              original: z
+                .string()
+                .regex(/^originals\/[A-Za-z0-9._-]+\.(?:jpe?g|png|svg)$/),
+            }),
+          ),
+        })
         .parse(JSON.parse(readFileSync(manifest, "utf8")));
       for (const { original } of images)
         committed.add(sha256(readFileSync(join(assets, original))));

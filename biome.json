@@ -10,6 +10,8 @@
       "!**/playwright-report",
       "!**/test-results",
       "!reference",
+      "!**/src/assets/originals",
+      "!**/src/assets/optimized/*.svg",
       "!**/*.md"
     ]
   },
@@ -24,14 +26,5 @@
       }
     }
   },
-  "javascript": { "formatter": { "quoteStyle": "double" } },
-  "overrides": [
-    {
-      "includes": [
-        "**/src/assets/originals/*.svg",
-        "**/src/assets/optimized/*.svg"
-      ],
-      "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
-    }
-  ]
+  "javascript": { "formatter": { "quoteStyle": "double" } }
 }

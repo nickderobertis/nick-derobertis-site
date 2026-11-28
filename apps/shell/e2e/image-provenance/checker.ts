@@ -49,7 +49,11 @@ export function committedDerivativeHashes(root = "."): Set<string> {
       const manifest = join(assets, "images.json");
       if (!existsSync(manifest)) continue;
       const { images } = z
-        .object({ images: z.array(z.object({ name: z.string() })) })
+        .object({
+          images: z.array(
+            z.object({ name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) }),
+          ),
+        })
         .parse(JSON.parse(readFileSync(manifest, "utf8")));
       for (const { name } of images) {
         const module = readFileSync(
@@ -57,7 +61,9 @@ export function committedDerivativeHashes(root = "."): Set<string> {
           "utf8",
         );
         for (const [, file, recorded] of module.matchAll(
-          /^\/\/ derivative (\S+) sha256 ([0-9a-f]{64})$/gm,
+          // Only a basename the pipeline writes, so no record names a path
+          // outside `optimized/`.
+          /^\/\/ derivative ([a-z0-9]+(?:-[a-z0-9]+)*\.(?:avif|webp|jpg|png|svg)) sha256 ([0-9a-f]{64})$/gm,
         )) {
           const bytes = readFileSync(join(assets, "optimized", `${file}`));
           if (sha256(bytes) !== recorded)

@@ -2,6 +2,19 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, type Page, type Request, test } from "@playwright/test";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design (CLAUDE.md, Journeys): `shell:e2e` depends on `shell:prerender`,
+// which composes the production artifact, and scripts/serve/serve-e2e.mjs
+// serves those built bytes, so this spec drives what a visitor receives
+// rather than a dev server.
+// llmlint: ignore-file[e2e_uses_accessible_selectors] The research hero is
+// decorative (alt=""), so it is deliberately absent from the accessibility
+// tree and no role or text locator can reach it; and what these assertions
+// read — the <picture>'s <source> types and srcsets, the <img>'s currentSrc
+// and box — are markup and layout with no accessible form. Locating it by its
+// hero container is the only stable handle a decorative image has.
+
 // The research hero is the first image rendered through ResponsiveImage, so it
 // is where a wrong srcset, sizes or source order would show: the browser would
 // fetch the fallback, a WebP or the wrong width. The width it should fetch is
@@ -170,10 +183,16 @@ test.describe("the research hero's layout", () => {
     const held = new Promise<void>((resolve) => {
       release = resolve;
     });
+    // llmlint: ignore-block[e2e_not_mocked] The acceptance criterion this
+    // journey proves is layout "with the hero image's response held back":
+    // the route substitutes nothing, and route.continue() delivers the real
+    // derivative bytes from the served artifact once the reserved box has
+    // been measured. Only the arrival time is moved.
     await page.route(banner, async (route) => {
       await held;
       await route.continue();
     });
+    // llmlint: ignore-end[e2e_not_mocked]
     // The held hero is eager, so the load event waits on it: the document's
     // own markup is all this navigation waits for.
     await page.goto("research", { waitUntil: "domcontentloaded" });

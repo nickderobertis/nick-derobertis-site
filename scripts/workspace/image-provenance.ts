@@ -81,7 +81,12 @@ export function recordedDerivatives(root: string, image: DeclaredImage) {
   return readFileSync(module, "utf8")
     .split("\n")
     .flatMap((line) => {
-      const match = /^\/\/ derivative (\S+) sha256 ([0-9a-f]{64})$/.exec(line);
+      // A recorded file is a basename the pipeline writes into `optimized/`,
+      // so a hand-edited record cannot name a path outside it.
+      const match =
+        /^\/\/ derivative ([a-z0-9]+(?:-[a-z0-9]+)*\.(?:avif|webp|jpg|png|svg)) sha256 ([0-9a-f]{64})$/.exec(
+          line,
+        );
       return match?.[1] && match[2]
         ? [
             {

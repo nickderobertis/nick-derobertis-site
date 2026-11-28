@@ -13,6 +13,13 @@ import {
   recordImageResponses,
 } from "./checker";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design (CLAUDE.md, Journeys): `shell:e2e` depends on `shell:prerender`,
+// which composes the production artifact, and scripts/serve/serve-e2e.mjs
+// serves those built bytes, so this spec drives what a visitor receives
+// rather than a dev server.
+
 // The checker the image-provenance journey runs, held to every kind it must
 // refuse and every kind it must admit, over fixture pages a real browser loads
 // from real local servers: one for the page's own origin, one for another.
@@ -98,11 +105,17 @@ async function inspect(
   await page.goto(`${origin}/${file}`);
   await page.waitForLoadState("networkidle");
   const roots: PaneRoots = {};
+  // llmlint: ignore-block[e2e_uses_accessible_selectors] The subject here is
+  // the checker, not a page a visitor reads: each case hands it one element of
+  // a fixture page this spec wrote, as the pane root it should scope an
+  // exemption to, and an id in that fixture markup is the only exact way to
+  // name which element. The site journey finds the real roots through roles.
   for (const remote of ["home-cards", "home-contact"] as const) {
     const selector = options.roots?.[remote];
     const handle = selector && (await page.locator(selector).elementHandle());
     if (handle) roots[remote] = handle;
   }
+  // llmlint: ignore-end[e2e_uses_accessible_selectors]
   const pending = options.pending ?? [];
   const rendered = await collectRendered(page, { pending, roots });
   const failures = await checkRendered({

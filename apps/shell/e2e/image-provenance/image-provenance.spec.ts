@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { remoteContract } from "@site/e2e-harness";
+import { remoteContract, siteRoutes } from "@site/e2e-harness";
 import {
   checkRendered,
   collectRendered,
@@ -12,19 +12,25 @@ import {
   recordImageResponses,
 } from "./checker";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design (CLAUDE.md, Journeys): `shell:e2e` depends on `shell:prerender`,
+// which composes the production artifact, and scripts/serve/serve-e2e.mjs
+// serves those built bytes, so this spec drives what a visitor receives
+// rather than a dev server.
+
 // Every image a visitor is shown, on every route the shell composes, must be a
 // derivative of an original the live site had. The derivatives are read from
 // the tree, so an image an owner declares tomorrow needs no edit here; the
 // stand-ins the redesign has still to replace are listed per route under
 // pending/, and each list may only shrink.
 
-const routes = [
-  { path: "", pending: "home" },
-  { path: "bio", pending: "bio" },
-  { path: "research", pending: "research" },
-  { path: "software", pending: "software" },
-  { path: "courses", pending: "courses" },
-] as const;
+// The route inventory is @site/e2e-harness's contract, joined there to the
+// manifest the shell publishes; each route's pending list is named after it.
+const routes = siteRoutes().map(({ path }) => ({
+  path,
+  pending: path === "" ? "home" : path,
+}));
 
 const viewports = [
   { name: "desktop", width: 1280, height: 800 },
@@ -34,24 +40,34 @@ const viewports = [
 const derivatives = committedDerivativeHashes();
 
 /**
- * The element each named pane renders as its root inside Home: the ancestor
- * of its contract landmark that the Home host composes directly into its
- * `home-main` shell (apps/home/src/page.tsx).
+ * The element each named pane renders as its root inside Home. Home's host
+ * composes its panes side by side (apps/home/src/page.tsx), so the deepest
+ * element holding both panes' contract landmarks is that host's container,
+ * and each pane's root is the child of it on the way to its landmark.
  */
 async function homeRoots(page: Page): Promise<PaneRoots> {
+  const panes = ["home-cards", "home-contact"] as const;
+  const landmarks = await Promise.all(
+    panes.map(async (remote) => {
+      const { role, name } = remoteContract(remote);
+      const landmark = await page
+        .getByRole(role, { name, exact: true })
+        .elementHandle();
+      if (!landmark) throw new Error(`Home rendered no ${remote} landmark`);
+      return landmark;
+    }),
+  );
   const roots: PaneRoots = {};
-  for (const remote of ["home-cards", "home-contact"] as const) {
-    const { role, name } = remoteContract(remote);
-    const landmark = await page
-      .getByRole(role, { name, exact: true })
-      .elementHandle();
-    if (!landmark) throw new Error(`Home rendered no ${remote} landmark`);
-    const root = await landmark.evaluateHandle((element) => {
+  for (const [index, remote] of panes.entries()) {
+    const own = landmarks[index];
+    const other = landmarks[1 - index];
+    if (!own || !other) throw new Error("Home rendered fewer than two panes");
+    const root = await own.evaluateHandle((element, otherLandmark) => {
       let node: Element = element;
-      while (node.parentElement && !node.parentElement.matches(".home-main"))
+      while (node.parentElement && !node.parentElement.contains(otherLandmark))
         node = node.parentElement;
       return node;
-    });
+    }, other);
     roots[remote] = root.asElement() ?? undefined;
   }
   return roots;
