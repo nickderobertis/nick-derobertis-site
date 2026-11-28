@@ -196,4 +196,43 @@ describe("declared originals", () => {
       `apps/research banner (git:old:banner.jpg): apps/research/src/assets/originals/banner.jpg has sha256 ${sha256("regenerated")}, not the live site's ${sha256("banner")}`,
     );
   });
+
+  test("refuse vendored CV data whose logo_base64 is not base64 or whose logo_url is not an http(s) URL", () => {
+    const root = fixtureRoot("malformed-cv");
+    const options = (cv: object) => {
+      write(root, "codegen/cv.json", JSON.stringify(cv));
+      write(root, "live-site.json", JSON.stringify({ images: [] }));
+      return {
+        root,
+        liveSite: join(root, "live-site.json"),
+        codegen: join(root, "codegen"),
+      };
+    };
+    expect(() =>
+      provenanceProblems(
+        options({ universities: [{ id: "uf", logo_base64: "not base64!" }] }),
+      ),
+    ).toThrow("the vendored CV data's uf:logo_base64 is not base64");
+    expect(() =>
+      provenanceProblems(
+        options({
+          software_projects: [
+            { name: "data-code", logo_url: "javascript:alert(1)" },
+          ],
+        }),
+      ),
+    ).toThrow("the vendored CV data's data-code:logo_url");
+    expect(
+      provenanceProblems(
+        options({
+          universities: [
+            { id: "uf", logo_base64: "data:image/png;base64,iVBORw==" },
+          ],
+          software_projects: [
+            { name: "data-code", logo_url: "https://logos.example/d.svg" },
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
 });

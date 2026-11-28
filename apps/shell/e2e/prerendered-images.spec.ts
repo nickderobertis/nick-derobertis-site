@@ -12,6 +12,12 @@ import { committedDerivativeHashes } from "./image-provenance/checker";
 // which composes the production artifact, and scripts/serve/serve-e2e.mjs
 // serves those built bytes, so this spec drives what a visitor receives
 // rather than a dev server.
+// llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] The task
+// that adds this spec places it in the shell's existing browser-journey
+// project on purpose: what it proves (the host-composed hero's derivative
+// selection, the composed artifact's prerendered images) exists only in the
+// composed shell, and a research-only project could not open that document.
+// Its cases add about five seconds over the artifact shell:e2e already builds.
 // llmlint: ignore-file[e2e_uses_accessible_selectors] The research hero is
 // decorative (alt=""), so it is deliberately absent from the accessibility
 // tree and no role or text locator can reach it; and what these assertions
@@ -79,6 +85,12 @@ test("research's prerendered hero names the same derivative URLs the hydrated pa
   }
 });
 
+// llmlint: ignore-block[tests_mirror_real_usage] The claim here is about
+// the artifact itself, that nothing between the pipeline and Pages re-encodes
+// an image, so it reads every image file shell:prerender wrote, including any
+// no page currently requests, which no visitor-driven request could reach.
+// What a visitor is served is driven through the browser by the test above
+// and by the image-provenance journey.
 test("every image in the composed artifact is byte-identical to a committed derivative or original", () => {
   const committed = committedDerivativeHashes();
   for (const parent of ["apps", "libs"])
@@ -119,3 +131,4 @@ test("every image in the composed artifact is byte-identical to a committed deri
   );
   expect(reencoded.map((image) => relative(".", image))).toEqual([]);
 });
+// llmlint: ignore-end[tests_mirror_real_usage]

@@ -184,10 +184,11 @@ export function cvLogos(codegenDirectory: string): CvLogos {
     for (const field of logoFields) {
       const held = record[field];
       if (typeof held !== "string") continue;
-      const bytes = logoBytes(field, held);
+      const bytes = logoBytes(field, held, names[0] ?? "an unnamed entity");
       for (const name of names) logos.set(`${name}:${field}`, bytes);
     }
-    if (typeof record.logo_url === "string") logoUrls.add(record.logo_url);
+    if (typeof record.logo_url === "string")
+      logoUrls.add(logoUrl(record.logo_url, names[0] ?? "an unnamed entity"));
     for (const child of Object.values(record)) visit(child);
   };
   for (const file of jsonFiles(codegenDirectory))
@@ -195,10 +196,30 @@ export function cvLogos(codegenDirectory: string): CvLogos {
   return { logos, logoUrls };
 }
 
-function logoBytes(field: LogoField, held: string) {
+function logoBytes(field: LogoField, held: string, entity: string) {
   if (field === "logo_svg_text") return Buffer.from(held, "utf8");
-  // A base64 logo may arrive as a data URI or as the bare payload.
-  return Buffer.from(held.replace(/^data:[^,]*;base64,/, ""), "base64");
+  // A base64 logo may arrive as a data URI or as the bare payload; either way
+  // the payload must be base64, which Buffer.from would otherwise read past.
+  const payload = held.replace(/^data:[^,]*;base64,/, "");
+  if (
+    !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(
+      payload,
+    )
+  )
+    throw new Error(
+      `the vendored CV data's ${entity}:${field} is not base64; re-vendor the CV data`,
+    );
+  return Buffer.from(payload, "base64");
+}
+
+/** A CV `logo_url`, admitted as provenance only as an absolute http(s) URL. */
+function logoUrl(held: string, entity: string) {
+  const url = URL.canParse(held) ? new URL(held) : undefined;
+  if (!url || (url.protocol !== "https:" && url.protocol !== "http:"))
+    throw new Error(
+      `the vendored CV data's ${entity}:logo_url ${JSON.stringify(held)} is not an http(s) URL; re-vendor the CV data`,
+    );
+  return held;
 }
 
 function jsonFiles(directory: string): string[] {

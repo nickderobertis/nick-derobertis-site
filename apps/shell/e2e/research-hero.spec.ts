@@ -8,6 +8,12 @@ import { expect, type Page, type Request, test } from "@playwright/test";
 // which composes the production artifact, and scripts/serve/serve-e2e.mjs
 // serves those built bytes, so this spec drives what a visitor receives
 // rather than a dev server.
+// llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] The task
+// that adds this spec places it in the shell's existing browser-journey
+// project on purpose: what it proves (the host-composed hero's derivative
+// selection, the composed artifact's prerendered images) exists only in the
+// composed shell, and a research-only project could not open that document.
+// Its cases add about five seconds over the artifact shell:e2e already builds.
 // llmlint: ignore-file[e2e_uses_accessible_selectors] The research hero is
 // decorative (alt=""), so it is deliberately absent from the accessibility
 // tree and no role or text locator can reach it; and what these assertions

@@ -3,7 +3,7 @@ import { createReadStream, readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, relative } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import {
   checkRendered,
@@ -65,8 +65,14 @@ let otherOrigin: string;
 function serve(directory: string) {
   const server = createServer((request, response) => {
     const path = normalize(new URL(request.url ?? "/", "http://x").pathname);
+    const file = join(directory, path);
+    // A fixture server only ever serves the fixture directory it was given.
+    if (relative(directory, file).startsWith("..")) {
+      response.writeHead(404).end();
+      return;
+    }
     response.setHeader("content-type", types[extname(path)] ?? "text/plain");
-    createReadStream(join(directory, path))
+    createReadStream(file)
       .on("error", () => response.writeHead(404).end())
       .pipe(response);
   });

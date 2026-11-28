@@ -79,6 +79,7 @@ hooks may read the staged same-origin JSON, but they validate it through
 
 ## Imagery
 
+<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; and the shell's image-provenance journey and its checker spec hold the rendered refusals and the pending lists. -->
 Every image the site shows is an original the live site had, recovered once
 and byte-for-byte into the project that displays it, under
 `<owner>/src/assets/originals/`. Each owner's `src/assets/images.json` declares
@@ -124,6 +125,8 @@ replace are listed per route in `apps/shell/e2e/image-provenance/pending/`,
 and an entry nothing matches fails, so each list only shrinks. `tooling-perf`'s
 audit records each route's image transfer bytes, request count and image URLs
 in `dist/telemetry/tooling-perf/route-image-bytes.json`.
+
+<!-- llmlint: ignore-end[contracts_have_one_source_or_a_drift_gate] -->
 
 ## Static hosting and data
 
