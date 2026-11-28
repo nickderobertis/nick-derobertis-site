@@ -179,6 +179,23 @@ function moduleSource(entry, originalHash, derivatives, dimensions) {
   ].join("\n");
 }
 
+// sharp types dimensions as optional and rejects an image it cannot size, so
+// every read proves they are positive integers, naming the image either way,
+// before the upscale guard or a generated module relies on them.
+async function readMetadata(bytes, label) {
+  const metadata = await sharp(bytes)
+    .metadata()
+    .catch((error) => {
+      throw new UsageError(`${label}: cannot be read (${error.message})`);
+    });
+  for (const key of ["width", "height"])
+    if (!Number.isInteger(metadata[key]) || metadata[key] <= 0)
+      throw new UsageError(
+        `${label}: has no readable pixel ${key}; give the original explicit dimensions (for an SVG, width and height or a viewBox)`,
+      );
+  return metadata;
+}
+
 async function encodeRaster(entry, bytes, metadata) {
   const format = fallbackFormat[metadata.format];
   if (!format)
@@ -254,7 +271,10 @@ async function writeOwner(owner) {
   const files = [];
   for (const entry of entries) {
     const bytes = await readOriginal(assets, entry);
-    const metadata = await sharp(bytes).metadata();
+    const metadata = await readMetadata(
+      bytes,
+      `${relative(".", assets)}: ${entry.name}: original ${entry.original}`,
+    );
     const { outputs, dimensions } = await (metadata.format === "svg"
       ? encodeSvg(entry, bytes, metadata)
       : encodeRaster(entry, bytes, metadata)
@@ -333,11 +353,12 @@ async function checkOwner(owner) {
     // The body is the generator's output for what the header records, so an
     // edited width, height, src or srcSet is drift even when the header holds.
     if (derivativesCurrent && recorded.length > 0) {
-      const largest = await sharp(
+      const largest = await readMetadata(
         entry.original.endsWith(".svg")
           ? originalBytes
           : await readFile(join(optimized, recorded.at(-1).file)),
-      ).metadata();
+        `${entry.name}: ${recorded.at(-1).file}`,
+      );
       const generated = moduleSource(entry, sha256(originalBytes), recorded, {
         width: largest.width,
         height: largest.height,

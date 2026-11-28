@@ -221,6 +221,21 @@ describe("just optimize-images", () => {
     );
     expect(await readdir(join(owner, "src/assets/optimized"))).toEqual(before);
   });
+
+  test("refuses an original with no pixel dimensions, naming the entry, and leaves the derivatives as they were", async () => {
+    const owner = await copyOfFixture("no-dimensions");
+    const before = await readdir(join(owner, "src/assets/optimized"));
+    await writeFile(
+      join(owner, "src/assets/originals/mark.svg"),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"/>\n',
+    );
+    const refused = optimizeImages(owner);
+    expect(refused.status).not.toBe(0);
+    expect(refused.output).toContain(
+      "mark: original originals/mark.svg: cannot be read",
+    );
+    expect(await readdir(join(owner, "src/assets/optimized"))).toEqual(before);
+  });
 });
 
 describe("just optimize-images --check", () => {
