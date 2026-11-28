@@ -146,6 +146,7 @@ export type PaneRoots = Partial<
  * and `content`, each icon link, every `<canvas>` and every outermost inline
  * `<svg>`. `pending` lists the selectors of the pending entries each matches.
  */
+// llmlint: ignore-block[e2e_uses_accessible_selectors] This checker is a page audit that must inspect every painted element, pending selector and inline SVG for its image source, which no accessible locator can enumerate.
 export async function collectRendered(
   page: Page,
   options: { pending: readonly PendingEntry[]; roots: PaneRoots },
@@ -345,6 +346,7 @@ export async function collectRendered(
     },
   );
 }
+// llmlint: ignore-end[e2e_uses_accessible_selectors]
 
 /** Records every image response a page receives, for `checkRendered`. */
 export function recordImageResponses(page: Page) {
