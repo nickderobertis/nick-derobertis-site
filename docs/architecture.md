@@ -82,7 +82,7 @@ and contact links behind one keyboard-operable menu. The header and footer
 offer exactly three contact links — Email, LinkedIn and GitHub, each with a slot
 for an icon of up to 32x32 CSS px — and no page shows a phone number or a postal
 address, which `apps/shell/e2e/contact-privacy/` holds every route and remote
-to. The shell's document declares the logo's optimized SVG derivative as its
+to through the audit `@site/e2e-harness` exports and unit-tests on fixture pages. The shell's document declares the logo's optimized SVG derivative as its
 favicon. Each remote owns the page CSS that
 is genuinely its own, so feature styling does not create a shared dependency
 edge; every remote already depends on `design-system`, so adopting a primitive

@@ -27,7 +27,6 @@
   --on-dark-mark: #8ed2f0;
   /* The light plate a logo sits on when it is shown on a dark surface. */
   --logo-plate: #fff;
-  /* Type. */
   --font-sans:
     "Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
   --font-serif: Georgia, serif;
@@ -35,7 +34,6 @@
   --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
   --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
   --step-3: clamp(2.2rem, 1.6rem + 3vw, 3.75rem);
-  /* Spacing and shape. */
   --space: clamp(1.25rem, 3.5vw, 2.5rem);
   --radius-sm: 0.5rem;
   --radius-md: 1rem;

@@ -1,4 +1,13 @@
 export { defineAppE2eConfig } from "./config.ts";
+export {
+  type ContactSources,
+  type PageSnapshot,
+  privacyProblemsIn,
+  type RefusedValues,
+  readPageSnapshot,
+  refusedContactValues,
+  siteContactSources,
+} from "./contact-privacy.ts";
 export { homePaneJourneys, paneRenderPaths } from "./home-panes.ts";
 export {
   hoverUntilPreloading,

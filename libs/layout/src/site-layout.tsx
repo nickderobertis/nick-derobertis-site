@@ -58,18 +58,11 @@ function ContactList({
   );
 }
 
-export function SiteLayout({
-  routes,
-  contacts = contactLinks,
-  children,
-}: {
-  routes: NavRoute[];
-  contacts?: readonly ContactLink[];
-  children: ReactNode;
-}) {
-  // A fixed id rather than useId: each federated remote mounts its own React
-  // root, whose generated ids start from the same counter as this one's.
-  const menuId = "site-menu";
+/**
+ * The header menu's disclosure: whether it is open, whether the page has
+ * hydrated enough to fold the links behind it, and Escape closing it while open.
+ */
+function useMenuDisclosure() {
   // Indexed rather than destructured: the shell's build compiles array
   // destructuring down to iterator helpers, a kilobyte of its eager entry.
   const menu = useState(false);
@@ -89,7 +82,27 @@ export function SiteLayout({
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [open]);
-  const close = () => setOpen(false);
+  return {
+    open,
+    interactive,
+    toggle: () => setOpen((value) => !value),
+    close: () => setOpen(false),
+  };
+}
+
+export function SiteLayout({
+  routes,
+  contacts = contactLinks,
+  children,
+}: {
+  routes: NavRoute[];
+  contacts?: readonly ContactLink[];
+  children: ReactNode;
+}) {
+  // A fixed id rather than useId: each federated remote mounts its own React
+  // root, whose generated ids start from the same counter as this one's.
+  const menuId = "site-menu";
+  const { open, interactive, toggle, close } = useMenuDisclosure();
   return (
     <>
       <header
@@ -113,7 +126,7 @@ export function SiteLayout({
             className="menu-toggle"
             aria-expanded={open}
             aria-controls={menuId}
-            onClick={() => setOpen((value) => !value)}
+            onClick={toggle}
           >
             Menu
           </button>

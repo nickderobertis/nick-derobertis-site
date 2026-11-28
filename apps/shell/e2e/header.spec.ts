@@ -14,14 +14,14 @@ import { siteRoutes } from "@site/e2e-harness";
 
 const routes = siteRoutes();
 
-/** The logo's optimized SVG derivative, as `just optimize-images` committed it. */
-const logoDerivative = createHash("sha256")
+/** The SHA-256 of the logo's optimized SVG derivative, as `just optimize-images` committed it. */
+const logoDerivativeHash = createHash("sha256")
   .update(
     readFileSync("libs/layout/src/assets/optimized/nick-derobertis-site.svg"),
   )
   .digest("hex");
 
-async function servedDerivative(page: Page, url: string) {
+async function servedDerivativeHash(page: Page, url: string) {
   expect(new URL(url).origin, `${url} origin`).toBe(new URL(page.url()).origin);
   const response = await page.request.get(url);
   expect(response.ok(), `${url} status`).toBe(true);
@@ -42,16 +42,16 @@ async function expectLogoAndFavicon(page: Page, where: string) {
   const source = await logo.evaluate(
     (image: HTMLImageElement) => image.currentSrc,
   );
-  expect(await servedDerivative(page, source), `${where} logo`).toBe(
-    logoDerivative,
+  expect(await servedDerivativeHash(page, source), `${where} logo`).toBe(
+    logoDerivativeHash,
   );
   // llmlint: ignore[e2e_uses_accessible_selectors] A favicon is document metadata in <head>, which has no accessible role to locate it by.
   const icons = page.locator('link[rel~="icon"]');
   await expect(icons, `${where} favicon`).toHaveCount(1);
   await expect(icons).toHaveAttribute("type", "image/svg+xml");
   const favicon = await icons.evaluate((link: HTMLLinkElement) => link.href);
-  expect(await servedDerivative(page, favicon), `${where} favicon`).toBe(
-    logoDerivative,
+  expect(await servedDerivativeHash(page, favicon), `${where} favicon`).toBe(
+    logoDerivativeHash,
   );
 }
 

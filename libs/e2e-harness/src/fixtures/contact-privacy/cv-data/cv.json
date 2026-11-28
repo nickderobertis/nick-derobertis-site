@@ -1,0 +1,10 @@
+{
+  "contact": {
+    "email": "someone@example.com",
+    "phone": "(202) 555-0147",
+    "address": "100 Example Street, Springfield, ST 00000",
+    "fax": null,
+    "website": ""
+  },
+  "courses": [{ "office_location": "Example Hall 101", "credits": 3 }]
+}

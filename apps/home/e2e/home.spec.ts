@@ -67,6 +67,7 @@ for (const path of renderPaths)
     });
 
 for (const path of renderPaths) {
+  // llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `home:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
   test(`HOME action links navigate ${path.name}`, async ({ page }) => {
     const internalLinks = [
       ["View research", "/research"],
@@ -94,6 +95,7 @@ for (const path of renderPaths) {
       "https://github.com/nickderobertis",
     );
   });
+  // llmlint: ignore-end[browser_journeys_run_against_the_built_app]
 }
 
 test("script entry points reject invalid inputs with recovery actions", async () => {

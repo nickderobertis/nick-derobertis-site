@@ -7,7 +7,7 @@
  * or a remote painting its own value — fails.
  */
 
-export const paletteTokens = {
+export const paletteTokens: Readonly<Record<string, string>> = {
   "--navy": "#0f2a3f",
   "--blue": "#1f6fa3",
   "--sky": "#eef5f9",
@@ -20,20 +20,20 @@ export const paletteTokens = {
   "--coral-strong": "#c8403f",
   "--blush": "#f7f2f1",
   "--night": "#0a1926",
-} as const;
+};
 
 /** What a dark surface carries: its text, its headings, its marks and logo plates. */
-export const onDarkTokens = {
+export const onDarkTokens: Readonly<Record<string, string>> = {
   "--on-dark-text": "#edf4f7",
   "--on-dark-heading": "#fff",
   "--on-dark-mark": "#8ed2f0",
   "--logo-plate": "#fff",
-} as const;
+};
 
 /** The palette's dark surfaces, which every on-dark token is legible against. */
-export const darkSurfaceTokens = ["--navy", "--night"] as const;
+export const darkSurfaceTokens: readonly string[] = ["--navy", "--night"];
 
-export const typeTokens = {
+export const typeTokens: Readonly<Record<string, string>> = {
   "--font-sans":
     '"Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif',
   "--font-serif": "Georgia, serif",
@@ -41,23 +41,23 @@ export const typeTokens = {
   "--step-1": "clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)",
   "--step-2": "clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem)",
   "--step-3": "clamp(2.2rem, 1.6rem + 3vw, 3.75rem)",
-} as const;
+};
 
-export const spacingTokens = {
+export const spacingTokens: Readonly<Record<string, string>> = {
   "--space": "clamp(1.25rem, 3.5vw, 2.5rem)",
-} as const;
+};
 
-export const radiusTokens = {
+export const radiusTokens: Readonly<Record<string, string>> = {
   "--radius-sm": "0.5rem",
   "--radius-md": "1rem",
   "--radius-lg": "1.75rem",
   "--radius-pill": "999px",
-} as const;
+};
 
-export const shadowTokens = {
+export const shadowTokens: Readonly<Record<string, string>> = {
   "--shadow-soft":
     "0 1px 2px rgb(15 42 63 / 6%), 0 12px 32px rgb(15 42 63 / 8%)",
-} as const;
+};
 
 /** Every token custom property `theme.css` declares, and its value. */
 export const designTokens: Readonly<Record<string, string>> = {

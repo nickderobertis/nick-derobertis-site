@@ -7,6 +7,7 @@ import {
   typeTokens,
 } from "@site/design-system/tokens";
 import { remoteContract, siteRoutes } from "@site/e2e-harness";
+import { routeErrorViews, standaloneRemotes } from "./render-paths";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -20,7 +21,7 @@ import { remoteContract, siteRoutes } from "@site/e2e-harness";
 // token left at the value it had before the refresh.
 
 /** The elements a primitive or the header renders, by the class it publishes. */
-const painted = {
+const painted: Readonly<Record<string, string>> = {
   header: ".site-header",
   "header link": ".site-header :is(.nav-link, .contact-link)",
   PageShell: ".pane",
@@ -30,7 +31,7 @@ const painted = {
   ActionLink: ".action",
   Skeleton: ".remote-skeleton",
   PaneState: ".pane-state",
-} as const;
+};
 
 const colourTokens = [
   ...Object.keys(paletteTokens),
@@ -176,6 +177,7 @@ const routes = siteRoutes().map((route) => {
       ...(remote.loadingQuery
         ? [{ name: "loading", query: `?${remote.loadingQuery}` }]
         : []),
+      { name: "error", query: `?${routeErrorViews[route.path].query}` },
     ],
   };
 });
@@ -193,6 +195,10 @@ for (const route of routes)
         await expect(
           page.getByRole("heading", { name: route.heading }).first(),
         ).toBeVisible();
+      if (state.name === "error")
+        await expect(
+          page.getByText(routeErrorViews[route.path].text).first(),
+        ).toBeVisible();
       const { tokens, findings, counts } = await offTokenStyles(page);
       for (const [token, { page: resolved, refreshed }] of Object.entries(
         tokens,
@@ -204,3 +210,20 @@ for (const route of routes)
       if (state.name === "happy") expect(counts.PageShell).toBeGreaterThan(0);
       expect(findings.map(({ problem }) => problem)).toEqual([]);
     });
+
+// Each remote's own deployed document carries no shell header, but every
+// primitive it renders still resolves to the refreshed tokens.
+for (const remote of standaloneRemotes())
+  test(`${remote.standalone} paints its primitives with the refreshed tokens`, async ({
+    page,
+  }) => {
+    await page.goto(remote.standalone, { waitUntil: "networkidle" });
+    await expect(
+      page.getByRole(remote.role, { name: remote.name }).first(),
+    ).toBeVisible();
+    const { tokens, findings } = await offTokenStyles(page);
+    for (const [token, { page: resolved, refreshed }] of Object.entries(tokens))
+      expect(resolved, token).toBe(refreshed);
+    expect(Object.keys(tokens)).toEqual(Object.keys(designTokens));
+    expect(findings.map(({ problem }) => problem)).toEqual([]);
+  });
