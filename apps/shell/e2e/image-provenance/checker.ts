@@ -165,6 +165,20 @@ export async function collectRendered(
       const urlOf = (layer: string) =>
         /^url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)$/.exec(layer);
       const gradient = /^(?:repeating-)?(?:linear|radial|conic)-gradient\(/;
+      // Every url() in a computed `content` value. Quoted strings — the
+      // alternative text after `/`, or literal text — are matched only so a
+      // "url(...)" written inside one is skipped rather than collected.
+      const contentToken =
+        /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|url\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^)\s]*))\s*\)/g;
+      const contentUrls = (content: string) =>
+        content === "none" || content === "normal"
+          ? []
+          : [...content.matchAll(contentToken)].flatMap((token) => {
+              const url = token[1] ?? token[2] ?? token[3];
+              return url === undefined
+                ? []
+                : [absolute(url.replace(/\\(.)/g, "$1"))];
+            });
       const contactRoot = roots["home-contact"];
       const cardsRoot = roots["home-cards"];
 
@@ -273,18 +287,17 @@ export async function collectRendered(
               contactRoot: !pseudo && element === contactRoot,
               pending,
             });
-          if (pseudo)
-            for (const layer of layers(style.content)) {
-              const match = urlOf(layer);
-              if (match)
-                found.push({
-                  kind: "url",
-                  element: name,
-                  via: `${pseudo} content`,
-                  url: absolute(match[1] ?? match[2] ?? match[3] ?? ""),
-                  pending,
-                });
-            }
+          // `content` replaces an ordinary element's rendering as well as
+          // generating a pseudo-element's, and may list several images and
+          // alternative text: `url(a) url(b) / "alt"`.
+          for (const url of contentUrls(style.content))
+            found.push({
+              kind: "url",
+              element: name,
+              via: pseudo ? `${pseudo} content` : "content",
+              url,
+              pending,
+            });
         }
       }
       return found;

@@ -80,7 +80,7 @@ const glow = (at: string) =>
   `radial-gradient(circle at ${at}, rgb(40 120 168 / 50%), transparent 40%)`;
 
 /** Serves one fixture page and returns the checker's verdict on it. */
-async function verdict(
+async function inspect(
   page: Page,
   body: string,
   options: {
@@ -104,16 +104,105 @@ async function verdict(
     if (handle) roots[remote] = handle;
   }
   const pending = options.pending ?? [];
-  return checkRendered({
+  const rendered = await collectRendered(page, { pending, roots });
+  const failures = await checkRendered({
     page,
     route: "/fixture",
-    rendered: await collectRendered(page, { pending, roots }),
+    rendered,
     responses,
     derivatives,
     pending,
     homeRoute: options.homeRoute ?? false,
   });
+  return { rendered, failures };
 }
+
+/** The checker's verdict on one fixture page. */
+async function verdict(page: Page, ...args: InspectArguments) {
+  return (await inspect(page, ...args)).failures;
+}
+type InspectArguments =
+  Parameters<typeof inspect> extends [Page, ...infer Rest] ? Rest : never;
+
+/** The `content` URLs the collector found, as `<via> <url>`. */
+function contentUrls(
+  rendered: Awaited<ReturnType<typeof inspect>>["rendered"],
+) {
+  return rendered.flatMap((item) =>
+    item.kind === "url" && item.via.endsWith("content")
+      ? [`${item.via} ${item.url}`]
+      : [],
+  );
+}
+
+const dataSvg =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/%3E";
+
+test.describe("computed content images", () => {
+  test("are collected from an ordinary element and refused as a data: URL", async ({
+    page,
+  }) => {
+    const { rendered, failures } = await inspect(
+      page,
+      `<span class="badge" style="display:inline-block;content:url(&quot;${dataSvg}&quot;)"></span>`,
+    );
+    expect(contentUrls(rendered)).toEqual([`content ${dataSvg}`]);
+    expect(failures).toEqual([
+      `/fixture: body > span.badge: content is a data: URL ${dataSvg.slice(0, 80)}`,
+    ]);
+  });
+
+  test("are each collected from a list with alternative text, and an undeclared one refused", async ({
+    page,
+  }) => {
+    const { rendered, failures } = await inspect(
+      page,
+      `<div class="hero" style='content:url("/mock.jpg") url("/derivative-640.avif") / "a caption naming url(/not-an-image.png)"'></div>`,
+    );
+    expect(contentUrls(rendered)).toEqual([
+      `content ${origin}/mock.jpg`,
+      `content ${origin}/derivative-640.avif`,
+    ]);
+    expect(failures).toEqual([
+      `/fixture: body > div.hero: content ${origin}/mock.jpg serves bytes that are not a committed derivative of a declared original`,
+      `/fixture: image response: ${origin}/mock.jpg serves bytes that are not a committed derivative of a declared original`,
+    ]);
+  });
+
+  test("are collected from ::before and ::after lists, and a data: one refused", async ({
+    page,
+  }) => {
+    const { rendered, failures } = await inspect(
+      page,
+      `<style>.mark::before{content:url("/derivative-640.avif") url("${dataSvg}") / "mark"}.mark::after{content:"text " url("/mock.jpg")}</style><p class="mark">Mark</p>`,
+    );
+    expect(contentUrls(rendered)).toEqual([
+      `::before content ${origin}/derivative-640.avif`,
+      `::before content ${dataSvg}`,
+      `::after content ${origin}/mock.jpg`,
+    ]);
+    expect(failures).toEqual([
+      `/fixture: body > p.mark: ::before content is a data: URL ${dataSvg.slice(0, 80)}`,
+      `/fixture: body > p.mark: ::after content ${origin}/mock.jpg serves bytes that are not a committed derivative of a declared original`,
+      `/fixture: image response: ${origin}/mock.jpg serves bytes that are not a committed derivative of a declared original`,
+    ]);
+  });
+
+  test("are admitted when every one serves derivative bytes, on an element and its pseudo-elements", async ({
+    page,
+  }) => {
+    const { rendered, failures } = await inspect(
+      page,
+      `<style>.banner::after{content:url("/derivative-640.avif") / ""}</style><div class="banner" style='content:url("/derivative-640.avif") url("/derivative-640.avif") / "Research banner"'></div>`,
+    );
+    expect(contentUrls(rendered)).toEqual([
+      `content ${origin}/derivative-640.avif`,
+      `content ${origin}/derivative-640.avif`,
+      `::after content ${origin}/derivative-640.avif`,
+    ]);
+    expect(failures).toEqual([]);
+  });
+});
 
 test.describe("the image-provenance checker refuses", () => {
   test("an image from another origin, naming it", async ({ page }) => {
