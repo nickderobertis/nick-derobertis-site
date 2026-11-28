@@ -3,7 +3,7 @@
   gap: 0;
 }
 .courses-banner {
-  --eyebrow-color: #8ed2f0;
+  --eyebrow-color: var(--on-dark-mark);
   --title-color: currentcolor;
   --title-margin: 0.25rem 0 1rem;
   --title-size: clamp(2.5rem, 7vw, 5rem);
@@ -44,16 +44,16 @@
   margin: 0 calc(50% - 50vw);
 }
 .course-card {
-  --card-surface: #f5eeee;
+  --card-surface: var(--blush);
   --card-border: 0;
   --card-shadow: none;
   --card-padding: clamp(2.5rem, 7vw, 6rem)
     max(var(--space), calc((100vw - 1100px) / 2));
 }
 .course-card-dark {
-  --card-surface: #302829;
+  --card-surface: var(--navy);
 
-  color: #f4f7f8;
+  color: var(--on-dark-text);
 }
 .course-summary {
   display: grid;
@@ -68,7 +68,7 @@
   letter-spacing: 0.06em;
 }
 .course-card-dark .course-code {
-  color: #8ed2f0;
+  color: var(--on-dark-mark);
 }
 .course-card h2 {
   margin: 0 0 1.25rem;
@@ -79,7 +79,7 @@
 }
 .course-card-dark h2,
 .course-card-dark h3 {
-  color: #fff;
+  color: var(--on-dark-heading);
 }
 .course-summary > div > p:not(.course-code) {
   max-width: 42rem;
@@ -145,11 +145,11 @@
 .course-action {
   --action-padding: 0.7rem 1rem;
   --action-border: 0;
-  --action-background: #d74c52;
+  --action-background: var(--coral-strong);
 }
 .course-action:hover,
 .course-action:focus-visible {
-  --action-background: #aa3439;
+  --action-background: var(--blue);
 }
 .course-topics h3 {
   margin: 0 0 1.25rem;
@@ -172,15 +172,13 @@
      whose own tokens custom-property inheritance would otherwise carry in. */
   --card-surface: var(--paper);
   --card-border: 0;
-  --card-radius: 0;
-  --card-shadow: 0 0.5rem 1.4rem rgb(18 50 74 / 14%);
+  --card-radius: var(--radius-md);
+  --card-shadow: var(--shadow-soft);
   --card-padding: 1.5rem;
 
   min-height: 8rem;
   color: var(--ink);
-  font:
-    700 1rem / 1.4 Georgia,
-    serif;
+  font: 700 var(--step-0) / 1.4 var(--font-serif);
 }
 .course-more {
   margin-top: clamp(2rem, 6vw, 5rem);
@@ -207,8 +205,8 @@
      .course-card, whose tokens would otherwise be inherited. */
   --card-surface: var(--paper);
   --card-border: 0;
-  --card-radius: 0;
-  --card-shadow: 0 0.3rem 1rem rgb(18 50 74 / 12%);
+  --card-radius: var(--radius-md);
+  --card-shadow: var(--shadow-soft);
   --card-padding: clamp(1.25rem, 3vw, 2rem);
 
   color: var(--ink);

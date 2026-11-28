@@ -3,8 +3,8 @@
   min-height: 100vh;
   margin: calc(-1 * clamp(3rem, 8vw, 7rem)) calc(50% - 50vw);
   overflow: hidden;
-  color: #fff;
-  background: #28111f;
+  color: var(--on-dark-heading);
+  background: var(--navy);
 }
 
 .bio-cover {

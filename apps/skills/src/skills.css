@@ -7,7 +7,7 @@ body:has(.skills-pane) {
 }
 .skills-pane {
   align-items: center;
-  background: #f5eded;
+  background: var(--blush);
   display: grid;
   grid-template-columns: minmax(220px, 0.75fr) minmax(500px, 2.25fr);
   min-height: 43rem;
@@ -15,7 +15,7 @@ body:has(.skills-pane) {
 }
 .skills-intro {
   --title-color: currentcolor;
-  --title-font: Arial, sans-serif;
+  --title-font: var(--font-sans);
   --title-size: clamp(2.2rem, 4vw, 3.25rem);
   --title-weight: 400;
   --title-line-height: 1.1;
@@ -31,10 +31,10 @@ body:has(.skills-pane) {
   margin: 0 0 1.6rem;
 }
 .skills-widget {
-  --card-surface: #f2c9c9;
-  --card-border: 0;
-  --card-radius: 1.25rem;
-  --card-shadow: 0 10px 15px #0002;
+  --card-surface: var(--surface);
+  --card-border: 1px solid var(--line);
+  --card-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-soft);
   --card-padding: 1rem;
 
   display: grid;
@@ -48,9 +48,9 @@ body:has(.skills-pane) {
   margin: 0.25rem 0 0.75rem;
 }
 .skills-widget button {
-  background: #eb4f53;
+  background: var(--coral-strong);
   border: 0;
-  border-radius: 0.15rem;
+  border-radius: var(--radius-sm);
   color: #fff;
   cursor: pointer;
   font-weight: 700;

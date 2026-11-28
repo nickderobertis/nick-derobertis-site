@@ -7,7 +7,7 @@ body:has(.timeline-pane) {
 }
 .timeline-pane {
   margin-top: clamp(4rem, 8vw, 7rem);
-  color: #27272a;
+  color: var(--ink);
 }
 .timeline-pane > header {
   --title-color: currentcolor;
@@ -24,9 +24,9 @@ body:has(.timeline-pane) {
   font-size: 1.1rem;
 }
 .timeline-card {
-  --card-border: 1px solid #ded7d7;
-  --card-radius: 4rem;
-  --card-shadow: 0 2px 2px #0003;
+  --card-border: 1px solid var(--line);
+  --card-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-soft);
   --card-padding: 3rem;
 
   min-height: 32rem;

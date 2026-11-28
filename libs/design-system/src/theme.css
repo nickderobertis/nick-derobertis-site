@@ -1,26 +1,62 @@
+/*
+ * The site's design tokens. Every refreshed token is a custom property of this
+ * one :root rule, and no remote's CSS assigns one
+ * (scripts/workspace/design-tokens.spec.ts refuses it), so the twelve remotes
+ * share one look. A remote reads a token; it restyles a primitive through the
+ * primitive's own `--card-*`, `--title-*` or `--action-*` knobs, set to tokens.
+ */
 :root {
   color-scheme: light;
-  --navy: #12324a;
-  --blue: #2878a8;
-  --sky: #e9f3f8;
-  --ink: #26343e;
-  --muted: #61717c;
-  --paper: #fff;
-  --line: #d6e0e6;
-  --coral: #e95155;
-  --blush: #f6eeee;
-  --space: clamp(1rem, 3vw, 2rem);
-  /* llmlint: ignore[changed_behavior_has_e2e] Cross-path visual goldens cover these font metrics. */
-  font-family: Arial, sans-serif;
+  /* Palette: text and light surfaces. */
+  --navy: #0f2a3f;
+  --blue: #1f6fa3;
+  --sky: #eef5f9;
+  --ink: #1c2730;
+  --muted: #5a6872;
+  --paper: #fbfcfd;
+  --surface: #fff;
+  --line: #e2e8ec;
+  --coral: #e2474b;
+  /* Coral deep enough for a white label at AA: an action's fill. */
+  --coral-strong: #c8403f;
+  --blush: #f7f2f1;
+  /* Dark surfaces, and what is legible on every one of them. */
+  --night: #0a1926;
+  --on-dark-text: #edf4f7;
+  --on-dark-heading: #fff;
+  --on-dark-mark: #8ed2f0;
+  /* The light plate a logo sits on when it is shown on a dark surface. */
+  --logo-plate: #fff;
+  /* Type. */
+  --font-sans:
+    "Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --font-serif: Georgia, serif;
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
+  --step-3: clamp(2.2rem, 1.6rem + 3vw, 3.75rem);
+  /* Spacing and shape. */
+  --space: clamp(1.25rem, 3.5vw, 2.5rem);
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.75rem;
+  --radius-pill: 999px;
+  --shadow-soft: 0 1px 2px rgb(15 42 63 / 6%), 0 12px 32px rgb(15 42 63 / 8%);
+  /* llmlint: ignore[changed_behavior_has_e2e] Cross-path visual goldens cover these font metrics, and apps/shell/e2e/shared-look.spec.ts asserts every route resolves them. */
+  font-family: var(--font-sans);
+  line-height: 1.6;
   color: var(--ink);
   background: var(--paper);
 }
 * {
   box-sizing: border-box;
 }
+/* The base size is set below the root, so a rem stays the browser's 16px and
+   every rem-based token resolves to the size it names. */
 body {
   margin: 0;
   min-width: 320px;
+  font-size: var(--step-0);
 }
 a {
   color: inherit;

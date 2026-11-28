@@ -4,7 +4,7 @@
 }
 .research-banner {
   --heading-layout: grid;
-  --eyebrow-color: #b9e2f5;
+  --eyebrow-color: var(--on-dark-mark);
   --title-color: currentcolor;
   --title-margin: 0.15em 0;
   --title-size: clamp(2.5rem, 7vw, 4.75rem);
@@ -15,8 +15,9 @@
   align-content: center;
   justify-items: center;
   text-align: center;
-  color: #fff;
-  background: rgb(18 30 38 / 62%);
+  color: var(--on-dark-heading);
+  /* A scrim of the night surface over the banner image behind it. */
+  background: rgb(from var(--night) r g b / 62%);
 }
 /*
  * The banner and the heading share one grid cell, so the hero is as tall as
@@ -38,20 +39,16 @@
   font-size: 1.1rem;
 }
 .banner-link {
-  --action-padding: 0.7rem 1rem;
   --action-border: 1px solid rgb(255 255 255 / 65%);
-  --action-radius: 0;
   --action-background: transparent;
   --action-color: currentcolor;
-  --action-weight: 400;
-  --action-tracking: 0.12em;
-  --action-size: 0.75rem;
+  --action-focus-ring: var(--on-dark-heading);
 
   margin-top: 1rem;
 }
 .banner-link:focus-visible,
 .banner-link:hover {
-  background: #fff;
+  background: var(--surface);
   color: var(--navy);
 }
 .research-section-heading {

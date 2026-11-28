@@ -37,41 +37,43 @@
 .eyebrow {
   color: var(--eyebrow-color, var(--blue));
   font-weight: var(--eyebrow-weight, 700);
-  letter-spacing: var(--eyebrow-tracking, 0.16em);
+  letter-spacing: var(--eyebrow-tracking, 0.14em);
   text-transform: var(--eyebrow-transform, uppercase);
 }
 .section-title {
   margin: var(--title-margin, 0.2rem 0 1rem);
   color: var(--title-color, var(--navy));
-  font-family: var(--title-font, Georgia, serif);
-  font-size: var(--title-size, clamp(2.2rem, 4vw, 3.5rem));
+  font-family: var(--title-font, var(--font-serif));
+  font-size: var(--title-size, var(--step-3));
   font-weight: var(--title-weight, 700);
-  line-height: var(--title-line-height, normal);
+  line-height: var(--title-line-height, 1.15);
+  letter-spacing: var(--title-tracking, -0.015em);
 }
 
 .card {
   padding: var(--card-padding, 1.25rem);
   border: var(--card-border, 1px solid var(--line));
-  border-radius: var(--card-radius, 0);
-  background: var(--card-surface, var(--paper));
-  box-shadow: var(--card-shadow, 0 0.2rem 0.7rem rgb(18 50 74 / 8%));
+  border-radius: var(--card-radius, var(--radius-md));
+  background: var(--card-surface, var(--surface));
+  box-shadow: var(--card-shadow, var(--shadow-soft));
 }
 
 .action {
   display: inline-block;
-  padding: var(--action-padding, 0.65rem 1rem);
-  border: var(--action-border, 2px solid var(--coral));
-  border-radius: var(--action-radius, 0.2rem);
-  background: var(--action-background, var(--coral));
-  color: var(--action-color, #fff);
-  font-size: var(--action-size, 0.8rem);
-  font-weight: var(--action-weight, 700);
+  padding: var(--action-padding, 0.65rem 1.25rem);
+  border: var(--action-border, 2px solid var(--coral-strong));
+  border-radius: var(--action-radius, var(--radius-pill));
+  background: var(--action-background, var(--coral-strong));
+  color: var(--action-color, var(--surface));
+  font-size: var(--action-size, var(--step-0));
+  font-weight: var(--action-weight, 600);
   letter-spacing: var(--action-tracking, normal);
+  line-height: 1.3;
   text-decoration: none;
-  text-transform: uppercase;
+  text-transform: var(--action-transform, none);
 }
 .action:focus-visible {
-  outline: 3px solid var(--action-focus-ring, #fff);
+  outline: 3px solid var(--action-focus-ring, var(--blue));
   outline-offset: 3px;
 }
 
@@ -83,7 +85,7 @@
   place-items: center;
   text-align: center;
   border: 1px dashed var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-md);
   color: var(--muted);
 }
 
@@ -95,7 +97,7 @@
   overflow: hidden;
 }
 .remote-skeleton :is(i, b, div) {
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
 }
 .remote-skeleton :is(i, b),
 .skeleton-heading,
@@ -106,7 +108,12 @@
 .skeleton-circle,
 .skeleton-stats {
   display: block;
-  background: linear-gradient(100deg, #e5e7eb 20%, #f8fafc 40%, #e5e7eb 60%);
+  background: linear-gradient(
+    100deg,
+    var(--line) 20%,
+    var(--paper) 40%,
+    var(--line) 60%
+  );
   background-size: 200% 100%;
   animation: skeleton-pulse 1.4s ease-in-out infinite;
 }

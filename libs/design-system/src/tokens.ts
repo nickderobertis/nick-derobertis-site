@@ -1,0 +1,70 @@
+/**
+ * The refreshed look's token values: what `theme.css` must declare, and what a
+ * page has to resolve them to. Values the approved design records are those;
+ * every other one is the value the redesign's visual mock set. theme.spec.ts
+ * holds `theme.css` to this, and the shell's shared-look journey holds every
+ * route's header and primitives to it, so a token reverted in either place —
+ * or a remote painting its own value — fails.
+ */
+
+export const paletteTokens = {
+  "--navy": "#0f2a3f",
+  "--blue": "#1f6fa3",
+  "--sky": "#eef5f9",
+  "--ink": "#1c2730",
+  "--muted": "#5a6872",
+  "--paper": "#fbfcfd",
+  "--surface": "#fff",
+  "--line": "#e2e8ec",
+  "--coral": "#e2474b",
+  "--coral-strong": "#c8403f",
+  "--blush": "#f7f2f1",
+  "--night": "#0a1926",
+} as const;
+
+/** What a dark surface carries: its text, its headings, its marks and logo plates. */
+export const onDarkTokens = {
+  "--on-dark-text": "#edf4f7",
+  "--on-dark-heading": "#fff",
+  "--on-dark-mark": "#8ed2f0",
+  "--logo-plate": "#fff",
+} as const;
+
+/** The palette's dark surfaces, which every on-dark token is legible against. */
+export const darkSurfaceTokens = ["--navy", "--night"] as const;
+
+export const typeTokens = {
+  "--font-sans":
+    '"Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif',
+  "--font-serif": "Georgia, serif",
+  "--step-0": "clamp(1rem, 0.95rem + 0.25vw, 1.125rem)",
+  "--step-1": "clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)",
+  "--step-2": "clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem)",
+  "--step-3": "clamp(2.2rem, 1.6rem + 3vw, 3.75rem)",
+} as const;
+
+export const spacingTokens = {
+  "--space": "clamp(1.25rem, 3.5vw, 2.5rem)",
+} as const;
+
+export const radiusTokens = {
+  "--radius-sm": "0.5rem",
+  "--radius-md": "1rem",
+  "--radius-lg": "1.75rem",
+  "--radius-pill": "999px",
+} as const;
+
+export const shadowTokens = {
+  "--shadow-soft":
+    "0 1px 2px rgb(15 42 63 / 6%), 0 12px 32px rgb(15 42 63 / 8%)",
+} as const;
+
+/** Every token custom property `theme.css` declares, and its value. */
+export const designTokens: Readonly<Record<string, string>> = {
+  ...paletteTokens,
+  ...onDarkTokens,
+  ...typeTokens,
+  ...spacingTokens,
+  ...radiusTokens,
+  ...shadowTokens,
+};
