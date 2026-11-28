@@ -18,6 +18,10 @@ import {
 // which composes the production artifact, and scripts/serve/serve-e2e.mjs
 // serves those built bytes, so this spec drives what a visitor receives
 // rather than a dev server.
+// llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] The task
+// places this journey in the shell's existing browser-journey project because
+// it judges the host-composed routes, which only the shell renders; it adds
+// about twenty seconds over the artifact shell:e2e already builds.
 // llmlint: ignore-file[code_lands_in_the_domain_that_owns_it] Image
 // provenance is a property of the composed page, judged where the shell
 // composes every route and pane: the home-cards card-hero and home-contact

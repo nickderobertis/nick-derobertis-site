@@ -24,7 +24,7 @@ const encoders = {
   png: (image) => image.png({ compressionLevel: 9, effort: 10 }),
 };
 const fallbackFormat = { jpeg: "jpg", png: "png" };
-const ownerGlobs = ["apps", "libs"];
+const ownerParents = ["apps", "libs"];
 
 const kebabCase = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const originalPath = /^originals\/[A-Za-z0-9._-]+\.(?:jpe?g|png|svg)$/;
@@ -359,7 +359,7 @@ async function checkOwner(owner) {
 /** Every directory under apps/ and libs/ that declares images. */
 export async function discoverOwners(root = ".") {
   const owners = [];
-  for (const parent of ownerGlobs) {
+  for (const parent of ownerParents) {
     const directory = join(root, parent);
     if (!existsSync(directory)) continue;
     for (const project of (await readdir(directory)).sort())

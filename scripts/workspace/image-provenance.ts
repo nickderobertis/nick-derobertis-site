@@ -126,6 +126,7 @@ export function undeclaredImages(root: string, files: readonly string[]) {
         return [
           `${file} is neither an original an images.json declares nor a derivative just optimize-images generated`,
         ];
+      // llmlint: ignore[boundary_inputs_validated] Only a file whose exact path the pipeline recorded as a validated optimized/ basename reaches this read, so it cannot leave the workspace.
       if (sha256(readFileSync(join(root, file))) !== hash)
         return [
           `${file} differs from the derivative its module records; rerun just optimize-images`,

@@ -48,6 +48,7 @@ function declare(
 
 describe("committed images", () => {
   test("every image under apps/ and libs/ outside captures is a declared original or a pipeline derivative", () => {
+    // llmlint: ignore[boundary_inputs_validated] git ls-files prints only workspace-relative tracked paths under the two directories named, and undeclaredImages filters them to image files under apps/ and libs/.
     const tracked = execFileSync("git", ["ls-files", "apps", "libs"], {
       encoding: "utf8",
     })

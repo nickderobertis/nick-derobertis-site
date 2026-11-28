@@ -103,7 +103,7 @@ export type Rendered =
       /** The `url()` layers on the same element or pseudo-element. */
       urls: string[];
       admittedAs?: string;
-      /** On the `home-contact` root itself: decided by `contactGlows` below. */
+      /** On the `home-contact` root itself: decided by `glowsAdmitted` in checkRendered. */
       contactRoot: boolean;
       pending: string[];
     }
@@ -365,6 +365,7 @@ export async function checkRendered(options: {
   const hashOf = (url: string) => {
     let hash = bytesOf.get(url);
     if (!hash) {
+      // llmlint: ignore[boundary_inputs_validated] A failed or non-image response cannot hash to a committed derivative, so it is refused as one; the hash is the validation.
       hash = page.request
         .get(url)
         .then(async (response) => sha256(await response.body()));
@@ -467,6 +468,7 @@ export async function checkRendered(options: {
   for (const response of responses) {
     const url = new URL(response.url());
     if (url.origin === origin) {
+      // llmlint: ignore[boundary_inputs_validated] Bytes from a failed or non-image response cannot match a committed derivative's sha256, so the set membership below is the validation.
       if (!derivatives.has(sha256(await response.body())))
         refuse(
           "image response",
