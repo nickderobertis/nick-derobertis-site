@@ -131,6 +131,9 @@ for (const { width, height, deviceScaleFactor } of cases)
       const expected = await expectedDerivative(page);
       expect(expected.devicePixelRatio).toBe(deviceScaleFactor);
       expect(expected.currentSrc).toBe(expected.url);
+      // The URL is read from the rendered page, so its origin is held to the
+      // page's own before the test fetches it.
+      expect(new URL(expected.url).origin).toBe(new URL(page.url()).origin);
       expect(expected.url).toMatch(
         new RegExp(`/research-banner-${expected.width}\\.[0-9a-f]+\\.avif$`),
       );
@@ -169,6 +172,9 @@ for (const path of renderPaths)
     const currentSrc = await page
       .locator(heroImage)
       .evaluate((image: HTMLImageElement) => image.currentSrc);
+    // currentSrc is read from the rendered page, so its origin is held to the
+    // page's own before the test fetches it.
+    expect(new URL(currentSrc).origin).toBe(new URL(page.url()).origin);
     expect(new URL(currentSrc).pathname).toMatch(
       /^\/[a-z0-9-]+\/remotes\/research\/research-banner-\d+\.[0-9a-f]+\.avif$/,
     );
