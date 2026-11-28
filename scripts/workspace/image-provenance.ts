@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -274,5 +275,58 @@ export function provenanceProblems(options: {
     return [
       `${at}: the source is neither an image the live site showed nor a logo the vendored CV data names`,
     ];
+  });
+}
+
+/**
+ * Holds each row of the live-site list to the bytes it vouches for, so no
+ * row's sha256 is trusted unverified: every row is the source of a declared
+ * original whose committed file hashes to it, and a `git:<rev>:<path>` row's
+ * hash is also recomputed from that blob in the repository's own history.
+ */
+export function liveSiteLedgerProblems(options: {
+  root: string;
+  liveSite: string;
+}) {
+  const declared = declaredImages(options.root);
+  return [...liveSiteImages(options.liveSite).values()].flatMap((row) => {
+    const at = `live-site row ${row.source}`;
+    const problems: string[] = [];
+    const originals = declared.filter(
+      ({ entry }) => entry.source === row.source,
+    );
+    if (originals.length === 0)
+      problems.push(`${at}: no images.json entry declares an original from it`);
+    for (const { original } of originals) {
+      const path = join(options.root, original);
+      const hash = existsSync(path) ? sha256(readFileSync(path)) : "missing";
+      if (hash !== row.sha256)
+        problems.push(
+          `${at}: the committed ${original} has sha256 ${hash}, not the recorded ${row.sha256}`,
+        );
+    }
+    const git = /^git:([^:]+):(.+)$/.exec(row.source);
+    // llmlint: ignore[contracts_have_one_source_or_a_drift_gate] A URL row's bytes were fetched once when recorded; this offline spec cannot fetch them again, so such a row is verified only against the committed original above.
+    if (!git) return problems;
+    const [, revision, blobPath] = git;
+    let blob: Buffer | undefined;
+    try {
+      blob = execFileSync(
+        "git",
+        ["cat-file", "blob", `${revision}:${blobPath}`],
+        {
+          cwd: options.root,
+          stdio: ["ignore", "pipe", "ignore"],
+          maxBuffer: 64 * 1024 * 1024,
+        },
+      );
+    } catch {
+      problems.push(`${at}: the repository's history holds no such blob`);
+    }
+    if (blob && sha256(blob) !== row.sha256)
+      problems.push(
+        `${at}: the blob in history has sha256 ${sha256(blob)}, not the recorded ${row.sha256}`,
+      );
+    return problems;
   });
 }

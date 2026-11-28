@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { afterAll, describe, expect, test } from "vitest";
 import {
   declaredImages,
+  liveSiteLedgerProblems,
   provenanceProblems,
   sha256,
   undeclaredImages,
@@ -132,6 +133,63 @@ describe("committed images", () => {
 describe("declared originals", () => {
   test("are each an image the live site showed, with the bytes it showed", () => {
     expect(provenanceProblems({ root: ".", liveSite, codegen })).toEqual([]);
+  });
+
+  test("vouch for no hash the committed originals and history do not reproduce", () => {
+    expect(liveSiteLedgerProblems({ root: ".", liveSite })).toEqual([]);
+  });
+
+  test("refuse a ledger row whose hash differs from its original or its blob, or that nothing declares", () => {
+    const root = fixtureRoot("ledger");
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+    git("init", "-q");
+    write(root, "old/banner.jpg", "banner");
+    git("add", "old/banner.jpg");
+    git(
+      "-c",
+      "user.name=fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "commit",
+      "-qm",
+      "old site",
+    );
+    const revision = git("rev-parse", "HEAD");
+    const row = (source: string, hash: string) => ({
+      source,
+      sha256: hash,
+      displayedBy: "old:banner.html",
+    });
+    const ledger = (rows: object[]) => {
+      write(root, "live-site.json", JSON.stringify({ images: rows }));
+      return liveSiteLedgerProblems({
+        root,
+        liveSite: join(root, "live-site.json"),
+      });
+    };
+    const source = `git:${revision}:old/banner.jpg`;
+    declare(root, "apps/research", [
+      { name: "banner", file: "banner.jpg", source },
+    ]);
+    write(root, "apps/research/src/assets/originals/banner.jpg", "banner");
+    expect(ledger([row(source, sha256("banner"))])).toEqual([]);
+
+    expect(ledger([row(source, sha256("forged"))])).toEqual([
+      `live-site row ${source}: the committed apps/research/src/assets/originals/banner.jpg has sha256 ${sha256("banner")}, not the recorded ${sha256("forged")}`,
+      `live-site row ${source}: the blob in history has sha256 ${sha256("banner")}, not the recorded ${sha256("forged")}`,
+    ]);
+
+    write(root, "apps/research/src/assets/originals/banner.jpg", "forged");
+    expect(ledger([row(source, sha256("forged"))])).toEqual([
+      `live-site row ${source}: the blob in history has sha256 ${sha256("banner")}, not the recorded ${sha256("forged")}`,
+    ]);
+
+    const absent = `git:${revision}:old/gone.jpg`;
+    expect(ledger([row(absent, sha256("x"))])).toEqual([
+      `live-site row ${absent}: no images.json entry declares an original from it`,
+      `live-site row ${absent}: the repository's history holds no such blob`,
+    ]);
   });
 
   test("admit CV logos by the bytes the CV data holds and refuse every other source", () => {
