@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "name": "nick-derobertis",
+      "original": "originals/nick-derobertis.jpg",
+      "widths": [400, 800],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/nick-derobertis.jpg"
+    }
+  ]
+}

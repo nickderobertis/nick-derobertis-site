@@ -1,0 +1,117 @@
+[
+  {
+    "selector": ".software-banner",
+    "kind": "gradient",
+    "resolution": "the software-banner original, declared by apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Tools for Working with Data logo\"]",
+    "kind": "external",
+    "resolution": "the data-code logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/datacode.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Pandas Functions logo\"]",
+    "kind": "external",
+    "resolution": "the pd-utils logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/pd_utils.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Extends LaTeX logo\"]",
+    "kind": "external",
+    "resolution": "the py-ex-latex logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/pyexlatex.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Regression Framework logo\"]",
+    "kind": "external",
+    "resolution": "the regtools logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/regtools.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Flow Configuration Manager logo\"]",
+    "kind": "external",
+    "resolution": "the py-file-conf logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/pyfileconf.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Mixin Classes logo\"]",
+    "kind": "external",
+    "resolution": "the py-mixins logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/mixins.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Datastream Excel Downloader logo\"]",
+    "kind": "data-uri",
+    "resolution": "the datastream-excel-downloader-py logo, recovered from cv:datastream-excel-downloader-py:logo_base64 as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Excel Driver logo\"]",
+    "kind": "data-uri",
+    "resolution": "the py-excel-driver logo, recovered from cv:py-excel-driver:logo_base64 as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Capital IQ Excel Downloader logo\"]",
+    "kind": "data-uri",
+    "resolution": "the capiq-excel-downloader-py logo, recovered from cv:capiq-excel-downloader-py:logo_base64 as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python File Processor logo\"]",
+    "kind": "external",
+    "resolution": "the py-process-files logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/processfiles.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Py-ex-latex Builder logo\"]",
+    "kind": "external",
+    "resolution": "the pl-builder logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/pyexlatex.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python SEC EDGAR API logo\"]",
+    "kind": "data-uri",
+    "resolution": "the py-edgar-api logo, recovered from cv:py-edgar-api:logo_base64 as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Project Report logo\"]",
+    "kind": "external",
+    "resolution": "the project-report logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/projectreport.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Cryptoasset Data Downloader logo\"]",
+    "kind": "data-uri",
+    "resolution": "the cryptocompare-py logo, recovered from cv:cryptocompare-py:logo_base64 as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Repository Splitter logo\"]",
+    "kind": "external",
+    "resolution": "the repo-splitter logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/repo_splitter.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Financial Statement Tools logo\"]",
+    "kind": "external",
+    "resolution": "the py-finstmt logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/finstmt.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"LaTeX Bibliography Generator logo\"]",
+    "kind": "external",
+    "resolution": "the bibtex-gen logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/bibtex_gen.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Object Cache logo\"]",
+    "kind": "external",
+    "resolution": "the obj-cache logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/objcache.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Sensitivity Analysis logo\"]",
+    "kind": "external",
+    "resolution": "the sensitivity logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/sensitivity.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"GUI for pyfileconf logo\"]",
+    "kind": "external",
+    "resolution": "the py-file-conf-gui logo, recovered from its CV logo_url https://nickderobertis.github.io/derobertis-project-logo/_images/pyfileconf.svg as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Python Github Archive Downloader logo\"]",
+    "kind": "external",
+    "resolution": "the py-gh-archive logo, recovered from its CV logo_url https://www.gharchive.org/assets/img/github.png as a declared original of apps/software"
+  },
+  {
+    "selector": "img.software-logo[alt=\"Integration between Svelte and Angular logo\"]",
+    "kind": "data-uri",
+    "resolution": "the svelte-angular-example logo, recovered from cv:svelte-angular-example:logo_base64 as a declared original of apps/software"
+  }
+]

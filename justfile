@@ -45,15 +45,17 @@ lint-workflows:
     # and actionlint only shellchecks literal run: blocks, so check them as POSIX sh here.
     callbacks=$(mktemp -d); trap 'rm -rf "$callbacks"' EXIT; node scripts/visual/extract-injected-callbacks.mjs "$callbacks" >/dev/null && .tools/bin/shellcheck --shell=sh "$callbacks"/*.sh || { echo "lint-workflows: screencomp's injected capture callback is not valid POSIX sh; rewrite it without bash-only constructs, then rerun just lint-workflows" >&2; exit 1; }
     # Each verifier reports the contract it enforced, but a clean gate has to stay
-    # quiet, so the two contract reports a reader needs are collected into this
+    # quiet, so the three reports a reader needs are collected into this
     # recipe's single status line and the rest is dropped. Every verifier writes
-    # its diagnostics to stderr, so nothing is hidden on failure.
+    # its diagnostics to stderr, so nothing is hidden on failure. The
+    # content-store report stays last: content-store-contract.spec.ts reads its
+    # lane workdir up to the end of the line, so a report after it would join it.
     node scripts/visual/verify-visual-contract.mjs >/dev/null || { echo "lint-workflows: visual tool pins or capture contracts drifted; update visual-tools.json and every named consumer together" >&2; exit 1; }
     # llmlint: ignore[changed_behavior_has_e2e] This gate reads committed configuration and has no browser interface: it fails a push before any workflow runs, so a registry it rejects is one no artifact was built from and nothing it does reaches a visitor. federation-registry.spec.ts drives this exact command as a real subprocess over the committed tree and over one whose remote declaration has drifted.
     node scripts/workspace/generate-remote-registry.mjs --check >/dev/null || { echo "lint-workflows: libs/build-config/src/remotes.json disagrees with the remotes the project graph declares; rerun just generate-remote-registry and commit the result" >&2; exit 1; }
     node scripts/visual/verify-reference-migration.mjs >/dev/null || { echo "lint-workflows: PR #12 reference migration verification failed; repair the migration map or its owned baselines and retry" >&2; exit 1; }
     @# llmlint: ignore[changed_behavior_has_e2e] These gates read committed configuration and have no browser interface: they fail a push before any workflow runs, so nothing they reject can reach a visitor. runtime-pins.spec.ts and content-store-contract.spec.ts drive this exact command as a real subprocess over the committed tree and over copies with one pin or one restatement moved.
-    @pins=$(node scripts/ci/verify-runtime-pins.mjs) || { echo "lint-workflows: workflow runtime pins drifted; align every workflow with package.json's packageManager and one Node version, then rerun just lint-workflows" >&2; exit 1; }; names=$({{node_typestrip}} scripts/publish/verify-content-store-contract.mjs) || { echo "lint-workflows: the content-store branch, checkout, or workdir names drifted; align every restatement with libs/publish-config/src/publish-fragment.ts, then rerun just lint-workflows" >&2; exit 1; }; echo "lint-workflows: $pins; $names"
+    @pins=$(node scripts/ci/verify-runtime-pins.mjs) || { echo "lint-workflows: workflow runtime pins drifted; align every workflow with package.json's packageManager and one Node version, then rerun just lint-workflows" >&2; exit 1; }; names=$({{node_typestrip}} scripts/publish/verify-content-store-contract.mjs) || { echo "lint-workflows: the content-store branch, checkout, or workdir names drifted; align every restatement with libs/publish-config/src/publish-fragment.ts, then rerun just lint-workflows" >&2; exit 1; }; images=$(node scripts/assets/optimize-images.mjs --check) || { echo "lint-workflows: committed image derivatives no longer match their images.json; run just optimize-images and commit the result, then rerun just lint-workflows" >&2; exit 1; }; echo "lint-workflows: $pins; $images; $names"
 
 # `just check` is the AFFECTED tier: every target the push range
 # NX_BASE..NX_HEAD (default HEAD~1..HEAD) can reach, which pull requests run
@@ -126,6 +128,14 @@ format:
 generate-remote-registry:
     @# llmlint: ignore[changed_behavior_has_e2e] This developer CLI has no browser interface: it writes a build input before anything is built, so a declaration it refuses is one no artifact can be built from and there is nothing for a visitor to observe. federation-registry.spec.ts drives this exact recipe as a real subprocess and holds the bytes it writes to the committed registry.
     @node scripts/workspace/generate-remote-registry.mjs || { echo "generate-remote-registry: the remote registry could not be derived from the project graph; fix what the reason above names, then rerun just generate-remote-registry" >&2; exit 1; }
+
+# Encode every owner's declared originals into the derivatives and
+# `OptimizedImage` modules committed under its `src/assets/optimized/`, or,
+# with `--check`, fail naming each one that no longer matches its images.json.
+# Encoding happens only here, ahead of time, so no build depends on it.
+optimize-images *args:
+    @# llmlint: ignore[changed_behavior_has_e2e] This developer CLI has no browser interface: it writes committed build inputs before anything is built. optimize-images.spec.ts drives this exact recipe as a real subprocess over fixture originals through writing, every --check refusal and the refused upscale, and the shell's image-provenance journey drives the derivatives it wrote in a real browser.
+    @node scripts/assets/optimize-images.mjs "$@" || { echo "optimize-images: fix what the reason above names, then rerun just optimize-images $*" >&2; exit 1; }
 
 upgrade:
     log=$(mktemp); trap 'rm -f "$log"' EXIT; bun update --latest --recursive >"$log" 2>&1 || { cat "$log" >&2; echo "upgrade: dependency update failed; resolve the reported registry or dependency conflict, then rerun just upgrade" >&2; exit 1; }

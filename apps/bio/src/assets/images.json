@@ -1,0 +1,10 @@
+{
+  "images": [
+    {
+      "name": "story-cover",
+      "original": "originals/story-cover.png",
+      "widths": [640, 1280, 1920],
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/story-cover.png"
+    }
+  ]
+}

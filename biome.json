@@ -10,6 +10,8 @@
       "!**/playwright-report",
       "!**/test-results",
       "!reference",
+      "!**/src/assets/originals",
+      "!**/src/assets/optimized/*.svg",
       "!**/*.md"
     ]
   },

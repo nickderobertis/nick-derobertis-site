@@ -1,0 +1,28 @@
+{
+  "name": "image-manifest",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/image-manifest/src",
+  "projectType": "library",
+  "tags": ["type:shared", "scope:image-manifest"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": { "command": "biome lint libs/image-manifest" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p libs/image-manifest/tsconfig.json" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/coverage/libs/image-manifest"],
+      "options": {
+        "command": "vitest run --config libs/image-manifest/vite.config.ts --coverage"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p libs/image-manifest/tsconfig.json" }
+    }
+  }
+}

@@ -7,6 +7,7 @@
     "./composed-artifact": "./src/composed-artifact.ts",
     "./css-side-effect-imports": "./src/css-side-effect-imports.d.ts",
     "./fragment-contract": "./src/fragment-contract.ts",
+    "./image-asset-imports": "./src/image-asset-imports.d.ts",
     "./remote-registry": "./src/remote-registry.ts",
     "./remotes.json": "./src/remotes.json",
     "./router-hydration": "./src/router-hydration.ts"

@@ -6,6 +6,7 @@ import {
   asyncShareStartup,
   consumeFederatedTypes,
   FederatedTypesPlugin,
+  ImageAssetsPlugin,
   isDevelopmentBuild,
   PublishedFragmentPlugin,
   remoteMap,
@@ -52,6 +53,7 @@ export default withDevelopmentOverrides(
         outputHashing: "all",
         optimization: true,
       }),
+      new ImageAssetsPlugin(),
       new NxReactRspackPlugin(),
       // llmlint: ignore[changed_behavior_has_e2e] site.spec.ts drives the shell's composed published bytes with JavaScript disabled and through hydration, while every journey spec drives the same shell artifact through its host-composed boundary.
       new PublishedFragmentPlugin("shell"),

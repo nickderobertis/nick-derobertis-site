@@ -1,0 +1,59 @@
+{
+  "images": [
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/software-engineering-banner.jpg",
+      "sha256": "d77f0eae6f544a070305b405882587d437a5dc8a7250b6ac35f34d703e1e0eb0",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/home/home-carousel/home-carousel.component.ts"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/finance-research-banner.jpg",
+      "sha256": "81262343b142d2b9c09d4bc28577130716ca296cc90206cbb81c81f9f067129f",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/home/home-carousel/home-carousel.component.ts"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/data-science-banner.jpg",
+      "sha256": "05f9938d6ca7aecfb2b59f615047f76b57f55515b53873e9d70d38472ddddb21",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/home/home-carousel/home-carousel.component.ts"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/teaching-banner.jpg",
+      "sha256": "fe1cedc26840963145f7461be87dc89e7d1cbfd42cdf92eb8b185fb74eb40ffa",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/home/home-carousel/home-carousel.component.ts"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/nick-derobertis.jpg",
+      "sha256": "ae64312e2febf88251f8f70a77bc7c95f909ce7cf5faa9f213b78265f1846bf7",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/home/home-story/home-story.component.html"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/laurel.svg",
+      "sha256": "93f704c373316ac9686090b003cfce82af7a0787410356fb9bb1359e99af1b52",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/awards/award-card/award-card.component.html"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/story-cover.png",
+      "sha256": "16830fbcb603e241c6bddef642de1405a9f67211600b7424bafa0a5b88c4f8a7",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/story/story-page/story-page.component.html"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/research-banner.jpg",
+      "sha256": "98559cdf4b7257bc543e23f38a9055478b85601f0a53dd937447d3691faed1b0",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/research/research-banner/research-banner.component.html"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/software-banner.jpg",
+      "sha256": "aa9db6fc8f9ff9244a5eb890fd8222e8b4620ca746dccd4e938f5e34a3291065",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/software/software-banner/software-banner.component.html"
+    },
+    {
+      "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/courses-banner.jpg",
+      "sha256": "3ed2b0ad1315ff927b8d44fa042c28cc431588a7b42378e71e0863a01d74a95b",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/courses/courses-banner/courses-banner.component.html"
+    },
+    {
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/nick_derobertis_site.svg",
+      "sha256": "215e7feb6193c91d0280260a9e7266e43034bf5f0682b705b2e7e9107f6b95af",
+      "displayedBy": "8021cdb^:frontend/nick-derobertis-site/src/app/header/header/header.component.html"
+    }
+  ]
+}

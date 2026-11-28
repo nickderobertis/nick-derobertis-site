@@ -62,7 +62,7 @@ import core plus their own domain library and reject cross-domain imports.
 container used by every standalone and host route, accessibility
 primitives, and the shared UI primitives every remote composes its pages
 from — the page shell, the section heading, the card, the action link, the
-pane state, and the loading skeleton — each published as a React component
+pane state, the loading skeleton, and the responsive image — each published as a React component
 beside the one rule that paints it, parameterised through `--card-*`,
 `--title-*`, `--action-*` and `--eyebrow-*` custom properties so a pane that
 looks different sets a token instead of restating the primitive. `layout` owns
@@ -76,6 +76,60 @@ path, which only workspace tooling imports, so an edit to a publish lane never
 reaches an app build. Feature data
 hooks may read the staged same-origin JSON, but they validate it through
 `data-access-core` before rendering.
+
+## Imagery
+
+<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: image-manifest.spec.ts holds every manifest refusal; optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; and the shell's image-provenance journey and its checker spec hold the rendered refusals and the pending lists. -->
+Every image the site shows is an original the live site had, recovered once
+and byte-for-byte into the project that displays it, under
+`<owner>/src/assets/originals/`. Each owner's `src/assets/images.json` declares
+them — a kebab-case `name`, the `original`'s path, the `widths` the owner
+displays it at (`[]` for an SVG), and the `source` its bytes came from: a
+`git:` path in the old site, the URL they were fetched from, or a
+`cv:<entity id>:<logo field>` logo in the vendored CV data. That manifest is the
+one source the generated modules derive from, and `@site/image-manifest`'s
+`parseImageManifest` is its one validator: the pipeline, the workspace image
+specs and the shell's image journeys all read a manifest through it, and it
+imports nothing, so no reader loads an encoder or depends on the build library.
+
+`just optimize-images [<owner>]` (`tooling-assets`, `scripts/assets/`) is the
+only place images are encoded, ahead of time, with `sharp` and `svgo`. For a
+raster it writes AVIF and WebP at every declared width, one fallback at the
+largest width in the original's format, and `optimized/<name>.ts`; for an SVG,
+one optimized SVG and the module. It refuses a width wider than the original
+rather than upscale. Each module default-exports an `OptimizedImage` — the
+largest derivative's `width` and `height`, the fallback `src`, and AVIF-then-WebP
+`sources` — importing every derivative as an rspack asset module, so each remote
+resolves it under its own public path, and its header records the original's
+sha256, the entry and the pipeline version. `just optimize-images --check`,
+which `just check` runs through `lint-workflows`, fails naming every stale,
+missing or orphaned derivative. No build, serve or prerender target reaches the
+pipeline or its encoders, which `image-encoding-boundary.spec.ts` holds.
+
+`ResponsiveImage` in `@site/design-system` is the one way a remote renders one:
+a `<picture>` whose sources repeat the consumer's `sizes`, over an `<img>` whose
+`width` and `height` reserve its box, lazy unless `priority`. `build-config`
+emits every image as a file in both the client build and each app's prerender
+build, under one hashed name, so a prerendered fragment names the URL the
+hydrated page renders and nothing is inlined as a `data:` URI.
+
+Two workspace specs hold the declarations: `image-provenance.spec.ts` refuses
+any committed image under `apps/` or `libs/` (outside captures) that is neither
+a declared original nor a recorded derivative, and any declared original that
+is not in `scripts/workspace/live-site-images.json` with that hash, nor a logo
+the vendored CV data names with those bytes. In the browser, the shell's
+image-provenance journey loads all five host-composed routes at 1280x800 and
+375x812 and refuses any rendered image — `<img>`, `<picture>` source,
+background or pseudo-element layer, icon link or image response — that is a
+`data:` or `blob:` URL, comes from another origin, or is not a committed
+derivative's bytes, and any `<canvas>`, illustrative inline `<svg>` or gradient
+outside the permanent exemptions. The stand-ins the redesign still has to
+replace are listed per route in `apps/shell/e2e/image-provenance/pending/`,
+and an entry nothing matches fails, so each list only shrinks. `tooling-perf`'s
+audit records each route's image transfer bytes, request count and image URLs
+in `dist/telemetry/tooling-perf/route-image-bytes.json`.
+
+<!-- llmlint: ignore-end[contracts_have_one_source_or_a_drift_gate] -->
 
 ## Static hosting and data
 
@@ -235,10 +289,10 @@ holds both to the graph Nx resolves.
 ## Workspace tooling projects
 
 <!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This human-readable ownership map intentionally names the projects; module-boundaries.spec.ts verifies their tags and targets against the Nx graph. -->
-`scripts/` is eight Nx projects rather than a folder of loose files, one per
+`scripts/` is nine Nx projects rather than a folder of loose files, one per
 tooling concern: `tooling-compose`, `tooling-artifact`, `tooling-publish`,
-`tooling-visual`, `tooling-perf`, `tooling-serve`, `tooling-ci`, and
-`tooling-workspace`. Each owns its CLIs and the specs that drive them, so Nx
+`tooling-visual`, `tooling-perf`, `tooling-serve`, `tooling-ci`,
+`tooling-assets`, and `tooling-workspace`. Each owns its CLIs and the specs that drive them, so Nx
 selects a tooling change the way it selects an app change, and a spec about the
 publish lanes no longer waits on a thirteen-app federation build to run.
 `tooling-artifact` is the only one whose `test` target depends on
@@ -248,7 +302,10 @@ real-browser performance audit needs that artifact too, so it runs as
 journeys declare, since `dist/apps/shell` is also `shell:build`'s output
 directory and a cached build restored into it leaves nothing composed behind —
 alongside the other Playwright journeys rather than holding up that project's
-own tests.
+own tests. It depends implicitly on the shell and every remote, so any change to
+what the routes load, an owner's `src/assets/` included, selects it.
+`tooling-assets` owns the image pipeline and depends on nothing, so only a
+change to the pipeline itself selects its spec.
 <!-- llmlint: ignore-end[contracts_have_one_source_or_a_drift_gate] -->
 
 No file in `scripts/` imports another one. What two CLIs share lives in a

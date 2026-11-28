@@ -16,9 +16,22 @@
   justify-items: center;
   text-align: center;
   color: #fff;
-  background:
-    linear-gradient(rgb(18 30 38 / 62%), rgb(18 30 38 / 62%)),
-    url("./assets/research-bookshelf.png") center 48% / cover;
+  background: rgb(18 30 38 / 62%);
+}
+/*
+ * The banner and the heading share one grid cell, so the hero is as tall as
+ * the banner's reserved aspect ratio, or the heading where that is taller.
+ */
+.research-hero {
+  display: grid;
+}
+.research-hero > * {
+  grid-area: 1 / 1;
+}
+.research-hero-image > img {
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
 }
 .research-banner > p:not(.eyebrow) {
   max-width: 43rem;

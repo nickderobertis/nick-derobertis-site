@@ -18,6 +18,10 @@ paths = [
   # The harness serves every capture through the shared site server, so a
   # fixture change moves the captured bytes just as a harness change does.
   "libs/e2e-fixtures/**/*.ts",
+  # Every image a capture can show: each owner's declared originals, their
+  # images.json and the derivatives just optimize-images writes from them.
+  "apps/*/src/assets/**",
+  "libs/*/src/assets/**",
   "screencomp.toml",
 ]
 

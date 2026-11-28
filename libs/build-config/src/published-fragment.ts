@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { type Compiler, rspack } from "@rspack/core";
 import { serializeFragmentContract } from "./fragment-contract";
+import { imageAssetRule } from "./image-assets";
 
 const invalidPackageManifest =
   "package.json must declare string react and react-dom dependencies before fragments can be published.";
@@ -180,7 +181,7 @@ async function fragmentStylesheet(
     .join("\n");
 }
 
-function compileRenderer(name: string, outputPath: string) {
+function compileRenderer(name: string, outputPath: string, publicPath: string) {
   return new Promise<void>((resolveCompilation, rejectCompilation) => {
     const compiler = rspack({
       mode: "production",
@@ -195,6 +196,9 @@ function compileRenderer(name: string, outputPath: string) {
         filename: "render.cjs",
         library: { type: "commonjs2" },
         clean: true,
+        // An image a page imports resolves to the URL the client build emits
+        // it at, which is under this app's own public path.
+        publicPath,
       },
       resolve: {
         // Each entry reaches the app it prerenders through this compilation's
@@ -234,6 +238,7 @@ function compileRenderer(name: string, outputPath: string) {
             type: "javascript/auto",
           },
           { test: /\.css$/, type: "asset/source" },
+          imageAssetRule(false),
         ],
       },
       optimization: { minimize: false },
@@ -270,7 +275,9 @@ export class PublishedFragmentPlugin {
         if (!outputPath)
           throw new Error("Fragment build requires an output path");
         const rendererPath = resolve("dist/fragment-renderers", this.name);
-        await compileRenderer(this.name, rendererPath);
+        const publicPath =
+          compilation.outputOptions.publicPath?.toString() ?? "";
+        await compileRenderer(this.name, rendererPath, publicPath);
         const rendererModule: unknown = require(
           resolve(rendererPath, "render.cjs"),
         );
@@ -284,10 +291,7 @@ export class PublishedFragmentPlugin {
           writeFile(resolve(outputPath, "fragment.html"), html),
           writeFile(
             resolve(outputPath, "fragment.css"),
-            absolutizeCssUrls(
-              css,
-              compilation.outputOptions.publicPath?.toString() ?? "",
-            ),
+            absolutizeCssUrls(css, publicPath),
           ),
           writeFile(
             resolve(outputPath, "fragment.json"),

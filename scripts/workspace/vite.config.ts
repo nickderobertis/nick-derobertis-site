@@ -14,6 +14,8 @@ export default defineConfig({
       "scripts/workspace/federation-registry.spec.ts",
       "scripts/workspace/gate-browser-lanes.spec.ts",
       "scripts/workspace/held-dependencies.spec.ts",
+      "scripts/workspace/image-encoding-boundary.spec.ts",
+      "scripts/workspace/image-provenance.spec.ts",
       "scripts/workspace/lint-llm-diff.spec.ts",
       "scripts/workspace/llmlint-cache.spec.ts",
       "scripts/workspace/module-boundaries.spec.ts",

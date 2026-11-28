@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // optimize-images.spec.ts drives optimize-images.mjs as a subprocess and
+    // reads its exported manifest parser, so the CLI's inferred types are what
+    // this project checks that spec against.
+    "allowJs": true
+  },
+  "include": ["*.spec.ts", "vite.config.ts"]
+}

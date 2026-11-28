@@ -8,6 +8,7 @@ export {
   fragmentContractSchemaVersion,
   serializeFragmentContract,
 } from "./fragment-contract";
+export { ImageAssetsPlugin, imageAssetRule } from "./image-assets";
 export { PublishedFragmentPlugin } from "./published-fragment";
 export type { RemoteProject } from "./remote-registry";
 export { isDevelopmentBuild, withDevelopmentOverrides } from "./rspack-dev";

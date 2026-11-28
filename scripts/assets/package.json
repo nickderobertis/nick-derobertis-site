@@ -1,0 +1,8 @@
+{
+  "name": "@site/tooling-assets",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@site/image-manifest": "workspace:*"
+  }
+}
