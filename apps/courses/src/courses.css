@@ -95,9 +95,9 @@
 }
 .course-periods li {
   padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  color: #fff;
-  background: #d74c52;
+  border-radius: var(--radius-pill);
+  color: var(--surface);
+  background: var(--coral-strong);
   font-size: 0.75rem;
   font-weight: 700;
 }

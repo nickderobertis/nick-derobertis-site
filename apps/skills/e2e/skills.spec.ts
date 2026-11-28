@@ -150,5 +150,9 @@ test("standalone skills remote loads the shared design-system", async ({
       };
     });
   // llmlint: ignore[tests_mirror_real_usage] Pins shared visual tokens behind browser goldens.
-  expect(tokens).toEqual({ fontFamily: "Arial, sans-serif", navy: "#12324a" });
+  expect(tokens).toEqual({
+    fontFamily:
+      'Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif',
+    navy: "#0f2a3f",
+  });
 });

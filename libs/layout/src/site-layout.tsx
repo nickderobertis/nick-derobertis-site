@@ -1,6 +1,6 @@
 import { ResponsiveImage } from "@site/design-system";
 import { Link } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import logo from "./assets/optimized/nick-derobertis-site";
 
 export type NavRoute = { path: string; label: string };
@@ -67,7 +67,9 @@ export function SiteLayout({
   contacts?: readonly ContactLink[];
   children: ReactNode;
 }) {
-  const menuId = useId();
+  // A fixed id rather than useId: each federated remote mounts its own React
+  // root, whose generated ids start from the same counter as this one's.
+  const menuId = "site-menu";
   // Indexed rather than destructured: the shell's build compiles array
   // destructuring down to iterator helpers, a kilobyte of its eager entry.
   const menu = useState(false);

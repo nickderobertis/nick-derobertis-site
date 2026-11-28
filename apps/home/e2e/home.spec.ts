@@ -80,14 +80,16 @@ for (const path of renderPaths) {
       await expect(page).toHaveURL(new RegExp(`${destination}$`));
     }
     await page.goto(path.url);
+    // The site header and footer carry the same three channels, so the
+    // contact pane's own links are read from the pane's navigation.
+    const contact = page.getByRole("navigation", { name: "Contact options" });
     await expect(
-      page.getByRole("link", { name: "Email Nick" }),
+      contact.getByRole("link", { name: "Email Nick" }),
     ).toHaveAttribute("href", "mailto:derobertis.nick@gmail.com");
-    await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
-      "href",
-      "https://www.linkedin.com/in/nickderobertis/",
-    );
-    await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    await expect(
+      contact.getByRole("link", { name: "LinkedIn" }),
+    ).toHaveAttribute("href", "https://www.linkedin.com/in/nickderobertis/");
+    await expect(contact.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/nickderobertis",
     );

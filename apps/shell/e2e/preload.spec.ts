@@ -329,11 +329,12 @@ test("entering at Home hydrates its prerendered panes and still defers the leaf 
  */
 async function countUrlLogoImages(page: Page) {
   const images = await Promise.all(
-    (await page.getByRole("img").all()).map((logo) =>
-      logo.evaluate((image: HTMLImageElement) => ({
-        fromUrl: image.currentSrc.startsWith("http"),
-        painted: image.complete && image.naturalWidth > 0,
-      })),
+    (await page.getByLabel("Software projects").getByRole("img").all()).map(
+      (logo) =>
+        logo.evaluate((image: HTMLImageElement) => ({
+          fromUrl: image.currentSrc.startsWith("http"),
+          painted: image.complete && image.naturalWidth > 0,
+        })),
     ),
   );
   const fromUrl = images.filter((image) => image.fromUrl);
@@ -385,7 +386,10 @@ test("clicking Software after its preload settles renders warm, skeleton-free ca
 
   // Browsing the grid the way a visitor would paints every external logo from
   // the warmed cache; none of them costs a request after the click.
-  for (const logo of await page.getByRole("img").all())
+  for (const logo of await page
+    .getByLabel("Software projects")
+    .getByRole("img")
+    .all())
     await logo.scrollIntoViewIfNeeded();
   await expect
     .poll(() => countUrlLogoImages(page))

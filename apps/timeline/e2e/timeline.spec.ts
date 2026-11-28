@@ -153,7 +153,10 @@ test("standalone remote loads the shared design-system foundation", async ({
     page.getByRole("region", { name: "Educated and Experienced" }),
   ).toBeVisible();
   const canvas = page.getByRole("document");
-  await expect(canvas).toHaveCSS("font-family", "Arial, sans-serif");
-  await expect(canvas).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(canvas).toHaveCSS("color", "rgb(38, 52, 62)");
+  await expect(canvas).toHaveCSS(
+    "font-family",
+    'Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif',
+  );
+  await expect(canvas).toHaveCSS("background-color", "rgb(251, 252, 253)");
+  await expect(canvas).toHaveCSS("color", "rgb(28, 39, 48)");
 });

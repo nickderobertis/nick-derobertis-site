@@ -65,8 +65,25 @@ from — the page shell, the section heading, the card, the action link, the
 pane state, the loading skeleton, and the responsive image — each published as a React component
 beside the one rule that paints it, parameterised through `--card-*`,
 `--title-*`, `--action-*` and `--eyebrow-*` custom properties so a pane that
-looks different sets a token instead of restating the primitive. `layout` owns
-shell header/footer/navigation presentation. Each remote owns the page CSS that
+looks different sets those knobs, to tokens, instead of restating the
+primitive. The tokens themselves — the palette, the type scale (`--font-*`,
+`--step-0` to `--step-3`), `--space`, the `--radius-*` scale and
+`--shadow-soft` — are defined once, as the custom properties of
+`libs/design-system/src/theme.css`, with the values `@site/design-system/tokens`
+records. Beside the palette sit the tokens for a dark surface (`--navy`,
+`--night`): `--on-dark-text` and `--on-dark-heading` hold 4.5:1 and
+`--on-dark-mark` 3:1 against each, and `--logo-plate` is the light plate a logo
+sits on when shown on one. No remote's CSS assigns a token
+(`scripts/workspace/design-tokens.spec.ts`), and `apps/shell/e2e/shared-look.spec.ts`
+holds every route's header and primitives to the tokens' values. `layout` owns
+the shell's header, footer and navigation: the header shows the site's logo
+through `ResponsiveImage` beside its name, and below 820px folds its navigation
+and contact links behind one keyboard-operable menu. The header and footer
+offer exactly three contact links — Email, LinkedIn and GitHub, each with a slot
+for an icon of up to 32x32 CSS px — and no page shows a phone number or a postal
+address, which `apps/shell/e2e/contact-privacy/` holds every route and remote
+to. The shell's document declares the logo's optimized SVG derivative as its
+favicon. Each remote owns the page CSS that
 is genuinely its own, so feature styling does not create a shared dependency
 edge; every remote already depends on `design-system`, so adopting a primitive
 adds no edge either. The former unused `ui` and `analytics` placeholders

@@ -24,7 +24,7 @@ for (const renderPath of paneRenderPaths(pane)) {
     const title = page.getByRole("heading", { name: "Who am I?" });
     await expect(title).toBeVisible();
     await expect(title).toHaveCSS("font-family", "Georgia, serif");
-    await expect(title).toHaveCSS("color", "rgb(18, 50, 74)");
+    await expect(title).toHaveCSS("color", "rgb(15, 42, 63)");
 
     // The eyebrow and the description are the heading's own parts, so both are
     // read out of the pane the title names rather than off the page: the pane

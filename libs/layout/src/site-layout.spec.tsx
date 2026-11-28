@@ -111,6 +111,8 @@ describe("SiteLayout", () => {
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(header.getAttribute("data-menu")).toBe("open");
+    fireEvent.keyDown(toggle, { key: "Tab" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.keyDown(toggle, { key: "Escape" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     fireEvent.keyDown(toggle, { key: "Escape" });

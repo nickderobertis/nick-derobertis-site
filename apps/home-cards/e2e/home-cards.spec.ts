@@ -32,9 +32,9 @@ for (const renderPath of paneRenderPaths(pane)) {
     const card = shell.getByRole("article").first();
     await expect(card).toBeVisible();
     const action = card.getByRole("link").first();
-    await expect(action).toHaveCSS("background-color", "rgb(233, 81, 85)");
+    await expect(action).toHaveCSS("background-color", "rgb(200, 64, 63)");
     await expect(action).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect(action).toHaveCSS("text-transform", "uppercase");
+    await expect(action).toHaveCSS("border-radius", "999px");
     await expect(action).toHaveCSS("border-top-width", "2px");
   });
 
@@ -58,7 +58,7 @@ for (const renderPath of paneRenderPaths(pane)) {
     }
     await expect(action).toBeFocused();
     await expect(action).toHaveCSS("outline-width", "3px");
-    await expect(action).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+    await expect(action).toHaveCSS("outline-color", "rgb(31, 111, 163)");
   });
 
   test(`the shared pane state replaces the pane politely ${renderPath.name}`, async ({
@@ -71,7 +71,7 @@ for (const renderPath of paneRenderPaths(pane)) {
       .filter({ hasText: "No areas of work are available yet." });
     await expect(state).toBeVisible();
     await expect(state).toHaveCSS("border-style", "dashed");
-    await expect(state).toHaveCSS("color", "rgb(97, 113, 124)");
+    await expect(state).toHaveCSS("color", "rgb(90, 104, 114)");
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 }
