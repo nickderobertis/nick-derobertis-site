@@ -36,13 +36,13 @@
         "js": {
           "async": [],
           "sync": [
-            "623.aede72cbf2c11bb1.js"
+            "258.0e964aec95eeaf1a.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "623.d13c11caf09d4a6c.css"
+            "258.8322fa65b04fa79d.css"
           ]
         }
       },
@@ -66,13 +66,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.919e5352912d1abc.js"
+            "main.ebaf043d2f69bb0d.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.4b0c87425d99e123.css"
+            "main.2a2a0ad2bfe9b290.css"
           ]
         }
       },
@@ -93,13 +93,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.919e5352912d1abc.js"
+            "main.ebaf043d2f69bb0d.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.4b0c87425d99e123.css"
+            "main.2a2a0ad2bfe9b290.css"
           ]
         }
       },
@@ -157,7 +157,7 @@
             "__federation_expose_Page.872a135d13559c28.css"
           ],
           "async": [
-            "623.d13c11caf09d4a6c.css"
+            "258.8322fa65b04fa79d.css"
           ]
         }
       }
@@ -182,7 +182,7 @@
             "__federation_expose_Skeleton.872a135d13559c28.css"
           ],
           "async": [
-            "623.d13c11caf09d4a6c.css"
+            "258.8322fa65b04fa79d.css"
           ]
         }
       }
