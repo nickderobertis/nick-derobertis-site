@@ -92,6 +92,41 @@ describe("committed images", () => {
       "apps/research/src/assets/optimized/banner-100.avif differs from the derivative its module records; rerun just optimize-images",
     );
   });
+
+  test("refuses a declaration by the pipeline's own rules, naming the entry", () => {
+    const refused = (
+      label: string,
+      entry: { original: string; widths: number[] },
+    ) => {
+      const root = fixtureRoot(`manifest-${label}`);
+      write(
+        root,
+        "apps/research/src/assets/images.json",
+        JSON.stringify({
+          images: [{ name: "banner", source: "git:fixture", ...entry }],
+        }),
+      );
+      return () => declaredImages(root);
+    };
+    expect(
+      refused("not-an-image", { original: "originals/notes.txt", widths: [] }),
+    ).toThrow(
+      "apps/research/src/assets/images.json images[0] (banner) original must be originals/<file>.jpg, .jpeg, .png or .svg",
+    );
+    expect(
+      refused("svg-widths", { original: "originals/logo.svg", widths: [100] }),
+    ).toThrow(
+      "apps/research/src/assets/images.json images[0] (banner) widths must be [] for an SVG",
+    );
+    expect(
+      refused("raster-no-widths", {
+        original: "originals/banner.jpg",
+        widths: [],
+      }),
+    ).toThrow(
+      "apps/research/src/assets/images.json images[0] (banner) widths must be ascending positive integers",
+    );
+  });
 });
 
 describe("declared originals", () => {

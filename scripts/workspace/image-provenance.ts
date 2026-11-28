@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { z } from "zod";
+import { type ManifestEntry, parseManifest } from "../assets/manifest.mjs";
 
 /**
  * What the image specs hold the tree to: every committed image is an original
@@ -11,15 +12,12 @@ import { z } from "zod";
  * read and validated.
  */
 
-const entrySchema = z.strictObject({
-  name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  original: z.string().regex(/^originals\/[A-Za-z0-9._-]+$/),
-  widths: z.array(z.number().int().positive()),
-  source: z.string().min(1),
-});
-const manifestSchema = z.strictObject({ images: z.array(entrySchema) });
-
-export type ImageEntry = z.infer<typeof entrySchema>;
+/**
+ * One `images.json` entry as the pipeline's own parser returns it. That parser
+ * is the manifest's one validator, so these specs hold a declaration to
+ * exactly the rules `just optimize-images` refuses it by.
+ */
+export type ImageEntry = ManifestEntry;
 export type DeclaredImage = {
   /** The owner's root, relative to the workspace, such as `apps/research`. */
   owner: string;
@@ -47,15 +45,12 @@ export function declaredImages(root: string): DeclaredImage[] {
     for (const project of readdirSync(directory).sort()) {
       const manifest = join(directory, project, "src/assets/images.json");
       if (!existsSync(manifest)) continue;
-      const read = manifestSchema.safeParse(
-        JSON.parse(readFileSync(manifest, "utf8")),
+      const entries: ImageEntry[] = parseManifest(
+        readFileSync(manifest, "utf8"),
+        relative(root, manifest),
       );
-      if (!read.success)
-        throw new Error(
-          `${relative(root, manifest)} is invalid:\n${z.prettifyError(read.error)}`,
-        );
       const owner = `${parent}/${project}`;
-      for (const entry of read.data.images)
+      for (const entry of entries)
         declared.push({
           owner,
           entry,
