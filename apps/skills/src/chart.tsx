@@ -29,6 +29,9 @@ export function Chart({ tree }: { tree: SkillTree }) {
       <svg
         className="skills-chart"
         viewBox="0 0 500 500"
+        // Marks this inline SVG as a data chart, which the shell's
+        // image-provenance journey admits as drawn data, not imagery.
+        data-graphic="chart"
         role="img"
         aria-label="Skills sunburst chart"
       >

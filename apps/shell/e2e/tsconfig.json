@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": { "types": ["node", "@playwright/test"] },
-  "include": ["*.ts"]
+  "include": ["*.ts", "image-provenance/**/*.ts"]
 }

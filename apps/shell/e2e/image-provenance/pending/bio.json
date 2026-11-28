@@ -1,0 +1,7 @@
+[
+  {
+    "selector": ".bio-cover",
+    "kind": "gradient",
+    "resolution": "the story-cover original, declared by apps/bio"
+  }
+]

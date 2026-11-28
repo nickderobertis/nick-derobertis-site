@@ -168,3 +168,9 @@ test("drills into a category from the keyboard alone", () => {
 
   expect(sectorNames()).toHaveLength(7);
 });
+
+test("marks the sunburst as a named data chart rather than imagery", () => {
+  render(<Chart tree={tree} />);
+  const chart = screen.getByRole("img", { name: "Skills sunburst chart" });
+  expect(chart).toHaveAttribute("data-graphic", "chart");
+});
