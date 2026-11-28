@@ -44,11 +44,17 @@ function parseEntry(
   if (!entry || typeof entry !== "object" || Array.isArray(entry))
     throw new ImageManifestError(`${at} must be an object`);
   const keys = Object.keys(entry).sort().join(",");
-  if (keys !== "name,original,source,widths")
+  if (
+    keys !== "name,original,source,widths" ||
+    !("name" in entry) ||
+    !("original" in entry) ||
+    !("widths" in entry) ||
+    !("source" in entry)
+  )
     throw new ImageManifestError(
       `${at} must have exactly name, original, widths and source`,
     );
-  const { name, original, widths, source } = entry as Record<string, unknown>;
+  const { name, original, widths, source } = entry;
   if (typeof name !== "string" || !kebabCase.test(name))
     throw new ImageManifestError(`${at} name must be kebab-case`);
   if (names.has(name))
@@ -84,7 +90,7 @@ export function parseImageManifest(
     parsed = JSON.parse(text);
   } catch (error) {
     throw new ImageManifestError(
-      `${manifestPath} is not valid JSON (${(error as Error).message})`,
+      `${manifestPath} is not valid JSON (${error instanceof Error ? error.message : String(error)})`,
     );
   }
   if (
