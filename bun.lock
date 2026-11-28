@@ -326,6 +326,9 @@
     "libs/image-manifest": {
       "name": "@site/image-manifest",
       "version": "0.0.0",
+      "dependencies": {
+        "@site/testing": "workspace:*",
+      },
     },
     "libs/layout": {
       "name": "@site/layout",
