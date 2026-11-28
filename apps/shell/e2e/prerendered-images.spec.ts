@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { type Browser, expect, test } from "@playwright/test";
 import { composedArtifactRoot } from "@site/build-config/composed-artifact";
-import { z } from "zod";
+import { parseImageManifest } from "@site/build-config/image-manifest";
 import { committedDerivativeHashes } from "./image-provenance/checker";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
@@ -98,17 +98,10 @@ test("every image in the composed artifact is byte-identical to a committed deri
       const assets = join(parent, project, "src/assets");
       const manifest = join(assets, "images.json");
       if (!existsSync(manifest)) continue;
-      const { images } = z
-        .object({
-          images: z.array(
-            z.object({
-              original: z
-                .string()
-                .regex(/^originals\/[A-Za-z0-9._-]+\.(?:jpe?g|png|svg)$/),
-            }),
-          ),
-        })
-        .parse(JSON.parse(readFileSync(manifest, "utf8")));
+      const images = parseImageManifest(
+        readFileSync(manifest, "utf8"),
+        manifest,
+      );
       for (const { original } of images)
         committed.add(sha256(readFileSync(join(assets, original))));
     }

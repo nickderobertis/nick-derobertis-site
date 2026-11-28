@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ElementHandle, Page, Response } from "@playwright/test";
+import { parseImageManifest } from "@site/build-config/image-manifest";
 import { JSDOM } from "jsdom";
 import { z } from "zod";
 
@@ -76,13 +77,10 @@ export function committedDerivativeHashes(root = "."): Set<string> {
       const assets = join(root, parent, project, "src/assets");
       const manifest = join(assets, "images.json");
       if (!existsSync(manifest)) continue;
-      const { images } = z
-        .object({
-          images: z.array(
-            z.object({ name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/) }),
-          ),
-        })
-        .parse(JSON.parse(readFileSync(manifest, "utf8")));
+      const images = parseImageManifest(
+        readFileSync(manifest, "utf8"),
+        manifest,
+      );
       for (const { name } of images) {
         const module = readFileSync(
           join(assets, "optimized", `${name}.ts`),

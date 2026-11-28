@@ -1,5 +1,8 @@
 {
   "name": "@site/tooling-assets",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@site/build-config": "workspace:*"
+  }
 }

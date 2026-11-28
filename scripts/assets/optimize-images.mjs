@@ -9,11 +9,12 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
+import {
+  ImageManifestError,
+  parseImageManifest,
+} from "@site/build-config/image-manifest";
 import sharp from "sharp";
 import { optimize } from "svgo";
-import { parseManifest, UsageError } from "./manifest.mjs";
-
-export { parseManifest };
 
 /** Bumped whenever an encoder setting or the module shape changes, which makes every derivative stale. */
 export const pipelineVersion = 1;
@@ -28,6 +29,19 @@ const encoders = {
 };
 const fallbackFormat = { jpeg: "jpg", png: "png" };
 const ownerParents = ["apps", "libs"];
+
+class UsageError extends Error {}
+
+/** Validates one owner's images.json through the manifest's one parser, as a usage error when it refuses. */
+export function parseManifest(text, manifestPath) {
+  try {
+    return parseImageManifest(text, manifestPath);
+  } catch (error) {
+    throw error instanceof ImageManifestError
+      ? new UsageError(error.message)
+      : error;
+  }
+}
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");

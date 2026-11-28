@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import {
+  type ImageManifestEntry,
+  parseImageManifest,
+} from "@site/build-config/image-manifest";
 import { z } from "zod";
-import { type ManifestEntry, parseManifest } from "../assets/manifest.mjs";
 
 /**
  * What the image specs hold the tree to: every committed image is an original
@@ -17,7 +20,7 @@ import { type ManifestEntry, parseManifest } from "../assets/manifest.mjs";
  * is the manifest's one validator, so these specs hold a declaration to
  * exactly the rules `just optimize-images` refuses it by.
  */
-export type ImageEntry = ManifestEntry;
+export type ImageEntry = ImageManifestEntry;
 export type DeclaredImage = {
   /** The owner's root, relative to the workspace, such as `apps/research`. */
   owner: string;
@@ -45,7 +48,7 @@ export function declaredImages(root: string): DeclaredImage[] {
     for (const project of readdirSync(directory).sort()) {
       const manifest = join(directory, project, "src/assets/images.json");
       if (!existsSync(manifest)) continue;
-      const entries: ImageEntry[] = parseManifest(
+      const entries = parseImageManifest(
         readFileSync(manifest, "utf8"),
         relative(root, manifest),
       );
