@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { type Browser, expect, test } from "@playwright/test";
 import { composedArtifactRoot } from "@site/build-config/composed-artifact";
-import { parseImageManifest } from "@site/build-config/image-manifest";
+import { parseImageManifest } from "@site/image-manifest";
 import { committedDerivativeHashes } from "./image-provenance/checker";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This

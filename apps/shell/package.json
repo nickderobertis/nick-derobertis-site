@@ -7,6 +7,7 @@
     "@site/data-access-core": "workspace:*",
     "@site/design-system": "workspace:*",
     "@site/e2e-harness": "workspace:*",
+    "@site/image-manifest": "workspace:*",
     "@site/layout": "workspace:*",
     "@site/route-state": "workspace:*",
     "@site/testing": "workspace:*"

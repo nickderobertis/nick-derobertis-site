@@ -188,6 +188,7 @@
         "@site/data-access-core": "workspace:*",
         "@site/design-system": "workspace:*",
         "@site/e2e-harness": "workspace:*",
+        "@site/image-manifest": "workspace:*",
         "@site/layout": "workspace:*",
         "@site/route-state": "workspace:*",
         "@site/testing": "workspace:*",
@@ -322,6 +323,10 @@
         "@site/testing": "workspace:*",
       },
     },
+    "libs/image-manifest": {
+      "name": "@site/image-manifest",
+      "version": "0.0.0",
+    },
     "libs/layout": {
       "name": "@site/layout",
       "dependencies": {
@@ -364,7 +369,7 @@
     "scripts/assets": {
       "name": "@site/tooling-assets",
       "dependencies": {
-        "@site/build-config": "workspace:*",
+        "@site/image-manifest": "workspace:*",
       },
     },
     "scripts/ci": {
@@ -409,6 +414,7 @@
       "name": "@site/tooling-workspace",
       "dependencies": {
         "@site/build-config": "workspace:*",
+        "@site/image-manifest": "workspace:*",
         "@site/testing": "workspace:*",
       },
     },
@@ -1166,6 +1172,8 @@
     "@site/home-contact": ["@site/home-contact@workspace:apps/home-contact"],
 
     "@site/home-story": ["@site/home-story@workspace:apps/home-story"],
+
+    "@site/image-manifest": ["@site/image-manifest@workspace:libs/image-manifest"],
 
     "@site/layout": ["@site/layout@workspace:libs/layout"],
 

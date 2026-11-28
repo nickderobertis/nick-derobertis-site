@@ -3,7 +3,9 @@
  * writes derivatives from what it returns, and every reader of the
  * declarations — the workspace's image specs and the shell's image journeys —
  * validates them through it too, so no reader holds a declaration to rules
- * the pipeline does not. It imports nothing, so a reader loads no encoder.
+ * the pipeline does not. It imports nothing, so a reader loads no encoder,
+ * and it is its own project so that only a change to this contract, never a
+ * build-configuration change, selects the encoding pipeline's spec.
  */
 
 /** One validated `images.json` entry. */

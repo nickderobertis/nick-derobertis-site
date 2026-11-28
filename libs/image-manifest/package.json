@@ -1,0 +1,9 @@
+{
+  "name": "@site/image-manifest",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/image-manifest.ts"
+  }
+}

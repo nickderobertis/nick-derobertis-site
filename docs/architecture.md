@@ -79,7 +79,7 @@ hooks may read the staged same-origin JSON, but they validate it through
 
 ## Imagery
 
-<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; and the shell's image-provenance journey and its checker spec hold the rendered refusals and the pending lists. -->
+<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: image-manifest.spec.ts holds every manifest refusal; optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; and the shell's image-provenance journey and its checker spec hold the rendered refusals and the pending lists. -->
 Every image the site shows is an original the live site had, recovered once
 and byte-for-byte into the project that displays it, under
 `<owner>/src/assets/originals/`. Each owner's `src/assets/images.json` declares
@@ -87,7 +87,10 @@ them — a kebab-case `name`, the `original`'s path, the `widths` the owner
 displays it at (`[]` for an SVG), and the `source` its bytes came from: a
 `git:` path in the old site, the URL they were fetched from, or a
 `cv:<entity id>:<logo field>` logo in the vendored CV data. That manifest is the
-one source the generated modules derive from.
+one source the generated modules derive from, and `@site/image-manifest`'s
+`parseImageManifest` is its one validator: the pipeline, the workspace image
+specs and the shell's image journeys all read a manifest through it, and it
+imports nothing, so no reader loads an encoder or depends on the build library.
 
 `just optimize-images [<owner>]` (`tooling-assets`, `scripts/assets/`) is the
 only place images are encoded, ahead of time, with `sharp` and `svgo`. For a

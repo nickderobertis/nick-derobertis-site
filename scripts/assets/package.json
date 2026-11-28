@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@site/build-config": "workspace:*"
+    "@site/image-manifest": "workspace:*"
   }
 }

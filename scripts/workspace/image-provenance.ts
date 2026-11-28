@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import {
   type ImageManifestEntry,
   parseImageManifest,
-} from "@site/build-config/image-manifest";
+} from "@site/image-manifest";
 import { z } from "zod";
 
 /**

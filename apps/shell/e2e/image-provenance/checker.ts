@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ElementHandle, Page, Response } from "@playwright/test";
-import { parseImageManifest } from "@site/build-config/image-manifest";
+import { parseImageManifest } from "@site/image-manifest";
 import { JSDOM } from "jsdom";
 import { z } from "zod";
 

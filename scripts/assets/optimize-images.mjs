@@ -9,10 +9,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
-import {
-  ImageManifestError,
-  parseImageManifest,
-} from "@site/build-config/image-manifest";
+import { ImageManifestError, parseImageManifest } from "@site/image-manifest";
 import sharp from "sharp";
 import { optimize } from "svgo";
 
