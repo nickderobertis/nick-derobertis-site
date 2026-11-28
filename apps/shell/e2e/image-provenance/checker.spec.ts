@@ -103,6 +103,12 @@ test.afterAll(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
+// llmlint: ignore-block[tests_mirror_real_usage] The subject of these tests
+// is the image-provenance checker, held to each kind it must refuse or admit:
+// which file an image came from and whether its bytes trace to a committed
+// derivative, which no user-facing assertion can observe. Each case calls the
+// checker exactly as its one caller, the provenance journey, does, over a
+// fixture page a real browser loads from real local servers.
 const icon = (attributes: string, size: number) =>
   `<svg ${attributes} width="${size}" height="${size}" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>`;
 const glow = (at: string) =>
@@ -483,3 +489,4 @@ test.describe("the home-contact pane's glows", () => {
     expect(failures).toHaveLength(2);
   });
 });
+// llmlint: ignore-end[tests_mirror_real_usage]

@@ -34,6 +34,13 @@ function sha256(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+// llmlint: ignore-block[tests_mirror_real_usage] These tests prove image
+// provenance: that the prerendered document names the same original-derived
+// files the hydrated page renders and that each resolves to a committed
+// derivative's bytes, and that nothing on the way to the artifact re-encodes
+// an image. A visitor sees the same picture whichever URL or encoding served
+// it, so no user-facing assertion can observe either claim; each navigation
+// is still a real one against the composed artifact.
 /** The hero `<picture>`'s URLs, as the document renders them. */
 async function heroUrls(browser: Browser, javaScriptEnabled: boolean) {
   const context = await browser.newContext({ javaScriptEnabled });
@@ -85,12 +92,10 @@ test("research's prerendered hero names the same derivative URLs the hydrated pa
   }
 });
 
-// llmlint: ignore-block[tests_mirror_real_usage] The claim here is about
-// the artifact itself, that nothing between the pipeline and Pages re-encodes
-// an image, so it reads every image file shell:prerender wrote, including any
-// no page currently requests, which no visitor-driven request could reach.
-// What a visitor is served is driven through the browser by the test above
-// and by the image-provenance journey.
+// The claim here is about the artifact itself, so this reads every image file
+// shell:prerender wrote, including any no page currently requests, which no
+// visitor-driven request could reach. What a visitor is served is driven
+// through the browser by the test above and by the image-provenance journey.
 test("every image in the composed artifact is byte-identical to a committed derivative or original", () => {
   const committed = committedDerivativeHashes();
   for (const parent of ["apps", "libs"])

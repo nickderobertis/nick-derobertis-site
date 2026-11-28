@@ -55,6 +55,14 @@ const viewports: ReadonlyArray<{
 
 const derivatives = committedDerivativeHashes();
 
+// llmlint: ignore-block[tests_mirror_real_usage] This journey proves image
+// provenance: that every image each route renders is an original-derived file
+// whose bytes hash to a committed derivative. A visitor sees the same picture
+// whether it came from a derivative, a placeholder or another origin, so no
+// user-facing assertion can observe it; the journey still navigates, clicks
+// the carousel's own control and scrolls as a reader does, and reads every
+// rendered image and response, which is what the claim is about.
+
 /**
  * The element each named pane renders as its root inside Home. Home's host
  * composes its panes side by side (apps/home/src/page.tsx), so the deepest
@@ -163,3 +171,4 @@ for (const viewport of viewports)
       });
       expect([...new Set(failures)]).toEqual([]);
     });
+// llmlint: ignore-end[tests_mirror_real_usage]
