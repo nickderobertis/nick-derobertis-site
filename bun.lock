@@ -360,6 +360,9 @@
         "@site/data-access-core": "workspace:*",
       },
     },
+    "scripts/assets": {
+      "name": "@site/tooling-assets",
+    },
     "scripts/ci": {
       "name": "@site/tooling-ci",
     },
@@ -1179,6 +1182,8 @@
     "@site/timeline": ["@site/timeline@workspace:apps/timeline"],
 
     "@site/tooling-artifact": ["@site/tooling-artifact@workspace:scripts/artifact"],
+
+    "@site/tooling-assets": ["@site/tooling-assets@workspace:scripts/assets"],
 
     "@site/tooling-ci": ["@site/tooling-ci@workspace:scripts/ci"],
 

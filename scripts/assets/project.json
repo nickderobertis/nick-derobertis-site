@@ -1,0 +1,27 @@
+{
+  "name": "tooling-assets",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "scripts/assets",
+  "projectType": "application",
+  "tags": ["type:tooling", "scope:assets"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "scripts/ci/run-tooling-target.sh assets lint biome lint scripts/assets"
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "scripts/ci/run-tooling-target.sh assets typecheck tsc -p scripts/assets/tsconfig.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "scripts/ci/run-tooling-target.sh assets test vitest run --reporter=dot --maxWorkers=1 --config scripts/assets/vite.config.ts"
+      }
+    }
+  }
+}
