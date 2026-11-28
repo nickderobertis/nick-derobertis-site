@@ -17,6 +17,7 @@ import coursesBanner1920_avif from "./courses-banner-1920.avif";
 import coursesBanner1920_jpg from "./courses-banner-1920.jpg";
 import coursesBanner1920_webp from "./courses-banner-1920.webp";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 1920,
   height: 1280,

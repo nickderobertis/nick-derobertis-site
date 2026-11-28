@@ -15,11 +15,15 @@ const logo =
 let scratch: string;
 
 /** The image rule Nx's app plugin writes into every client build. */
-const nxImageRule = {
+const nxImageRule: {
+  test: RegExp;
+  type: "asset";
+  parser: { dataUrlCondition: { maxSize: number } };
+} = {
   test: /\.(avif|bmp|gif|ico|jpe?g|png|svg|webp)$/,
   type: "asset",
   parser: { dataUrlCondition: { maxSize: 10_000 } },
-} as const;
+};
 
 /** Compiles an entry that imports one image and exports the URL it resolved to. */
 async function compile(label: string, options: Partial<RspackOptions>) {

@@ -95,12 +95,16 @@ async function loadedHero(page: Page) {
     .toBe(true);
 }
 
-const cases = [
+const cases: ReadonlyArray<{
+  width: number;
+  height: number;
+  deviceScaleFactor: number;
+}> = [
   { width: 375, height: 812, deviceScaleFactor: 1 },
   { width: 375, height: 812, deviceScaleFactor: 2 },
   { width: 1280, height: 800, deviceScaleFactor: 1 },
   { width: 1920, height: 1080, deviceScaleFactor: 1 },
-] as const;
+];
 
 for (const { width, height, deviceScaleFactor } of cases)
   test.describe(`the research hero at ${width}x${height} and DPR ${deviceScaleFactor}`, () => {
@@ -138,10 +142,11 @@ for (const { width, height, deviceScaleFactor } of cases)
     });
   });
 
-for (const path of [
+const renderPaths: ReadonlyArray<{ name: string; url: string }> = [
   { name: "standalone", url: "remotes/research/" },
   { name: "host-composed", url: "research" },
-] as const)
+];
+for (const path of renderPaths)
   test(`the research hero loads the research remote's own derivative bytes ${path.name}`, async ({
     page,
   }) => {

@@ -138,6 +138,9 @@ function srcSet(files) {
   return `\`${files.map(({ file, width }) => `\${${identifier(file)}} ${width}w`).join(", ")}\``;
 }
 
+const constNote =
+  "// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.";
+
 function moduleSource(entry, originalHash, derivatives, dimensions) {
   // Biome's natural import order, so the module is written already formatted.
   const imports = derivatives
@@ -161,11 +164,11 @@ function moduleSource(entry, originalHash, derivatives, dimensions) {
     : ["  sources: [],"];
   return [
     ...moduleHeader(entry, originalHash, derivatives),
-    // The object is structurally an OptimizedImage from @site/design-system;
-    // it is not imported here because not every owner (libs/layout) may
-    // depend on the design system, and ResponsiveImage types it where used.
+    // The object is structurally an OptimizedImage from @site/design-system,
+    // and ResponsiveImage types it where used; the emitted note says why.
     ...imports,
     "",
+    constNote,
     "export default {",
     `  width: ${dimensions.width},`,
     `  height: ${dimensions.height},`,

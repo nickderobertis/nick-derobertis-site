@@ -13,6 +13,7 @@ import financeResearchBanner1280_avif from "./finance-research-banner-1280.avif"
 import financeResearchBanner1280_jpg from "./finance-research-banner-1280.jpg";
 import financeResearchBanner1280_webp from "./finance-research-banner-1280.webp";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 1280,
   height: 718,

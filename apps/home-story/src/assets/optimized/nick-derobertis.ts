@@ -13,6 +13,7 @@ import nickDerobertis800_avif from "./nick-derobertis-800.avif";
 import nickDerobertis800_jpg from "./nick-derobertis-800.jpg";
 import nickDerobertis800_webp from "./nick-derobertis-800.webp";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 800,
   height: 500,

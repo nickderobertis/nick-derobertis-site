@@ -5,6 +5,7 @@
 // derivative nick-derobertis-site.svg sha256 88f52f11f27e371fabb79efee978a2c7127a0746556e94438d3eb0abfef8e510
 import nickDerobertisSite_svg from "./nick-derobertis-site.svg";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 294,
   height: 339,

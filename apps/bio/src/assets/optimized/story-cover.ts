@@ -17,6 +17,7 @@ import storyCover1920_avif from "./story-cover-1920.avif";
 import storyCover1920_png from "./story-cover-1920.png";
 import storyCover1920_webp from "./story-cover-1920.webp";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 1920,
   height: 1280,

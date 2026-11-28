@@ -105,10 +105,10 @@ export function recordedDerivatives(root: string, image: DeclaredImage) {
 export function undeclaredImages(root: string, files: readonly string[]) {
   const declared = declaredImages(root);
   const originals = new Set(declared.map(({ original }) => original));
-  const derivatives = new Map(
+  const derivatives = new Map<string, string>(
     declared.flatMap((image) =>
       recordedDerivatives(root, image).map(
-        ({ path, sha256: hash }) => [path, hash] as const,
+        ({ path, sha256: hash }): [string, string] => [path, hash],
       ),
     ),
   );
@@ -152,8 +152,8 @@ export function liveSiteImages(path: string) {
   return new Map(read.data.images.map((image) => [image.source, image]));
 }
 
-const logoFields = ["logo_base64", "logo_svg_text"] as const;
-type LogoField = (typeof logoFields)[number];
+type LogoField = "logo_base64" | "logo_svg_text";
+const logoFields: readonly LogoField[] = ["logo_base64", "logo_svg_text"];
 
 type CvLogos = {
   /** `<entity id>:<field>` to the bytes that field holds. */

@@ -13,6 +13,7 @@ import dataScienceBanner1280_avif from "./data-science-banner-1280.avif";
 import dataScienceBanner1280_jpg from "./data-science-banner-1280.jpg";
 import dataScienceBanner1280_webp from "./data-science-banner-1280.webp";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 1280,
   height: 853,

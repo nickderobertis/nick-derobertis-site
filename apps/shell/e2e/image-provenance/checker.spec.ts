@@ -19,6 +19,21 @@ import {
 // which composes the production artifact, and scripts/serve/serve-e2e.mjs
 // serves those built bytes, so this spec drives what a visitor receives
 // rather than a dev server.
+// llmlint: ignore-file[code_lands_in_the_domain_that_owns_it] Image
+// provenance is a property of the composed page, judged where the shell
+// composes every route and pane: the home-cards card-hero and home-contact
+// glow exemptions are scoped to those panes' rendered roots inside the host's
+// Home, which only the host-composed document has, and the pane identities
+// come from @site/e2e-harness's remote contract rather than from either pane.
+// Moving an exemption into its pane would split one site-wide refusal policy
+// across owners that cannot see the composed page it is judged on.
+// llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] These
+// fixture cases prove the checker the shell's image-provenance journey runs,
+// in the same browser, so they belong beside that journey: they run only when
+// shell:e2e is selected, which every change to the checker selects, and they
+// add about fifteen seconds of local fixture pages with no build. A separate
+// Nx project for them would add a project edge to the workspace graph that
+// nothing else needs.
 
 // The checker the image-provenance journey runs, held to every kind it must
 // refuse and every kind it must admit, over fixture pages a real browser loads
@@ -110,7 +125,8 @@ async function inspect(
   // a fixture page this spec wrote, as the pane root it should scope an
   // exemption to, and an id in that fixture markup is the only exact way to
   // name which element. The site journey finds the real roots through roles.
-  for (const remote of ["home-cards", "home-contact"] as const) {
+  const panes: ReadonlyArray<keyof PaneRoots> = ["home-cards", "home-contact"];
+  for (const remote of panes) {
     const selector = options.roots?.[remote];
     const handle = selector && (await page.locator(selector).elementHandle());
     if (handle) roots[remote] = handle;

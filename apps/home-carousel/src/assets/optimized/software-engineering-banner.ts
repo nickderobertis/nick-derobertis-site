@@ -17,6 +17,7 @@ import softwareEngineeringBanner1920_avif from "./software-engineering-banner-19
 import softwareEngineeringBanner1920_jpg from "./software-engineering-banner-1920.jpg";
 import softwareEngineeringBanner1920_webp from "./software-engineering-banner-1920.webp";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 1920,
   height: 1280,

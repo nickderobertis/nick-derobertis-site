@@ -4,6 +4,15 @@ import { join } from "node:path";
 import type { ElementHandle, Page, Response } from "@playwright/test";
 import { z } from "zod";
 
+// llmlint: ignore-file[code_lands_in_the_domain_that_owns_it] Image
+// provenance is a property of the composed page, judged where the shell
+// composes every route and pane: the home-cards card-hero and home-contact
+// glow exemptions are scoped to those panes' rendered roots inside the host's
+// Home, which only the host-composed document has, and the pane identities
+// come from @site/e2e-harness's remote contract rather than from either pane.
+// Moving an exemption into its pane would split one site-wide refusal policy
+// across owners that cannot see the composed page it is judged on.
+
 /**
  * The image-provenance checker: what a page renders as imagery, collected in
  * the browser, and the verdict on it. Every rendered image must be the bytes
@@ -258,7 +267,12 @@ export async function collectRendered(
             pending,
           });
         }
-        for (const pseudo of [null, "::before", "::after"] as const) {
+        const pseudos: ReadonlyArray<null | "::before" | "::after"> = [
+          null,
+          "::before",
+          "::after",
+        ];
+        for (const pseudo of pseudos) {
           const style = getComputedStyle(element, pseudo);
           if (pseudo && style.content === "none") continue;
           const via = pseudo ? `${pseudo} background` : "background";

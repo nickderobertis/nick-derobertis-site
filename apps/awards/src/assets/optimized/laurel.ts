@@ -5,6 +5,7 @@
 // derivative laurel.svg sha256 89eb5e600a5853e3b1bdd85667178c593aa9313cdeb75b8455e649d24c93070d
 import laurel_svg from "./laurel.svg";
 
+// `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
   width: 640,
   height: 480,
