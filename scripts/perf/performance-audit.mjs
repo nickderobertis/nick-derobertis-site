@@ -57,10 +57,25 @@ const lhrSchema = z.object({
           z.object({
             resourceType: z.string(),
             transferSize: numberSchema.optional(),
+            requestCount: numberSchema.optional(),
           }),
         ),
       }),
     }),
+    // Kept in each raw result so a caller can read which images a route
+    // requested; the metrics above never read it.
+    "network-requests": z
+      .object({
+        details: z.object({
+          items: z.array(
+            z.object({
+              url: z.string(),
+              resourceType: z.string().optional(),
+            }),
+          ),
+        }),
+      })
+      .optional(),
   }),
 });
 const metricSchema = z.object({

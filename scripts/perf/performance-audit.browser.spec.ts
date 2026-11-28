@@ -5,7 +5,7 @@ import {
   spawnSync,
 } from "node:child_process";
 import { once } from "node:events";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -94,6 +94,95 @@ const findingsSchema = z.object({
       ),
     }),
   }),
+});
+
+// The image weight each host-composed route loads in its happy state, for the
+// `route-image-transfer-bytes` budget to read. Recorded, never asserted
+// against a threshold here: the budget owns that.
+const imageTelemetry = path.join(
+  workspace,
+  "dist/telemetry/tooling-perf/route-image-bytes.json",
+);
+const lighthouseImagesSchema = z.object({
+  audits: z.object({
+    "resource-summary": z.object({
+      details: z.object({
+        items: z.array(
+          z.object({
+            resourceType: z.string(),
+            transferSize: z.number().finite(),
+            requestCount: z.number().int(),
+          }),
+        ),
+      }),
+    }),
+    "network-requests": z.object({
+      details: z.object({
+        items: z.array(
+          z.object({ url: z.string(), resourceType: z.string().optional() }),
+        ),
+      }),
+    }),
+  }),
+});
+
+/** The raw Lighthouse result the audit wrote for one route's first run. */
+function rawResultName(route: string) {
+  const slug =
+    route === "/"
+      ? "home"
+      : route
+          .replace(/^\//, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/-$/, "");
+  return `new-${slug}-1.json`;
+}
+
+function writeImageTelemetry(rawDirectory: string) {
+  const routes = Object.fromEntries(
+    shellRoutePaths.map((route) => {
+      const { audits } = lighthouseImagesSchema.parse(
+        JSON.parse(
+          readFileSync(path.join(rawDirectory, rawResultName(route)), "utf8"),
+        ),
+      );
+      const images = audits["resource-summary"].details.items.find(
+        (item) => item.resourceType === "image",
+      );
+      return [
+        route,
+        {
+          transferBytes: images?.transferSize ?? 0,
+          requestCount: images?.requestCount ?? 0,
+          urls: audits["network-requests"].details.items
+            // A data: URI is listed but was never requested, and Lighthouse
+            // counts no request or transfer for it.
+            .filter(
+              (item) =>
+                item.resourceType === "Image" && !item.url.startsWith("data:"),
+            )
+            .map((item) => item.url),
+        },
+      ];
+    }),
+  );
+  mkdirSync(path.dirname(imageTelemetry), { recursive: true });
+  writeFileSync(
+    imageTelemetry,
+    `${JSON.stringify({ schemaVersion: 1, routes }, null, 2)}\n`,
+  );
+}
+
+const imageTelemetrySchema = z.object({
+  schemaVersion: z.literal(1),
+  routes: z.record(
+    z.string(),
+    z.object({
+      transferBytes: z.number().int().nonnegative(),
+      requestCount: z.number().int().nonnegative(),
+      urls: z.array(z.string().url()),
+    }),
+  ),
 });
 
 async function startLocalSite() {
@@ -195,6 +284,24 @@ describe("performance audit real-browser e2e CLI", () => {
       expect(findings.sites.new.routes[route]?.performance).toBeGreaterThan(0);
     }
     expect(findings.environment.formFactor).toBe("desktop");
+
+    // Every host-composed happy route was audited, so its image weight is read
+    // from the same run rather than from a second browser pass.
+    for (const route of shellRoutePaths) expect(localRoutes).toContain(route);
+    writeImageTelemetry(rawDirectory);
+    const telemetry = imageTelemetrySchema.parse(
+      JSON.parse(readFileSync(imageTelemetry, "utf8")),
+    );
+    expect(Object.keys(telemetry.routes).sort()).toEqual(
+      [...shellRoutePaths].sort(),
+    );
+    for (const [route, images] of Object.entries(telemetry.routes))
+      expect(images.urls, route).toHaveLength(images.requestCount);
+    expect(telemetry.routes["/research"]?.urls).toContainEqual(
+      expect.stringMatching(
+        /\/remotes\/research\/research-banner-\d+\.[0-9a-f]+\.avif$/,
+      ),
+    );
 
     const summarized = await execFileAsync(
       process.execPath,

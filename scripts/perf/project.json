@@ -4,6 +4,10 @@
   "sourceRoot": "scripts/perf",
   "projectType": "application",
   "tags": ["type:tooling", "scope:perf"],
+  "metadata": {
+    "description": "The audit measures what the five shell routes load, which every route and pane remote's source and assets decide, so a change to any of them, or to the shell composing them, selects this project."
+  },
+  "implicitDependencies": ["shell", "tag:type:remote"],
   "targets": {
     "lint": {
       "executor": "nx:run-commands",
