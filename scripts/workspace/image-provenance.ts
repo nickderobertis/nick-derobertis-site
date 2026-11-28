@@ -1,0 +1,253 @@
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { z } from "zod";
+
+/**
+ * What the image specs hold the tree to: every committed image is an original
+ * an owner's `images.json` declares or a derivative the pipeline recorded in
+ * that owner's generated module, and every declared original is imagery the
+ * live site had. Both read the same declarations, so this is where they are
+ * read and validated.
+ */
+
+const entrySchema = z.strictObject({
+  name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  original: z.string().regex(/^originals\/[A-Za-z0-9._-]+$/),
+  widths: z.array(z.number().int().positive()),
+  source: z.string().min(1),
+});
+const manifestSchema = z.strictObject({ images: z.array(entrySchema) });
+
+export type ImageEntry = z.infer<typeof entrySchema>;
+export type DeclaredImage = {
+  /** The owner's root, relative to the workspace, such as `apps/research`. */
+  owner: string;
+  entry: ImageEntry;
+  /** The original's path relative to the workspace. */
+  original: string;
+};
+
+/** Image files by extension: the kinds a placeholder or mock could ship as. */
+export const imageFile = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i;
+
+/** Paths under `apps/` and `libs/` whose images are captures, not site imagery. */
+const captureDirectories = /(?:^|\/)(?:visual|shots|reference)\//;
+
+export function sha256(bytes: Buffer | string) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** Every owner under `root` that declares images, with each declaration validated. */
+export function declaredImages(root: string): DeclaredImage[] {
+  const declared: DeclaredImage[] = [];
+  for (const parent of ["apps", "libs"]) {
+    const directory = join(root, parent);
+    if (!existsSync(directory)) continue;
+    for (const project of readdirSync(directory).sort()) {
+      const manifest = join(directory, project, "src/assets/images.json");
+      if (!existsSync(manifest)) continue;
+      const read = manifestSchema.safeParse(
+        JSON.parse(readFileSync(manifest, "utf8")),
+      );
+      if (!read.success)
+        throw new Error(
+          `${relative(root, manifest)} is invalid:\n${z.prettifyError(read.error)}`,
+        );
+      const owner = `${parent}/${project}`;
+      for (const entry of read.data.images)
+        declared.push({
+          owner,
+          entry,
+          original: `${owner}/src/assets/${entry.original}`,
+        });
+    }
+  }
+  return declared;
+}
+
+/**
+ * The derivatives the pipeline generated for each declared image, read from
+ * the `// derivative <file> sha256 <hash>` lines its module records.
+ */
+export function recordedDerivatives(root: string, image: DeclaredImage) {
+  const module = join(
+    root,
+    image.owner,
+    "src/assets/optimized",
+    `${image.entry.name}.ts`,
+  );
+  if (!existsSync(module)) return [];
+  return readFileSync(module, "utf8")
+    .split("\n")
+    .flatMap((line) => {
+      const match = /^\/\/ derivative (\S+) sha256 ([0-9a-f]{64})$/.exec(line);
+      return match?.[1] && match[2]
+        ? [
+            {
+              path: `${image.owner}/src/assets/optimized/${match[1]}`,
+              sha256: match[2],
+            },
+          ]
+        : [];
+    });
+}
+
+/**
+ * Each committed image in `files` that is neither a declared original nor a
+ * derivative recorded with the hash its bytes have, as a reason naming it.
+ */
+export function undeclaredImages(root: string, files: readonly string[]) {
+  const declared = declaredImages(root);
+  const originals = new Set(declared.map(({ original }) => original));
+  const derivatives = new Map(
+    declared.flatMap((image) =>
+      recordedDerivatives(root, image).map(
+        ({ path, sha256: hash }) => [path, hash] as const,
+      ),
+    ),
+  );
+  return files
+    .filter(
+      (file) =>
+        /^(?:apps|libs)\//.test(file) &&
+        imageFile.test(file) &&
+        !captureDirectories.test(file),
+    )
+    .flatMap((file) => {
+      if (originals.has(file)) return [];
+      const hash = derivatives.get(file);
+      if (hash === undefined)
+        return [
+          `${file} is neither an original an images.json declares nor a derivative just optimize-images generated`,
+        ];
+      if (sha256(readFileSync(join(root, file))) !== hash)
+        return [
+          `${file} differs from the derivative its module records; rerun just optimize-images`,
+        ];
+      return [];
+    });
+}
+
+const liveSiteSchema = z.strictObject({
+  images: z.array(
+    z.strictObject({
+      source: z.string().min(1),
+      sha256: z.string().regex(/^[0-9a-f]{64}$/),
+      displayedBy: z.string().min(1),
+    }),
+  ),
+});
+
+/** The committed list of the images the live site showed, with each one's hash. */
+export function liveSiteImages(path: string) {
+  const read = liveSiteSchema.safeParse(JSON.parse(readFileSync(path, "utf8")));
+  if (!read.success)
+    throw new Error(`${path} is invalid:\n${z.prettifyError(read.error)}`);
+  return new Map(read.data.images.map((image) => [image.source, image]));
+}
+
+const logoFields = ["logo_base64", "logo_svg_text"] as const;
+type LogoField = (typeof logoFields)[number];
+
+type CvLogos = {
+  /** `<entity id>:<field>` to the bytes that field holds. */
+  logos: Map<string, Buffer>;
+  /** Every software project's `logo_url`. */
+  logoUrls: Set<string>;
+};
+
+/**
+ * Every logo the vendored CV data carries, found wherever an entity holds one,
+ * so a re-vendor that adds university, award or category logos is admitted
+ * without an edit here. An entity is named by its `id`, or by its `name` for a
+ * software project, which is how the CV data keys those.
+ */
+export function cvLogos(codegenDirectory: string): CvLogos {
+  const logos = new Map<string, Buffer>();
+  const logoUrls = new Set<string>();
+  const visit = (value: unknown) => {
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    const record: Record<string, unknown> = { ...value };
+    const names = [record.id, record.name].filter(
+      (key): key is string => typeof key === "string",
+    );
+    for (const field of logoFields) {
+      const held = record[field];
+      if (typeof held !== "string") continue;
+      const bytes = logoBytes(field, held);
+      for (const name of names) logos.set(`${name}:${field}`, bytes);
+    }
+    if (typeof record.logo_url === "string") logoUrls.add(record.logo_url);
+    for (const child of Object.values(record)) visit(child);
+  };
+  for (const file of jsonFiles(codegenDirectory))
+    visit(JSON.parse(readFileSync(file, "utf8")));
+  return { logos, logoUrls };
+}
+
+function logoBytes(field: LogoField, held: string) {
+  if (field === "logo_svg_text") return Buffer.from(held, "utf8");
+  // A base64 logo may arrive as a data URI or as the bare payload.
+  return Buffer.from(held.replace(/^data:[^,]*;base64,/, ""), "base64");
+}
+
+function jsonFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return jsonFiles(path);
+    return entry.name.endsWith(".json") && !entry.name.endsWith(".schema.json")
+      ? [path]
+      : [];
+  });
+}
+
+/**
+ * Each declared original that is not imagery the live site had, as a reason
+ * naming its entry: its file is missing, its `git:` or URL source is not in
+ * the live-site list or its bytes differ from the hash recorded there, its URL
+ * is no software project's `logo_url`, or its `cv:` source names no logo the
+ * vendored data holds or a logo whose bytes differ.
+ */
+export function provenanceProblems(options: {
+  root: string;
+  liveSite: string;
+  codegen: string;
+}) {
+  const live = liveSiteImages(options.liveSite);
+  const cv = cvLogos(options.codegen);
+  return declaredImages(options.root).flatMap(({ owner, entry, original }) => {
+    const at = `${owner} ${entry.name} (${entry.source})`;
+    const path = join(options.root, original);
+    if (!existsSync(path)) return [`${at}: ${original} does not exist`];
+    const bytes = readFileSync(path);
+    const cvSource = /^cv:([^:]+):([a-z0-9_]+)$/.exec(entry.source);
+    if (cvSource) {
+      const [, entity, field] = cvSource;
+      const held = cv.logos.get(`${entity}:${field}`);
+      if (!held)
+        return [
+          `${at}: the vendored CV data names no ${field} logo for an entity ${entity}`,
+        ];
+      return held.equals(bytes)
+        ? []
+        : [`${at}: ${original} differs from the logo the CV data holds`];
+    }
+    const listed = live.get(entry.source);
+    if (listed)
+      return sha256(bytes) === listed.sha256
+        ? []
+        : [
+            `${at}: ${original} has sha256 ${sha256(bytes)}, not the live site's ${listed.sha256}`,
+          ];
+    if (/^https:\/\//.test(entry.source) && cv.logoUrls.has(entry.source))
+      return [];
+    return [
+      `${at}: the source is neither an image the live site showed nor a logo the vendored CV data names`,
+    ];
+  });
+}
