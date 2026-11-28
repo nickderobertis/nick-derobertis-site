@@ -101,6 +101,7 @@ async function readToTheEnd(page: Page) {
     await page.waitForTimeout(75);
   }
   await page.waitForLoadState("networkidle");
+  // llmlint: ignore[e2e_uses_accessible_selectors] This journey audits every rendered image, decorative ones included, so it waits on all of document.images, which no accessible locator can enumerate.
   await page.waitForFunction(() =>
     [...document.images].every((image) => image.complete),
   );
