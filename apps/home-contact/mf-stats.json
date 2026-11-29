@@ -47,8 +47,8 @@
         }
       },
       "usedIn": [
-        "./Skeleton",
-        "./Page"
+        "./Page",
+        "./Skeleton"
       ],
       "usedExports": [],
       "fallback": ""
