@@ -227,7 +227,7 @@
   padding: 0;
   list-style: none;
 }
-.course-topics li {
+.course-topic {
   /* Every token is restated because these cards nest inside .course-card,
      whose own tokens custom-property inheritance would otherwise carry in. */
   --card-surface: var(--surface);
@@ -281,7 +281,7 @@
   margin-top: 2rem;
 }
 .course-pane {
-  /* Restated for the same reason as .course-topics li: this card nests inside
+  /* Restated for the same reason as .course-topic: this card nests inside
      .course-card, whose tokens would otherwise be inherited. */
   --card-surface: var(--surface);
   --card-border: 0;
@@ -359,7 +359,7 @@
   list-style: none;
 }
 .course-software-card {
-  /* Restated for the same reason as .course-topics li. */
+  /* Restated for the same reason as .course-topic. */
   --card-surface: var(--surface);
   --card-border: 0;
   --card-radius: var(--radius-md);

@@ -106,7 +106,12 @@ export function CoursePane({
                 const topicId = `${titleId}-topic-${index}`;
                 const iconClass = topic.logo_fa_icon_class_str;
                 return (
-                  <Card as="li" key={topic.title} aria-labelledby={topicId}>
+                  <Card
+                    as="li"
+                    className="course-topic"
+                    key={topic.title}
+                    aria-labelledby={topicId}
+                  >
                     <h4 id={topicId}>
                       {iconClass && isIconClass(iconClass) ? (
                         <Icon name={iconClass} />
