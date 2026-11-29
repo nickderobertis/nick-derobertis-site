@@ -42,9 +42,9 @@
     "budgets": {
       "executor": "nx:run-commands",
       "dependsOn": ["e2e"],
-      "outputs": ["{workspaceRoot}/target/budget-results/tooling-perf.json"],
+      "outputs": ["{workspaceRoot}/dist/budget-results/tooling-perf.json"],
       "options": {
-        "command": "onebudgetspec check scripts/perf/budgets.yaml --exclude-label host --save-results target/budget-results/tooling-perf.json"
+        "command": "onebudgetspec check scripts/perf/budgets.yaml --exclude-label host --save-results dist/budget-results/tooling-perf.json"
       }
     }
   }
