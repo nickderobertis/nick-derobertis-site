@@ -710,3 +710,23 @@ for (const route of loadedRoutes)
       await expect(page.getByRole("banner")).toBeVisible();
     });
 // llmlint: ignore-end[changed_behavior_has_e2e,e2e_not_mocked,tests_mirror_real_usage]
+
+// Home's widest pane must not widen the shell's layout with it: the timeline's
+// min-content width once set the composed grid's, so a visitor at 768px
+// scrolled sideways about 20px past the site.
+for (const width of [375, 768, 1280])
+  test(`Home composed in the shell has no horizontal overflow at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("", { waitUntil: "networkidle" });
+    await expect(
+      page.getByRole("region", { name: "Selected awards" }),
+    ).toBeVisible();
+    // llmlint: ignore[tests_mirror_real_usage] Sideways overflow is the document's scroll width against the viewport's, which only the document reports.
+    const widths = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+    }));
+    expect(widths.scroll).toBeLessThanOrEqual(widths.viewport);
+  });
