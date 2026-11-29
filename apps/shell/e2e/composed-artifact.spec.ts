@@ -13,6 +13,14 @@ import { parseSiteRoutes } from "@site/route-state";
 
 /* eslint-enable @nx/enforce-module-boundaries */
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `shell:e2e` depends on
+// `shell:prerender`, and this journey composes those built bytes the way the
+// deploy lane does, so it drives the artifact a visitor receives rather than a
+// dev server. Splitting it into a separate e2e project would restructure the
+// whole workspace.
+
 /**
  * The deploy lane never serves an app's build directory. It checks out the
  * content-store branch, composes `apps/<name>/` subtrees into a fresh output
@@ -241,7 +249,9 @@ test("the composed deploy artifact hydrates and navigates without a document req
   // against below.
   await entered();
   await expect(
-    page.getByRole("heading", { name: "Finance researcher & educator" }),
+    page.getByRole("heading", {
+      name: "Serial Founder & Full-Stack Software Engineer",
+    }),
   ).toBeVisible();
 
   let documentRequests = 0;

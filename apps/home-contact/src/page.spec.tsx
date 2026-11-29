@@ -21,7 +21,9 @@ test("invites a visitor to get in touch", () => {
   });
   expect(within(pane).getByText("Contact")).toBeInTheDocument();
   expect(
-    within(pane).getByText(/Have a research, teaching, or software question/),
+    within(pane).getByText(
+      "Reach out by email, or connect on LinkedIn and GitHub.",
+    ),
   ).toBeInTheDocument();
 });
 
@@ -39,7 +41,16 @@ test("offers every public channel through one labelled group", () => {
     "https://github.com/nickderobertis",
   ]);
   expect(
-    within(channels).getByRole("link", { name: "Email Nick →" }),
+    within(channels)
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  ).toEqual([
+    "Email Send a message→",
+    "LinkedIn Connect professionally→",
+    "GitHub See open-source work→",
+  ]);
+  expect(
+    within(channels).getByRole("link", { name: "Email Send a message" }),
   ).toBeInTheDocument();
 });
 

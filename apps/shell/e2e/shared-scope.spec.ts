@@ -156,7 +156,11 @@ test("composed routes resolve one instance of each shared library", async ({
   browser,
 }) => {
   const routes = [
-    { path: "", heading: "Finance researcher & educator", containers: 8 },
+    {
+      path: "",
+      heading: "Serial Founder & Full-Stack Software Engineer",
+      containers: 8,
+    },
     { path: "research", heading: "Research Works", containers: 1 },
   ];
 
@@ -243,7 +247,7 @@ test.describe("with JavaScript disabled", () => {
       );
 
     const documents = [
-      { path: "", heading: "Finance researcher & educator" },
+      { path: "", heading: "Serial Founder & Full-Stack Software Engineer" },
       { path: "research", heading: "Research Works" },
       { path: "remotes/bio/", heading: "Optimizing Life" },
       { path: "remotes/research/", heading: "Research Works" },

@@ -4,7 +4,11 @@ import "./skills.css";
 
 export default function SkillsSkeleton() {
   return (
-    <Skeleton className="skeleton-skills" label="Loading skills">
+    <Skeleton
+      aria-busy="true"
+      className="skeleton-skills"
+      label="Loading skills"
+    >
       <div className="skeleton-heading" />
       <div className="skeleton-circle" />
       <div className="skeleton-controls">

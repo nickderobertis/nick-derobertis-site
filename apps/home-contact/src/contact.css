@@ -1,42 +1,115 @@
-.contact-copy p {
-  color: var(--muted);
-  line-height: 1.7;
-}
+/* Design D3: a full-bleed navy band whose only imagery is its own two glows,
+   the two radial-gradient() layers the image-provenance journey admits on this
+   root and nowhere else in the pane. */
 .contact-pane {
-  padding: clamp(2rem, 6vw, 5rem);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  align-items: center;
+  padding: clamp(4.5rem, 10vw, 7rem) var(--space);
+  background-color: var(--navy);
+  background-image:
+    /* A fixed radius, so a tall phone-width band does not spread the glow
+       under its eyebrow. */
+    radial-gradient(
+      circle min(32rem, 70vw) at 12% 18%,
+      var(--blue),
+      transparent
+    ),
+    radial-gradient(
+      circle at 85% 85%,
+      color-mix(in srgb, var(--coral) 35%, transparent),
+      transparent 45%
+    );
+  color: var(--on-dark-text);
+  text-align: center;
 }
-.contact-links {
+.contact-pane > .section-heading {
+  --eyebrow-color: var(--on-dark-mark);
+  --title-color: var(--on-dark-heading);
+  --title-size: var(--step-3);
+  --title-margin: 0.4rem 0 0.75rem;
+}
+.contact-pane .section-description {
+  margin: 0 auto 2.5rem;
+  color: var(--on-dark-text);
+  font-size: var(--step-1);
+}
+.contact-actions {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
 }
-.contact-links a {
-  padding: 1rem;
-  border-bottom: 1px solid var(--line);
-  color: var(--navy);
-  font-weight: 700;
+.contact-action {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--on-dark-heading) 28%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--on-dark-heading) 8%, transparent);
+  color: var(--on-dark-heading);
+  text-align: left;
   text-decoration: none;
 }
-.contact-links a:hover,
-.contact-links a:focus-visible {
-  color: var(--coral);
+.contact-action[data-channel="email"] {
+  border-color: var(--coral-strong);
+  background: var(--coral-strong);
+}
+.contact-action:hover {
+  background: color-mix(in srgb, var(--on-dark-heading) 14%, transparent);
+}
+.contact-action[data-channel="email"]:hover {
+  background: var(--coral-strong);
+}
+.contact-action:focus-visible {
+  outline: 3px solid var(--on-dark-mark);
+  outline-offset: 3px;
+}
+.contact-icon {
+  flex: none;
+  width: 1.6em;
+  height: 1.6em;
+}
+.contact-action-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.contact-action-text strong {
+  font-size: 1.1rem;
+}
+.contact-action-text span {
+  color: var(--on-dark-text);
+  font-size: 0.95rem;
+}
+/* The muted on-dark text falls just short of AA on the coral fill. */
+.contact-action[data-channel="email"] .contact-action-text span {
+  color: var(--on-dark-heading);
+}
+.contact-arrow {
+  flex: none;
+  font-size: 1.25rem;
+}
+.skeleton-contact {
+  justify-items: center;
+  padding: clamp(4.5rem, 10vw, 7rem) var(--space);
+  background: var(--navy);
+}
+.skeleton-contact-heading {
+  width: min(32rem, 80%);
+  height: 4rem;
 }
 .skeleton-links {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  width: min(900px, 100%);
 }
 .skeleton-links > i {
-  height: 3rem;
+  height: 4.5rem;
 }
-@media (max-width: 700px) {
-  .contact-pane {
+@media (max-width: 760px) {
+  .contact-actions,
+  .skeleton-links {
     grid-template-columns: 1fr;
-    padding-inline: 0;
   }
 }

@@ -5,14 +5,12 @@ import "./contact.css";
 export default function HomeContactSkeleton() {
   return (
     <Skeleton
-      className="skeleton-contact skeleton-split"
+      aria-busy="true"
+      className="skeleton-contact"
+      data-bleed="full"
       label="Loading contact options"
     >
-      <div className="skeleton-copy">
-        <b />
-        <i />
-        <i />
-      </div>
+      <b className="skeleton-contact-heading" />
       <div className="skeleton-links">
         <i />
         <i />

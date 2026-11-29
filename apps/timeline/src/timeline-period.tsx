@@ -2,6 +2,7 @@ import type { TimelineEntry } from "@site/data-access-timeline";
 import { timelineLabel, timelinePosition } from "@site/data-access-timeline";
 import type { CSSProperties } from "react";
 import { ENTRY_COLORS } from "./entry-colors";
+import { readableFill } from "./readable-fill";
 
 /**
  * An inline style that also carries the custom properties the stylesheet reads.
@@ -26,18 +27,22 @@ export function TimelinePeriod({
 }) {
   const start = timelinePosition(entry.start, finalYear);
   const end = entry.end ? timelinePosition(entry.end, finalYear) : 100;
+  const color = ENTRY_COLORS[entry.id];
   const style: PeriodStyle = {
-    "--period-color": ENTRY_COLORS[entry.id],
+    "--period-color": color && readableFill(color),
     left: `${start}%`,
     // A spell shorter than the axis can resolve would otherwise be drawn as a
     // bar with no width at all.
     width: `${Math.max(2, end - start)}%`,
   };
+  const label = `${timelineLabel(entry)} at ${entry.organization}, ${entry.start} to ${entry.end ?? "present"}`;
+  // The title is what hovering a period shows, as the live site's tooltip did.
   return (
     <article
       className="timeline-period"
       style={style}
-      aria-label={`${timelineLabel(entry)} at ${entry.organization}, ${entry.start} to ${entry.end ?? "present"}`}
+      aria-label={label}
+      title={label}
     >
       <span className="timeline-wide">{timelineLabel(entry)}</span>
       <span className="timeline-compact">{timelineLabel(entry, true)}</span>

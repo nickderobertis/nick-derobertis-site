@@ -1,5 +1,5 @@
 import { siteBase } from "@site/data-access-core/site";
-import { homeContent } from "@site/data-access-home";
+import { readPaneState } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
 import { Suspense, useState } from "react";
@@ -12,7 +12,7 @@ export { preload } from "./panes";
 
 // Keep the Home host in both shared data dependency graphs; panes own rendering.
 void siteBase;
-void homeContent;
+void readPaneState;
 
 export default function HomePage() {
   // Settle the render path once per mount: a preload that lands mid-life must

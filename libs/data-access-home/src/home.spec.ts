@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { siteBase } from "@site/data-access-core/site";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { homeContent, readPaneState } from "./home";
+import {
+  areaCards,
+  carouselStories,
+  contact,
+  readPaneState,
+  story,
+} from "./home";
 
 describe("HOME content boundary", () => {
   it("defaults to happy and accepts every supported state", () => {
@@ -17,14 +23,23 @@ describe("HOME content boundary", () => {
 
   it("provides all marketing domains from one typed source", () => {
     expect(siteBase).toBe("/nick-derobertis-site");
-    expect(homeContent.carousel).toHaveLength(2);
-    expect(homeContent.cards.map(({ link }) => link)).toEqual([
+    expect(carouselStories.map(({ image }) => image)).toEqual([
+      "software-engineering-banner",
+      "finance-research-banner",
+      "data-science-banner",
+      "teaching-banner",
+    ]);
+    expect(areaCards.map(({ link }) => link)).toEqual([
       "/software",
       "/courses",
       "/research",
     ]);
-    expect(homeContent.story.link).toBe("/bio");
-    expect(homeContent.contact.links).toHaveLength(3);
+    expect(story.link).toBe("/bio");
+    expect(contact.channels.map(({ kind }) => kind)).toEqual([
+      "email",
+      "linkedin",
+      "github",
+    ]);
   });
 
   it("keeps internal links aligned with the shell route contract", () => {
@@ -33,10 +48,15 @@ describe("HOME content boundary", () => {
       .parse(JSON.parse(readFileSync("apps/shell/src/routes.json", "utf8")));
     const routePaths = new Set(routes.map(({ path }) => path));
     const links = [
-      ...homeContent.carousel.map(({ link }) => link),
-      ...homeContent.cards.map(({ link }) => link),
-      homeContent.story.link,
+      ...carouselStories.map(({ link }) => link),
+      ...areaCards.map(({ link }) => link),
+      story.link,
     ];
-    expect(links.every((link) => routePaths.has(link))).toBe(true);
+    // A fragment link lands on a route's own section, so its path is checked.
+    expect(
+      links
+        .map((link) => link.replace(/#.*/, ""))
+        .filter((path) => !routePaths.has(path)),
+    ).toEqual([]);
   });
 });
