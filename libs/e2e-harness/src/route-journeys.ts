@@ -2,7 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { type HeroText, heroContrastFailures } from "./hero-contrast.ts";
 import { navLink } from "./hydration.ts";
 import { lookViewports } from "./shared-look.ts";
-import { remoteContract } from "./site-contract.ts";
+import { remoteContract, siteRoutes } from "./site-contract.ts";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] Each route remote registers these journeys on its own e2e target, which depends on the production prerender, so both render paths they open are the built artifact, never a development server.
 // llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] These journeys belong behind each route remote's existing e2e edge: they prove that remote's own hero, its loading boundary and its prerendered fragment through both its standalone and host-composed paths, which is what that edge already builds.
@@ -206,12 +206,9 @@ export function routeJourneys(
   });
 }
 
-/** The header link a route is reached by. */
+/** The header link a route is reached by, as the shell publishes it. */
 function linkLabel(name: RouteRemote) {
-  return {
-    bio: "Bio",
-    research: "Research",
-    software: "Software",
-    courses: "Courses",
-  }[name];
+  const route = siteRoutes().find(({ path }) => path === name);
+  if (!route) throw new Error(`the shell publishes no ${name} route`);
+  return route.link;
 }
