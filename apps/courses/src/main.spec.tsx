@@ -21,6 +21,7 @@ async function startRemote(search = "") {
     // that same module here is what makes the assertions below about the
     // mounted page — rather than about how fast this machine resolved a chunk.
     await import("./page");
+    await import("./course-collection");
   });
 }
 
@@ -64,7 +65,9 @@ test(
     expect(
       screen.getByRole("heading", { name: "No courses to show" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Course list" }),
+    ).not.toBeInTheDocument();
   },
 );
 

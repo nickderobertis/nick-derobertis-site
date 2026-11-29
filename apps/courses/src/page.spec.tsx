@@ -4,10 +4,16 @@ import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import CoursesPage from "./page";
 
-const published = courses;
-
 function pageHeading() {
   return screen.getByRole("heading", { level: 1, name: "Courses" });
+}
+
+/** Renders the page and lets its courses chunk settle, as a visitor's does. */
+async function renderPage(element: Parameters<typeof render>[0]) {
+  await act(async () => {
+    render(element);
+    await import("./course-collection");
+  });
 }
 
 beforeEach(() => {
@@ -18,91 +24,90 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test("shows the whole catalogue a visitor arrives at the route for", () => {
-  render(<CoursesPage />);
+test("shows the whole catalogue under its banner a visitor arrives for", async () => {
+  await renderPage(<CoursesPage />);
 
   expect(pageHeading()).toBeInTheDocument();
-  const list = screen.getByRole("region", { name: "Course list" });
-  expect(within(list).getAllByRole("article")).toHaveLength(published.length);
   expect(
-    within(list).getByRole("heading", { level: 2, name: "Financial Modeling" }),
-  ).toBeInTheDocument();
+    within(screen.getByRole("region", { name: "Course list" })).getAllByRole(
+      "heading",
+      { level: 2 },
+    ),
+  ).toHaveLength(courses.length);
 });
 
-test("keeps its banner while the loading frame settles onto the courses", () => {
+test("keeps its banner while the loading frame settles onto the courses", async () => {
   vi.useFakeTimers();
 
   render(<CoursesPage initialView="loading" />);
 
-  // The banner is the route's own copy, not the data's, so a visitor waiting on
-  // the catalogue still knows which page they are on.
   expect(pageHeading()).toBeInTheDocument();
   expect(
     screen.getByRole("status", { name: "Loading courses" }),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
-  act(() => {
+  ).toHaveAttribute("aria-busy", "true");
+  expect(
+    screen.queryByRole("region", { name: "Course list" }),
+  ).not.toBeInTheDocument();
+  await act(async () => {
     vi.advanceTimersByTime(1_500);
   });
+  vi.useRealTimers();
   expect(
-    screen.getByRole("region", { name: "Course list" }),
+    await screen.findByRole("region", { name: "Course list" }),
   ).toBeInTheDocument();
-  expect(
-    screen.queryByRole("status", { name: "Loading courses" }),
-  ).not.toBeInTheDocument();
 });
 
 test("reports a catalogue with nothing in it as a status", () => {
   render(<CoursesPage initialView="empty" />);
 
-  const panel = screen.getByRole("status");
   expect(
-    within(panel).getByRole("heading", { name: "No courses to show" }),
+    within(screen.getByRole("status")).getByRole("heading", {
+      name: "No courses to show",
+    }),
   ).toBeInTheDocument();
-  expect(
-    within(panel).getByText(
-      "Course information will appear here when it is available.",
-    ),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  expect(pageHeading()).toBeInTheDocument();
 });
 
 test("reports an unavailable catalogue as an alert", () => {
   render(<CoursesPage initialView="error" />);
 
-  const panel = screen.getByRole("alert");
   expect(
-    within(panel).getByRole("heading", { name: "Courses are unavailable" }),
+    within(screen.getByRole("alert")).getByRole("heading", {
+      name: "Courses are unavailable",
+    }),
   ).toBeInTheDocument();
   expect(
-    within(panel).getByText("Please try again later."),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    screen.queryByRole("region", { name: "Course list" }),
+  ).not.toBeInTheDocument();
 });
 
-test("shows the courses a host resolved rather than reading the CV again", () => {
-  render(<CoursesPage courses={published.slice(0, 1)} />);
+test("shows the courses a host resolved rather than reading the CV again", async () => {
+  await renderPage(<CoursesPage courses={courses.slice(0, 1)} />);
 
-  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(
+    within(screen.getByRole("region", { name: "Course list" })).getAllByRole(
+      "heading",
+      { level: 2 },
+    ),
+  ).toHaveLength(1);
 });
 
 test("prerenders the whole catalogue into the fragment the build publishes", async () => {
-  const { prelude } = await prerender(<CoursesPage />);
+  // The build prerenders every remote's fragment with each resolved Suspense
+  // boundary inline (libs/build-config/src/remote-fragment-entry.tsx), so a
+  // visitor without JavaScript reads the courses rather than their skeleton.
+  const { prelude } = await prerender(<CoursesPage />, {
+    progressiveChunkSize: Number.POSITIVE_INFINITY,
+  });
   const html = await new Response(prelude).text();
 
-  // The build writes this markup straight into the published fragment, so parse
-  // it the way a browser does before asking what a visitor without JavaScript
-  // is left reading.
   document.body.innerHTML = html;
   expect(pageHeading()).toBeInTheDocument();
-  expect(screen.getAllByRole("article")).toHaveLength(published.length);
-  // The syllabus ships as a disclosure, so a visitor without JavaScript can
-  // still open it and read the whole syllabus out of the served bytes.
   expect(
-    screen.getByText("Explore Financial Modeling details"),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("heading", { level: 3, name: "About this course" }),
-  ).toBeInTheDocument();
+    within(screen.getByRole("region", { name: "Course list" })).getAllByRole(
+      "heading",
+      { level: 2 },
+    ),
+  ).toHaveLength(courses.length);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });

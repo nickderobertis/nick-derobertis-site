@@ -1,10 +1,10 @@
 import { courses } from "@site/data-access-courses";
 import { render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { CourseCollection } from "./course-collection";
+import CourseCollection from "./course-collection";
 
-test("gives every course the CV records its own card in the list", () => {
-  render(<CourseCollection courses={courses} />);
+test("gives every course the CV records its own pane", () => {
+  render(<CourseCollection />);
 
   const list = screen.getByRole("region", { name: "Course list" });
   expect(
@@ -18,7 +18,7 @@ test("gives every course the CV records its own card in the list", () => {
   ]);
 });
 
-test("alternates the cards' tone down the list", () => {
+test("alternates the panes' tone down the list", () => {
   const { container } = render(<CourseCollection courses={courses} />);
 
   expect(
@@ -28,9 +28,19 @@ test("alternates the cards' tone down the list", () => {
   ).toEqual([false, true, false]);
 });
 
-test("still heads a list the CV has put no courses in", () => {
+test("shows the courses a host resolved rather than reading the CV again", () => {
+  render(<CourseCollection courses={courses.slice(0, 1)} />);
+
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+});
+
+test("reports a catalogue with nothing in it as a status", () => {
   render(<CourseCollection courses={[]} />);
 
-  const list = screen.getByRole("region", { name: "Course list" });
-  expect(within(list).queryByRole("article")).not.toBeInTheDocument();
+  expect(
+    within(screen.getByRole("status")).getByRole("heading", {
+      name: "No courses to show",
+    }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("article")).not.toBeInTheDocument();
 });

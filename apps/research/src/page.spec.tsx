@@ -30,6 +30,7 @@ function pageHeading() {
 async function renderPage(element: Parameters<typeof render>[0]) {
   await act(async () => {
     render(element);
+    await import("./research-content");
   });
 }
 

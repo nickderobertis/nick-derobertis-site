@@ -15,7 +15,7 @@ function card() {
 }
 
 test("titles a course, shows its code, and reads out how it was rated", () => {
-  render(<CoursePane course={courseById("FIN-4934")} index={0} />);
+  render(<CoursePane course={courseById("FIN-4934")} dark={false} />);
 
   expect(
     within(card()).getByRole("heading", {
@@ -28,13 +28,13 @@ test("titles a course, shows its code, and reads out how it was rated", () => {
   expect(
     within(card()).getByText(/Financial modeling course which focuses/),
   ).toBeInTheDocument();
-  expect(within(card()).getByText("Evaluation score")).toBeInTheDocument();
+  expect(within(card()).getByText("Evaluations")).toBeInTheDocument();
   expect(within(card()).getByText("4.5")).toBeInTheDocument();
-  expect(within(card()).getByText("/ 5")).toBeInTheDocument();
+  expect(within(card()).getByText("/5")).toBeInTheDocument();
 });
 
 test("lists the terms the course has been taught in", () => {
-  render(<CoursePane course={courseById("FIN-4934")} index={0} />);
+  render(<CoursePane course={courseById("FIN-4934")} dark={false} />);
 
   const periods = within(card()).getByRole("list", { name: "Periods taught" });
   expect(
@@ -45,28 +45,38 @@ test("lists the terms the course has been taught in", () => {
 });
 
 test("names the university and where it teaches the course", () => {
-  render(<CoursePane course={courseById("FIRE-311")} index={0} />);
+  render(<CoursePane course={courseById("FIRE-311")} dark={false} />);
 
   expect(
     within(card()).getByText("Virginia Commonwealth University"),
   ).toBeInTheDocument();
   expect(within(card()).getByText("Richmond, VA")).toBeInTheDocument();
+  // The slot the university's logo takes stands on its own light plate, and
+  // is decoration beside the name a reader is told.
+  expect(within(card()).getByText("VCU")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  expect(within(card()).getByText("VCU")).toHaveClass(
+    "course-university-plate",
+  );
 });
 
 test("says nothing about a rating the CV never recorded", () => {
-  render(<CoursePane course={courseById("FIRE-311")} index={0} />);
+  render(<CoursePane course={courseById("FIRE-311")} dark={false} />);
 
-  expect(
-    within(card()).queryByText("Evaluation score"),
-  ).not.toBeInTheDocument();
+  expect(within(card()).queryByText("Evaluations")).not.toBeInTheDocument();
 });
 
 test("gathers the topics the course covers under their own heading", () => {
-  render(<CoursePane course={courseById("FIN-4243")} index={0} />);
+  render(<CoursePane course={courseById("FIN-4243")} dark={false} />);
 
   const topics = within(card()).getByRole("region", {
     name: "Debt and Money Markets topics",
   });
+  expect(
+    within(topics).getByRole("heading", { name: "Topics Covered" }),
+  ).toBeInTheDocument();
   expect(
     within(topics)
       .getAllByRole("listitem")
@@ -75,18 +85,16 @@ test("gathers the topics the course covers under their own heading", () => {
 });
 
 test("offers the course website when the CV publishes one", () => {
-  render(<CoursePane course={courseById("FIN-4934")} index={0} />);
+  render(<CoursePane course={courseById("FIN-4934")} dark={false} />);
 
-  expect(
-    within(card()).getByRole("link", { name: "Course website" }),
-  ).toHaveAttribute(
+  expect(within(card()).getByRole("link", { name: "Website" })).toHaveAttribute(
     "href",
     "https://nickderobertis.github.io/fin-model-course",
   );
 });
 
 test("files the syllabus behind a disclosure a reader has to open", () => {
-  render(<CoursePane course={courseById("FIN-4934")} index={0} />);
+  render(<CoursePane course={courseById("FIN-4934")} dark={false} />);
 
   // The card is long enough already, so the syllabus arrives collapsed and the
   // reader opens it by the course's own name.
@@ -107,17 +115,17 @@ test("files the syllabus behind a disclosure a reader has to open", () => {
 });
 
 test("offers no disclosure for a course with no syllabus behind it", () => {
-  render(<CoursePane course={courseById("FIN-4243")} index={0} />);
+  render(<CoursePane course={courseById("FIN-4243")} dark={false} />);
 
   expect(within(card()).queryByRole("group")).not.toBeInTheDocument();
 });
 
-test("alternates the tone of neighbouring cards so a reader can tell them apart", () => {
+test("draws a dark pane in the on-dark tokens", () => {
   const { container: light } = render(
-    <CoursePane course={courseById("FIN-4243")} index={0} />,
+    <CoursePane course={courseById("FIN-4243")} dark={false} />,
   );
   const { container: dark } = render(
-    <CoursePane course={courseById("FIN-4243")} index={1} />,
+    <CoursePane course={courseById("FIN-4243")} dark />,
   );
 
   expect(light.querySelector("article")?.className).not.toContain(
@@ -132,7 +140,7 @@ test("still reads as a card for a course the CV has only titled", () => {
   render(
     <CoursePane
       course={{ id: "FIN-0006", title: "A newly announced course" }}
-      index={0}
+      dark={false}
     />,
   );
 
@@ -159,11 +167,11 @@ test("rates a course out of five when the CV records no maximum", () => {
         evaluation_score: 9.1,
         university_name: "University of Florida",
       }}
-      index={0}
+      dark={false}
     />,
   );
 
-  expect(within(card()).getByText("/ 5")).toBeInTheDocument();
+  expect(within(card()).getByText("/5")).toBeInTheDocument();
   expect(within(card()).getByText("9.1")).toBeInTheDocument();
   // No location was recorded, so the university stands alone rather than
   // leaving an empty line beneath it.
