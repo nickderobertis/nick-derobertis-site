@@ -90,11 +90,12 @@ const {
  * The elements a primitive or the header renders, by the class it publishes.
  * Each primitive's class is the one @site/design-system renders it with; the
  * header's are the layout's, which this shared library cannot import, so the
- * shell's journey asserts the header and its links are found on every route.
+ * shell's journey asserts each finds every header link a visitor can reach.
  */
 const painted: Readonly<Record<string, string>> = {
   header: ".site-header",
-  "header link": ".site-header :is(.nav-link, .contact-link)",
+  "nav link": ".site-header .nav-link",
+  "contact link": ".site-header .contact-link",
   PageShell: `.${PageShell}`,
   SectionHeading: `.${SectionHeading}`,
   "SectionHeading title": `.${SectionHeading} > .${SectionTitle}`,

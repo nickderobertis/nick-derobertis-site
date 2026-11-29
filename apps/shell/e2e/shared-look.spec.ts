@@ -58,7 +58,23 @@ for (const route of routes)
       expect(Object.keys(tokens)).toEqual(Object.keys(designTokens));
       expect(unstyled).toEqual([]);
       expect(counts.header).toBe(1);
-      expect(counts["header link"]).toBeGreaterThan(0);
+      // The header's classes are the layout's own, so each is held to the
+      // links a visitor reaches there: a renamed class finds none of them.
+      const banner = page.getByRole("banner");
+      expect(counts["nav link"]).toBe(
+        await banner
+          .getByRole("navigation", { name: "Primary" })
+          .getByRole("link")
+          .count(),
+      );
+      expect(counts["contact link"]).toBe(
+        await banner
+          .getByRole("list", { name: "Contact" })
+          .getByRole("link")
+          .count(),
+      );
+      expect(counts["nav link"]).toBe(siteRoutes().length);
+      expect(counts["contact link"]).toBeGreaterThan(0);
       if (state.name === "happy") expect(counts.PageShell).toBeGreaterThan(0);
       expect(findings.map(({ problem }) => problem)).toEqual([]);
     });
