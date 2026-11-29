@@ -1,15 +1,24 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
-import { ResponsiveImage } from "@site/design-system";
+// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; these primitives still must be static component dependencies.
+import { Icon, isIconClass, ResponsiveImage } from "@site/design-system";
 import laurel from "./assets/optimized/laurel";
-import { AwardIcon, type AwardIconName } from "./award-icon";
+import { awardMarks } from "./logos";
 
 /**
- * The wreathed mark on an award card: the live site's laurel with the award's
- * own mark centred between its branches, in a slot of at most 32x32 CSS px.
- * The mark is decoration for the card's heading, so it stays out of the
- * accessibility tree rather than reading its lettering into the card's name.
+ * The wreathed mark on an award card, as the live site drew it: the laurel,
+ * with the award's own mark between its branches — its original SVG where the
+ * CV carries one, and its Font Awesome glyph where the CV names one. An award
+ * the CV gives neither shows the laurel alone, as it did on the live site.
  */
-export function AwardEmblem({ icon }: { icon: AwardIconName }) {
+export function AwardEmblem({
+  awardTitle,
+  iconClass,
+  logoSource,
+}: {
+  awardTitle: string;
+  iconClass?: string;
+  logoSource?: string;
+}) {
+  const mark = logoSource ? awardMarks[logoSource] : undefined;
   return (
     <div className="award-emblem">
       <ResponsiveImage
@@ -18,9 +27,19 @@ export function AwardEmblem({ icon }: { icon: AwardIconName }) {
         alt="Laurel wreath"
         sizes="200px"
       />
-      <svg className="award-mark" viewBox="50 50 112 80" aria-hidden="true">
-        <AwardIcon name={icon} />
-      </svg>
+      <div className="award-marks">
+        {mark ? (
+          <ResponsiveImage
+            className="award-logo"
+            image={mark}
+            alt={`${awardTitle} logo`}
+            sizes="4rem"
+          />
+        ) : null}
+        {iconClass && isIconClass(iconClass) ? (
+          <Icon name={iconClass} className="award-glyph" />
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,5 @@
 import type { Award, Awards } from "@site/data-access-core";
 
-type AwardIcon = "cfa" | "gmat" | "scholarship" | "student" | "teaching";
-
 const SELECTED_AWARD_IDS = [
   "warrington-college-of-business-ph-d-student-teaching-award",
   "cfa-global-investment-research-challenge-global-semi-finalist",
@@ -14,7 +12,13 @@ export interface AwardCardModel {
   readonly title: string;
   readonly received: string;
   readonly parts: readonly string[];
-  readonly icon: AwardIcon;
+  /** The Font Awesome class the CV names for the award's mark, if any. */
+  readonly iconClass?: string;
+  /**
+   * The declared-original source of the award's own SVG mark,
+   * `cv:<award id>:logo_svg_text`, when the CV carries one.
+   */
+  readonly logoSource?: string;
 }
 
 export interface AwardsStats {
@@ -25,41 +29,33 @@ export interface AwardsStats {
 }
 
 interface AwardPresentation {
-  readonly icon: AwardIcon;
   readonly parts: readonly string[];
   readonly title?: string;
 }
 
 const AWARD_PRESENTATION: Readonly<Record<string, AwardPresentation>> = {
   "warrington-college-of-business-ph-d-student-teaching-award": {
-    icon: "teaching",
     title: "Ph.D. Student Teaching Award",
     parts: ["University of Florida", "Warrington College of Business"],
   },
   "cfa-global-investment-research-challenge-global-semi-finalist": {
-    icon: "cfa",
     title: "Global Semi-Finalist",
     parts: ["CFA Challenge", "CFA Institute"],
   },
   "graduate-management-admission-test-gmat-score": {
-    icon: "gmat",
     title: "Graduate Management Admission Test (GMAT)",
     parts: [],
   },
   "finance-student-of-the-year": {
-    icon: "student",
     parts: ["Virginia Commonwealth University"],
   },
   "warrington-finance-ph-d-research-grants": {
-    icon: "scholarship",
     parts: ["University of Florida", "Warrington College of Business"],
   },
   "alcoa-foundation-community-scholarship": {
-    icon: "scholarship",
     parts: ["Alcoa Foundation"],
   },
   "vcu-school-of-business-scholarship": {
-    icon: "scholarship",
     parts: ["Virginia Commonwealth University"],
   },
 };
@@ -78,17 +74,19 @@ function awardParts(award: Award) {
 
 export function buildAwardCards(awards: Awards): readonly AwardCardModel[] {
   return awards.map((award) => {
-    const presentation = AWARD_PRESENTATION[award.id] ?? {
-      icon: "teaching" as const,
-      parts: [],
-    };
+    const presentation = AWARD_PRESENTATION[award.id] ?? { parts: [] };
     return {
       id: award.id,
       title: presentation.title ?? award.title,
       received:
         award.received_label ?? award.received_date ?? "Date not listed",
-      icon: presentation.icon,
       parts: [...awardParts(award), ...presentation.parts],
+      ...(award.logo_fa_icon_class_str
+        ? { iconClass: award.logo_fa_icon_class_str }
+        : {}),
+      ...(award.logo_svg_text
+        ? { logoSource: `cv:${award.id}:logo_svg_text` }
+        : {}),
     };
   });
 }

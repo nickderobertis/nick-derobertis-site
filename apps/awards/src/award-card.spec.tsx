@@ -49,7 +49,6 @@ test("omits the parts list for an award the CV records without detail", () => {
         title: "An honour with no detail",
         received: "Date not listed",
         parts: [],
-        icon: "teaching",
       }}
     />,
   );
