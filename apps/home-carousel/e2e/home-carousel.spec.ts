@@ -144,10 +144,20 @@ for (const path of paneRenderPaths(carousel)) {
     page,
   }) => {
     await page.goto(path.url);
-    await page.getByRole("button", { name: "Next featured story" }).focus();
+    const next = page.getByRole("button", { name: "Next featured story" });
+    await next.focus();
+    await expect(next).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByText("Story 2 of 4")).toBeVisible();
-    await page.getByRole("button", { name: "Previous featured story" }).focus();
+    // A keyboard visitor walks back past the slide's link to the previous
+    // control, in the order the controls are drawn.
+    await page.keyboard.press("Shift+Tab");
+    // The slide's one link, whichever slide the rotation has reached.
+    await expect(region(page).getByRole("link")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(
+      page.getByRole("button", { name: "Previous featured story" }),
+    ).toBeFocused();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
     await expect(page.getByText("Story 4 of 4")).toBeVisible();
@@ -176,9 +186,10 @@ for (const path of paneRenderPaths(carousel)) {
         pane.getByRole("button", { name: "Next featured story" }),
       ];
       for (const text of texts) {
-        // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The layers behind the text are presentational with no role or text, so they are reached by walking up from the text. Contrast is a property of the painted styles a visitor sees, which only computed style exposes; the element is located by its accessible role or text.
+        // llmlint: ignore[tests_mirror_real_usage] Contrast is a property of the painted styles a visitor sees, which only computed style exposes; the element is located by its accessible role or text.
         const painted = await text.evaluate((element) => {
           const style = getComputedStyle(element);
+          // llmlint: ignore-block[e2e_uses_accessible_selectors] Walking up from the text to the first ancestor that paints a background is how a contrast check finds what the text is drawn on; those layers are presentational, with no role or name to select them by.
           let layer: Element | null = element;
           // The nearest ancestor that paints a background is what the text
           // sits on; the banner image is beneath all of them.
@@ -195,6 +206,7 @@ for (const path of paneRenderPaths(carousel)) {
               };
             layer = layer.parentElement;
           }
+          // llmlint: ignore-end[e2e_uses_accessible_selectors]
           return { error: "text sits on no background" };
         });
         if ("error" in painted) throw new Error(painted.error);

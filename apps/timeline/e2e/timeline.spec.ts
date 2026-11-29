@@ -176,8 +176,9 @@ for (const renderPath of renderPaths) {
           .getByText(name, { exact: true })
           .filter({ visible: true });
         await expect(label).toHaveCount(1);
-        // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The label is located by its text, and the aria-hidden icon slot beside it has no role or text to select it by. Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
+        // llmlint: ignore[tests_mirror_real_usage] The label is located by its text. Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
         const fit = await label.evaluate((element) => {
+          // llmlint: ignore[e2e_uses_accessible_selectors] The icon slot is aria-hidden decoration with no role or name, so no accessible locator can reach it; a test id would ship test-only markup to every visitor, so it is reached from the element the locator found.
           const slot = element.parentElement?.firstElementChild;
           const own = element.getBoundingClientRect();
           const beside = slot?.getBoundingClientRect();

@@ -120,29 +120,34 @@ for (const path of renderPaths)
         name: "Let’s build something useful.",
       });
       await expect(band).toBeVisible();
-      // Awards fetches its data, so it is settled before its edge is measured.
-      await expect(
-        page.getByRole("region", { name: "Selected awards" }),
-      ).toBeVisible();
-      // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The band itself is located by its accessible name. Whether two panes meet is layout: the pane rendered above and below the band are its siblings in Home's composition, whichever remote renders them, and only their boxes say where they meet.
-      const edges = await band.evaluate((element) => {
-        const own = element.getBoundingClientRect();
-        const above = element.previousElementSibling?.getBoundingClientRect();
-        const below = element.nextElementSibling?.getBoundingClientRect();
-        return {
-          left: own.left,
-          right: own.right,
-          clientWidth: document.documentElement.clientWidth,
-          top: own.top,
-          bottom: own.bottom,
-          aboveBottom: above?.bottom,
-          belowTop: below?.top,
-        };
+      // Home composes awards immediately above the band and the timeline
+      // immediately below it. Awards fetches its data, so it is settled
+      // before its edge is measured.
+      const above = page.getByRole("region", { name: "Selected awards" });
+      const below = page.getByRole("region", {
+        name: "Educated and Experienced",
       });
-      expect(edges.left).toBe(0);
-      expect(edges.right).toBe(edges.clientWidth);
-      expect(edges.top).toBeCloseTo(edges.aboveBottom ?? Number.NaN, 1);
-      expect(edges.bottom).toBeCloseTo(edges.belowTop ?? Number.NaN, 1);
+      await expect(above).toBeVisible();
+      await expect(below).toBeVisible();
+      // llmlint: ignore[tests_mirror_real_usage] The viewport's client width is what "full width" is measured against, and only the document reports it.
+      const clientWidth = await page.evaluate(
+        () => document.documentElement.clientWidth,
+      );
+      const [own, aboveBox, belowBox] = await Promise.all(
+        [band, above, below].map((pane) => pane.boundingBox()),
+      );
+      expect(own?.x).toBe(0);
+      expect((own?.x ?? Number.NaN) + (own?.width ?? Number.NaN)).toBe(
+        clientWidth,
+      );
+      expect(own?.y).toBeCloseTo(
+        (aboveBox?.y ?? Number.NaN) + (aboveBox?.height ?? Number.NaN),
+        1,
+      );
+      expect((own?.y ?? Number.NaN) + (own?.height ?? Number.NaN)).toBeCloseTo(
+        belowBox?.y ?? Number.NaN,
+        1,
+      );
     });
 
 // A pane whose content is wider than the page must not widen the composed

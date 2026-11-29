@@ -345,11 +345,13 @@ for (const path of paneRenderPaths(contact))
         measured.push({ text, style, color: parseCssColor(color) });
       }
       // Hide only the glyphs; every background, card and border still paints.
+      // llmlint: ignore-block[e2e_uses_accessible_selectors] This style selects nothing a visitor interacts with: it simulates a page with transparent glyphs, a condition no user can reach, so the contrast check can read the pixels painted behind the text, and a stylesheet can address the pane's text only by a CSS selector.
       // llmlint: ignore[tests_mirror_real_usage] Rating contrast over a gradient needs the pixels painted behind the text without the text on top; the injected style hides only glyph colour, after every visible assertion has run against the untouched page.
       await page.addStyleTag({
         content:
           ".contact-pane, .contact-pane * { color: transparent !important; }",
       });
+      // llmlint: ignore-end[e2e_uses_accessible_selectors]
       for (const { text, style, color } of measured) {
         await text.scrollIntoViewIfNeeded();
         // The glyphs' own extent, not the element's box: a block's box spans

@@ -93,11 +93,14 @@ for (const renderPath of paneRenderPaths(pane)) {
       ).toHaveAttribute("href", card.href);
       // The hero icon's slot leads the card at the live site's large size,
       // up to 80x80 CSS px, and is decoration the heading already names.
-      // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The card is located by its accessible name, but the slot is aria-hidden decoration with no role or text to select it by, so its size and place are read from layout rather than from the accessibility tree.
+      // The card is located by its accessible name; the slot's size and place
+      // are layout, read from its box rather than the accessibility tree.
       const heading = await article
         .getByRole("heading", { level: 2, name: card.title })
         .boundingBox();
+      // llmlint: ignore[tests_mirror_real_usage] The slot's size and place are layout, which only its box reports.
       const { bottom, ...slot } = await article.evaluate((element) => {
+        // llmlint: ignore[e2e_uses_accessible_selectors] The icon slot is aria-hidden decoration with no role or name, so no accessible locator can reach it; a test id would ship test-only markup to every visitor, so it is reached from the element the locator found.
         const icon = element.firstElementChild;
         const box = icon?.getBoundingClientRect();
         return {
