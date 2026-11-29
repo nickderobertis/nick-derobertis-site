@@ -157,10 +157,11 @@ heaviest route's figure.
 `tooling-perf:lighthouse` measures each route's four Lighthouse category
 scores in the mobile and desktop presets, as the median of five runs against
 the same served artifact, into `dist/telemetry/tooling-perf/lighthouse-scores.json`.
-On the affected tier it measures only the routes Nx reports affected —
-a route's remote, the remotes it composes, their graph dependencies and the
-host's libraries — or every route when the host's own files change; the full
-sweep measures all five. The `lighthouse-*` budgets beside the image budget
+On the affected tier it measures only the routes with a `build` task Nx
+reports affected, asked per task (`--with-target build` with
+NX_LEGACY_AFFECTED=false) — the route's remote, the remotes it composes, or
+the host, whose build takes in the layout and the shared build configuration;
+the full sweep measures all five. The `lighthouse-*` budgets beside the image budget
 hold a floor per route, preset and category, each stating its basis, and
 `lighthouse-wall-seconds` holds the measurement's own cost; the budgets of a
 route the range did not reach are excluded by its `lighthouse-route-*` label.

@@ -3,8 +3,10 @@ import {
   appendFileSync,
   existsSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -85,10 +87,15 @@ afterAll(() => {
   if (copy) rmSync(copy, { recursive: true, force: true });
 });
 
-/** The routes the real CLI selects for one commit appending to `file`. */
-function selectedFor(file: string, line: string) {
+/**
+ * The routes the real CLI selects for one commit editing `file`: appending
+ * `edit` when it is a line, or rewriting the file through it.
+ */
+function selectedFor(file: string, edit: string | ((text: string) => string)) {
   git(["checkout", "-q", "-B", `change-${path.basename(file)}`, "base"]);
-  appendFileSync(path.join(copy, file), line);
+  const target = path.join(copy, file);
+  if (typeof edit === "string") appendFileSync(target, edit);
+  else writeFileSync(target, edit(readFileSync(target, "utf8")));
   git(["commit", "-q", "--no-verify", "-am", `touch ${file}`]);
   const result = spawnSync(
     process.execPath,
@@ -143,6 +150,26 @@ describe("lighthouse route selection", () => {
 
   it("selects every route for a change to the host composing them", () => {
     expect(selectedFor("apps/shell/src/routes.json", "\n")).toEqual(allRoutes);
+  });
+
+  it("selects every route for a library only the host builds through", () => {
+    expect(selectedFor("libs/layout/src/site-layout.tsx", "// edit\n")).toEqual(
+      allRoutes,
+    );
+  });
+
+  it("selects every route for the shared build configuration outside the host", () => {
+    expect(
+      selectedFor("tsconfig.base.json", (text) =>
+        text.replace('"target": "ES2022"', '"target": "ES2023"'),
+      ),
+    ).toEqual(allRoutes);
+  });
+
+  it("selects no route for a change to the host's tests alone, which builds nothing", () => {
+    expect(
+      selectedFor("apps/shell/e2e/colour-contrast.spec.ts", "// edit\n"),
+    ).toEqual([]);
   });
 
   it("selects no route for a change no route depends on", () => {

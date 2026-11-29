@@ -12,17 +12,21 @@ import { z } from "zod";
 /**
  * Which of the shell's routes a change reaches, read from Nx.
  *
- * A route is what one remote renders inside the host: its owning remote, the
- * child remotes that remote composes (Home's seven panes), every project those
- * depend on in the project graph, and the libraries the host renders every
- * route through. A route is selected when Nx reports any project of that set
- * affected for the range, or when the change touches the host's own files.
+ * What a visitor loads on a route is what three builds produce: its owning
+ * remote's, the builds of the child remotes that remote composes (Home's seven
+ * panes), and the host's, which bundles the layout every route renders
+ * through. So a route is selected exactly when Nx reports one of those `build`
+ * tasks affected for the range.
  *
- * The host itself is the one project whose affectedness is not taken from Nx:
- * its `lint` target owns the workspace-wide `eslint .`, whose inputs are every
- * TypeScript file, so Nx reports it affected for nearly any change and would
- * select every route for an edit to one remote. Its own root, from the same
- * graph, is what says the host changed.
+ * Affectedness is asked of Nx per task (`nx show projects --affected
+ * --with-target build` with NX_LEGACY_AFFECTED=false), not per project. The
+ * workspace keeps `affected.legacy` for its other selections, and under it the
+ * host is a project Nx reports affected for nearly any change, because its
+ * `lint` target owns the workspace-wide `eslint .` whose inputs are every
+ * TypeScript file. A task is affected only through its own inputs, so the
+ * host's `build` is reported for what it is built from — its sources, the
+ * libraries it bundles, `tsconfig.base.json` and the other shared inputs Nx
+ * resolves for it — and not for an edit to one remote or to its own tests.
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
@@ -52,10 +56,6 @@ const graphSchema = z.object({
           })
           .passthrough(),
       }),
-    ),
-    dependencies: z.record(
-      projectName,
-      z.array(z.object({ target: z.string() }).passthrough()),
     ),
   }),
 });
@@ -113,11 +113,8 @@ function composedRemotes(graph, name) {
   );
 }
 
-/**
- * `roots` and every project they reach through the graph's dependencies, and,
- * with `federated`, through the remotes each composes.
- */
-function closure(graph, roots, federated = true) {
+/** `roots` and every remote they compose, through the federated builds. */
+function composedClosure(graph, roots) {
   const reached = new Set();
   const pending = [...roots];
   while (pending.length > 0) {
@@ -126,60 +123,43 @@ function closure(graph, roots, federated = true) {
     if (!graph.nodes[name])
       throw new Error(`the project graph has no project named ${name}`);
     reached.add(name);
-    pending.push(
-      ...(graph.dependencies[name] ?? []).map(({ target }) => target),
-      ...(federated ? composedRemotes(graph, name) : []),
-    );
+    pending.push(...composedRemotes(graph, name));
   }
   return reached;
 }
 
 /**
- * Each route and the projects deciding what it renders, the host excluded:
- * its own changes are read from its root rather than from Nx.
+ * Each route and the projects whose builds decide what it serves: its owning
+ * remote, the remotes that one composes, and the host.
  */
 export function routeProjects(graph, routes) {
   const host = hostProject(graph);
-  // The host's own dependencies, without the route remotes it composes: each
-  // route is reached through its own remote alone.
-  const hostLibraries = [...closure(graph, [host], false)].filter(
-    (name) => name !== host,
-  );
   return Object.fromEntries(
     routes.map((route) => {
       // A route the contract names no remote for is Home's, the host's index.
       const owner = route.remote ?? "home";
-      const projects = new Set([
-        ...closure(graph, [owner]),
-        ...closure(graph, hostLibraries, false),
-      ]);
-      projects.delete(host);
-      return [route.path, [...projects].sort()];
+      return [
+        route.path,
+        [...new Set([host, ...composedClosure(graph, [owner])])].sort(),
+      ];
     }),
   );
 }
 
 /**
- * The routes `affected` reaches, in the route contract's order: every route
- * when the host's own files changed, otherwise each route one of whose
- * projects Nx reports affected.
+ * The routes in the route contract's order whose projects include one with a
+ * `build` task Nx reports affected.
  */
-export function selectRoutes({ graph, routes, affected, changedFiles }) {
-  const host = hostProject(graph);
-  const hostRoot = `${graph.nodes[host].data.root.replace(/\/$/, "")}/`;
-  const hostChanged = changedFiles.some((file) => file.startsWith(hostRoot));
-  const reached = new Set(affected);
+export function selectRoutes({ graph, routes, affectedBuilds }) {
+  const reached = new Set(affectedBuilds);
   const projects = routeProjects(graph, routes);
   return routes
     .map(({ path: route }) => route)
-    .filter(
-      (route) =>
-        hostChanged || projects[route].some((name) => reached.has(name)),
-    );
+    .filter((route) => projects[route].some((name) => reached.has(name)));
 }
 
-/** What Nx reports affected between two commits, and the files that changed. */
-export function affectedBetween(base, head, cwd = workspace) {
+/** The projects whose `build` task Nx reports affected between two commits. */
+export function affectedBuildsBetween(base, head, cwd = workspace) {
   revision.parse(base);
   revision.parse(head);
   for (const commit of [base, head])
@@ -187,7 +167,7 @@ export function affectedBetween(base, head, cwd = workspace) {
       cwd,
       stdio: ["ignore", "ignore", "pipe"],
     });
-  const affected = affectedSchema.parse(
+  return affectedSchema.parse(
     JSON.parse(
       execFileSync(
         "bun",
@@ -197,27 +177,21 @@ export function affectedBetween(base, head, cwd = workspace) {
           "show",
           "projects",
           "--affected",
+          "--with-target=build",
           `--base=${base}`,
           `--head=${head}`,
           "--json",
         ],
-        { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+        {
+          cwd,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          // Task granularity for this one query; see the comment at the top.
+          env: { ...process.env, NX_LEGACY_AFFECTED: "false" },
+        },
       ),
     ),
   );
-  // The same comparison Nx makes: the head against its merge base with base.
-  const mergeBase = execFileSync("git", ["merge-base", base, head], {
-    cwd,
-    encoding: "utf8",
-  }).trim();
-  const changedFiles = execFileSync(
-    "git",
-    ["diff", "--name-only", "--no-renames", mergeBase, head],
-    { cwd, encoding: "utf8" },
-  )
-    .split("\n")
-    .filter((file) => file !== "");
-  return { affected, changedFiles };
 }
 
 /**
@@ -231,7 +205,7 @@ export function routesToMeasure({ base, head, cwd = workspace } = {}) {
   return selectRoutes({
     graph,
     routes,
-    ...affectedBetween(base, head ?? "HEAD", cwd),
+    affectedBuilds: affectedBuildsBetween(base, head ?? "HEAD", cwd),
   });
 }
 
