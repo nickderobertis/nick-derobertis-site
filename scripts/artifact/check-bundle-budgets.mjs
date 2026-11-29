@@ -134,9 +134,9 @@ function resolvedEntryScript(reference, publicPath, documentUrl) {
  * moved out of a chunk and into one it imports stays inside this set, so it
  * still counts against the same ceiling.
  */
-async function reachableJsFiles(directory, files, emitted) {
+async function reachableJsFiles(directory, files, emitted, resolve) {
   const reached = new Set();
-  const queue = files.map((file) => ({ file, resolve: undefined }));
+  const queue = files.map((file) => ({ file, resolve }));
   // Draining with `pop` hands each entry over already narrowed, so the closure
   // below needs no assertion about what an empty queue would have yielded. Which
   // end it drains from is free: this walks a reachability set, not an order.
@@ -252,9 +252,13 @@ async function measureApp(directory, publicPath) {
     );
   return {
     ...measured,
+    // An expose chunk carries no chunk loader of its own: the container's
+    // runtime resolves the chunks it goes on to import, so the closure walks
+    // them through that runtime and a payload a page defers into one of its
+    // own lazy chunks still counts against the page.
     page: await totalBytes(
       directory,
-      await reachableJsFiles(directory, chunks, emitted),
+      await reachableJsFiles(directory, chunks, emitted, resolve),
     ),
   };
 }

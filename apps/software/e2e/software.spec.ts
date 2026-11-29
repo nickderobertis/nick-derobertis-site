@@ -1,62 +1,129 @@
 import { expect, type Page, test } from "@playwright/test";
+import {
+  softwareProjectBadges,
+  softwareProjects,
+} from "@site/data-access-software";
+import { routeJourneys } from "@site/e2e-harness";
 
 const renderPaths = [
   { name: "host-composed", path: "software" },
   { name: "standalone remote", path: "remotes/software/" },
 ] as const;
 
+const grid = (page: Page) =>
+  page.getByRole("region", { name: "Software projects" });
+
+function card(page: Page, title: string) {
+  return grid(page).getByRole("article", { name: title, exact: true });
+}
+
 async function openSoftware(page: Page, path: string, view?: string) {
   await page.goto(view ? `${path}?software-view=${view}` : path);
   await expect(
-    page.getByRole("heading", { name: "Open-Source Software" }),
+    page.getByRole("heading", { level: 1, name: "Open-Source Software" }),
   ).toBeVisible();
 }
 
+/** Every project the vendored CV data names a logo for, by its card's title. */
+const projectsWithLogos = softwareProjects
+  .filter((project) => project.logo_url || project.logo_base64)
+  .map((project) => project.display_name ?? project.name);
+
+routeJourneys("software", {
+  hero: {
+    alt: "A laptop showing code on a desk beside a stack of books",
+    image: "software-banner",
+  },
+  contentChunk: "software-content",
+  sections: grid,
+});
+
 for (const renderPath of renderPaths) {
-  test(`${renderPath.name} renders the project grid, optional fields, and totals`, async ({
+  test(`${renderPath.name} shows the live banner and every project card`, async ({
     page,
   }) => {
     await openSoftware(page, renderPath.path);
 
     await expect(
-      page.getByLabel("Software projects").getByRole("article"),
-    ).toHaveCount(72);
-    await expect(
-      page.getByLabel("Software statistics").getByText("72", { exact: true }),
+      page.getByText(
+        "I am a strong believer in and avid developer of open-source software, especially Python packages. View the projects here or on my Github profile.",
+      ),
     ).toBeVisible();
     await expect(
-      page.getByLabel("Software statistics").getByText("187,998"),
-    ).toBeVisible();
-    await expect(
-      page.getByLabel("Software statistics").getByText("7,105"),
-    ).toBeVisible();
+      page.getByRole("link", { name: "View on Github" }),
+    ).toHaveAttribute("href", "https://github.com/nickderobertis");
+    await expect(grid(page).getByRole("article")).toHaveCount(
+      softwareProjects.length,
+    );
 
-    const projectWithLogo = page.getByRole("article").filter({
-      has: page.getByRole("heading", {
-        name: "Python Tools for Working with Data",
-      }),
-    });
+    const pyExLatex = softwareProjects.find(({ id }) => id === "py-ex-latex");
+    if (!pyExLatex) throw new Error("the CV no longer lists py-ex-latex");
+    const latex = card(page, "Python Extends LaTeX");
     await expect(
-      projectWithLogo.getByRole("img", {
-        name: "Python Tools for Working with Data logo",
+      latex.getByText(pyExLatex.package_name ?? pyExLatex.name, {
+        exact: true,
       }),
     ).toBeVisible();
     await expect(
-      projectWithLogo.getByRole("link", { name: "Documentation" }),
-    ).toHaveAttribute("href", /data-code/);
+      latex.getByText(/Create LaTeX documents using only Python/),
+    ).toBeVisible();
+    await expect(latex.getByRole("link", { name: "Github" })).toHaveAttribute(
+      "href",
+      pyExLatex.repository_url ?? "",
+    );
+    await expect(latex.getByRole("link", { name: "Docs" })).toHaveAttribute(
+      "href",
+      pyExLatex.docs_url ?? "",
+    );
+    await expect(
+      latex.getByRole("list", { name: "Project facts" }).getByRole("listitem"),
+    ).toHaveText(softwareProjectBadges(pyExLatex));
 
-    const projectWithoutOptionals = page.getByRole("article").filter({
-      has: page.getByRole("heading", {
-        name: "Github Actions Python Project Version",
-      }),
+    // A project the CV records no logo or documentation for still reads as a
+    // card, with the code glyph in place of a logo and only its code linked.
+    const sparse = card(page, "Github Actions Python Project Version");
+    await expect(sparse.getByRole("img")).toHaveCount(0);
+    await expect(sparse.getByRole("link", { name: "Docs" })).toHaveCount(0);
+    await expect(sparse.getByRole("link", { name: "Github" })).toBeVisible();
+  });
+
+  test(`${renderPath.name} draws every CV logo from the software remote's own derivative`, async ({
+    page,
+  }) => {
+    const foreign: string[] = [];
+    page.on("request", (request) => {
+      if (
+        request.resourceType() === "image" &&
+        new URL(request.url()).origin !== new URL(page.url()).origin
+      )
+        foreign.push(request.url());
     });
-    await expect(projectWithoutOptionals.getByRole("img")).toHaveCount(0);
-    await expect(
-      projectWithoutOptionals.getByRole("link", { name: "Documentation" }),
-    ).toHaveCount(0);
-    await expect(
-      projectWithoutOptionals.getByRole("link", { name: "Repository" }),
-    ).toBeVisible();
+    await openSoftware(page, renderPath.path);
+    expect(projectsWithLogos).toHaveLength(22);
+
+    for (const title of projectsWithLogos) {
+      const logo = card(page, title).getByRole("img", {
+        name: `${title} logo`,
+        exact: true,
+      });
+      await logo.scrollIntoViewIfNeeded();
+      // llmlint: ignore[tests_mirror_real_usage] Whether a logo decoded, and from which file, has no accessible form; each is still found by the alt text a visitor's assistive technology reads.
+      await expect
+        .poll(() =>
+          logo.evaluate((image: HTMLImageElement) =>
+            image.complete ? image.naturalWidth : 0,
+          ),
+        )
+        .toBeGreaterThan(0);
+      const source = new URL(
+        await logo.evaluate((image: HTMLImageElement) => image.currentSrc),
+      );
+      expect(source.origin, title).toBe(new URL(page.url()).origin);
+      expect(source.pathname, title).toMatch(
+        /^\/[a-z0-9-]+\/remotes\/software\/logo-[a-z0-9-]+(?:-\d+)?\.[0-9a-f]+\.(?:svg|avif|webp|png)$/,
+      );
+    }
+    expect(foreign).toEqual([]);
   });
 
   test(`${renderPath.name} exposes loading, empty, and error states`, async ({
@@ -68,54 +135,44 @@ for (const renderPath of renderPaths) {
     await expect(
       page.getByRole("status", { name: "Loading software", exact: true }),
     ).toBeVisible();
-    await expect(page.getByLabel("Software projects")).toBeVisible();
+    await expect(grid(page)).toBeVisible();
 
     await openSoftware(page, renderPath.path, "empty");
     await expect(page.getByRole("status")).toContainText(
       "No software projects to show",
     );
-    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText(
+      "New open-source work will appear here.",
+    );
+    await expect(grid(page)).toHaveCount(0);
 
     await openSoftware(page, renderPath.path, "error");
     await expect(page.getByRole("alert")).toContainText(
       "Software projects are unavailable",
     );
-    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText(
+      "Please try again later.",
+    );
+    await expect(grid(page)).toHaveCount(0);
   });
 
   test(`${renderPath.name} project grid responds from mobile through desktop`, async ({
     page,
   }) => {
+    const columns = () =>
+      grid(page).evaluate(
+        (element) =>
+          getComputedStyle(element).gridTemplateColumns.split(" ").length,
+      );
     await page.setViewportSize({ width: 390, height: 844 });
     await openSoftware(page, renderPath.path);
-    await expect(page.getByLabel("Software projects")).toHaveCSS(
-      "grid-template-columns",
-      /\d+px/,
-    );
-    const mobileColumns = await page
-      .getByLabel("Software projects")
-      .evaluate(
-        (element) =>
-          getComputedStyle(element).gridTemplateColumns.split(" ").length,
-      );
-    expect(mobileColumns).toBe(1);
+    await expect(grid(page)).toBeVisible();
+    expect(await columns()).toBe(1);
 
     await page.setViewportSize({ width: 800, height: 900 });
-    const tabletColumns = await page
-      .getByLabel("Software projects")
-      .evaluate(
-        (element) =>
-          getComputedStyle(element).gridTemplateColumns.split(" ").length,
-      );
-    expect(tabletColumns).toBe(2);
+    expect(await columns()).toBe(2);
 
     await page.setViewportSize({ width: 1280, height: 900 });
-    const desktopColumns = await page
-      .getByLabel("Software projects")
-      .evaluate(
-        (element) =>
-          getComputedStyle(element).gridTemplateColumns.split(" ").length,
-      );
-    expect(desktopColumns).toBe(3);
+    expect(await columns()).toBe(3);
   });
 }

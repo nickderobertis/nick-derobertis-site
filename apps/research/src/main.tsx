@@ -15,7 +15,11 @@ const { parseRouteView, routeViewQueryKeys } = await import(
   "@site/route-state"
 );
 
-const Page = lazy(() => import("./page"));
+// Named as the container's own `./Page` expose chunk, so this document and a
+// host composing the route load one chunk of page code rather than a copy each.
+const Page = lazy(
+  () => import(/* webpackChunkName: "__federation_expose_Page" */ "./page"),
+);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing remote root");

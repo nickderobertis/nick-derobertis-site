@@ -505,6 +505,29 @@ test("a container whose ./Page maps to no chunk the app emitted is refused, not 
   );
 });
 
+// A page that defers part of itself into a lazy chunk of its own still pays
+// for it: the expose chunk carries no loader, so the gate has to resolve what
+// it imports through the container's runtime, or the deferred payload — a CV
+// domain, say — would leave the ./Page budget the moment it moved.
+test("a chunk a ./Page chunk imports lazily counts against that page", async () => {
+  const page = '__webpack_require__.e("content");\n';
+  const content = `console.log('${"deferred ".repeat(500)}');\n`;
+  const fixture = await writtenArtifact({
+    "remotes/awards/page.chunk.js": () => page,
+  });
+  await writeFile(join(fixture, "remotes/awards/content.chunk.js"), content);
+  const budgets = join(fixture, "bundle-budgets.json");
+  await cp(budgetsPath, budgets);
+
+  const result = checkBudgets(fixture, budgets, "--rederive");
+
+  expect(result.status).toBe(0);
+  const measured = (await readBudgets(budgets)).apps.awards?.page;
+  expect(measured?.measuredBytes).toBe(
+    Buffer.byteLength(page) + Buffer.byteLength(content),
+  );
+});
+
 test("a container in rspack 2's form, a bare id its resolver compares strictly, is measured", async () => {
   const fixture = await writtenArtifact({
     "remotes/bio/remoteEntry.js": (source) =>

@@ -4,7 +4,7 @@
     "An app's `entry` is every JavaScript byte its own document loads eagerly, plus every chunk reachable from those scripts through the runtime that loads them. Its `page` is the same closure for the `./Page` expose a host composes, read from the container's own expose module map. Shared chunks count inside both, so payload moved out of a chunk and into one it imports still counts against the same ceiling instead of escaping it. Only JavaScript is counted; page CSS is inlined into the composed documents and is measured by the artifact gate beside this one.",
     "A route's ceiling is the sum of the `./Page` chunks it composes, over exactly the remotes `routeFragments` in scripts/compose/compose.mjs declares for it. Per-app ceilings alone would not have caught the regression this file exists for: seven panes each a little larger is a route several megabytes larger.",
     "llmlint: ignore-file[onebudgetspec_is_the_only_judge] These ceilings are not a onebudgetspec budget: no budget's `command` runs scripts/artifact/check-bundle-budgets.mjs, which is the artifact gate shell:prerender runs on the bundle it composes, so there is no onebudgetspec comparison here for it to duplicate. Its figures are re-derived by that script's --rederive from the measured tree, never picked. The directive is file-scoped because JSON has no comment syntax, so no line- or block-scoped directive can be attached to the ceilings it is about.",
-    "`marginPercent` is the one margin every ceiling in this file carries, so no single app or route can be given room a regression could hide in. It is bounded by what it must not absorb: a margin at or above the smallest CV domain's share of the largest budgeted `./Page` chunk would let that domain back into that chunk unnoticed. Neither of those two sizes is restated here, because either can move: scripts/artifact/bundle-budgets.spec.ts derives them — the smallest file under libs/data-access-core/vendor/codegen/domains, and the largest `./Page` measurement in this file — holds this margin under the bound they set, and then proves it by appending that domain to that chunk and requiring this gate to refuse the result."
+    "`marginPercent` is the one margin every ceiling in this file carries, so no single app or route can be given room a regression could hide in. It is bounded by what it must not absorb: a margin at or above the smallest CV domain's share of the largest budgeted `./Page` chunk would let that domain back into that chunk unnoticed. Neither of those two sizes is restated here, because either can move: scripts/artifact/bundle-budgets.spec.ts derives them \u2014 the smallest file under libs/data-access-core/vendor/codegen/domains, and the largest `./Page` measurement in this file \u2014 holds this margin under the bound they set, and then proves it by appending that domain to that chunk and requiring this gate to refuse the result."
   ],
   "marginPercent": 0.05,
   "apps": {
@@ -20,22 +20,22 @@
     },
     "bio": {
       "entry": {
-        "measuredBytes": 964377,
-        "ceilingBytes": 964860
+        "measuredBytes": 959032,
+        "ceilingBytes": 959512
       },
       "page": {
-        "measuredBytes": 6734,
-        "ceilingBytes": 6738
+        "measuredBytes": 7735,
+        "ceilingBytes": 7739
       }
     },
     "courses": {
       "entry": {
-        "measuredBytes": 1116964,
-        "ceilingBytes": 1117523
+        "measuredBytes": 1118195,
+        "ceilingBytes": 1118755
       },
       "page": {
-        "measuredBytes": 17785,
-        "ceilingBytes": 17794
+        "measuredBytes": 19370,
+        "ceilingBytes": 19380
       }
     },
     "home": {
@@ -90,12 +90,12 @@
     },
     "research": {
       "entry": {
-        "measuredBytes": 1132329,
-        "ceilingBytes": 1132896
+        "measuredBytes": 1131753,
+        "ceilingBytes": 1132319
       },
       "page": {
-        "measuredBytes": 32998,
-        "ceilingBytes": 33015
+        "measuredBytes": 32791,
+        "ceilingBytes": 32808
       }
     },
     "shell": {
@@ -116,12 +116,12 @@
     },
     "software": {
       "entry": {
-        "measuredBytes": 1718734,
-        "ceilingBytes": 1719594
+        "measuredBytes": 1725645,
+        "ceilingBytes": 1726508
       },
       "page": {
-        "measuredBytes": 619402,
-        "ceilingBytes": 619712
+        "measuredBytes": 626781,
+        "ceilingBytes": 627095
       }
     },
     "timeline": {
@@ -141,20 +141,20 @@
       "ceilingBytes": 144369
     },
     "/bio": {
-      "measuredBytes": 6734,
-      "ceilingBytes": 6738
+      "measuredBytes": 7735,
+      "ceilingBytes": 7739
     },
     "/research": {
-      "measuredBytes": 32998,
-      "ceilingBytes": 33015
+      "measuredBytes": 32791,
+      "ceilingBytes": 32808
     },
     "/software": {
-      "measuredBytes": 619402,
-      "ceilingBytes": 619712
+      "measuredBytes": 626781,
+      "ceilingBytes": 627095
     },
     "/courses": {
-      "measuredBytes": 17785,
-      "ceilingBytes": 17794
+      "measuredBytes": 19370,
+      "ceilingBytes": 19380
     }
   }
 }
