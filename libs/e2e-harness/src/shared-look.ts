@@ -258,11 +258,14 @@ export function standaloneLookTests(
       expect(await contrastViolations(page, contrastExclusions)).toEqual([]);
     });
 
+    // llmlint: ignore[changed_behavior_has_e2e] A standalone remote document renders no site header or footer, so it has no header or footer contact links to hold to Email, LinkedIn and GitHub: this test asserts that absence, and the exact-link check runs where those links render, in apps/shell/e2e/contact-privacy over all five host-composed routes.
     test(`its standalone document renders no phone or address at ${viewport.name}`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
       await open(page);
+      await expect(page.getByRole("banner")).toHaveCount(0);
+      await expect(page.getByRole("contentinfo")).toHaveCount(0);
       expect(await privacyProblems(page, refused)).toEqual([]);
     });
   }
