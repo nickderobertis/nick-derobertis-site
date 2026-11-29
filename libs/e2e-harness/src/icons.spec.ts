@@ -9,7 +9,6 @@ import {
   type RenderedIcon,
   sameColour,
   solidMarkProblems,
-  topicMismatches,
 } from "./icons.ts";
 
 const white: Rgba = [255, 255, 255, 1];
@@ -218,62 +217,5 @@ describe("painted pixels", () => {
   test("tell one mark colour from another", () => {
     expect(sameColour(navy, [20, 45, 60, 1])).toBe(true);
     expect(sameColour(navy, [142, 210, 240, 1])).toBe(false);
-  });
-});
-
-describe("topic cards", () => {
-  const data = [
-    {
-      title: "Debt Analysis",
-      children: [{ title: "Bonds" }, { title: "Yields" }],
-    },
-    { title: "Debt Portfolio Management" },
-  ];
-
-  test("match the data's topics and child topics in order", () => {
-    expect(
-      topicMismatches(
-        "Debt",
-        [
-          { title: "Debt Analysis", children: ["Bonds", "Yields"] },
-          { title: "Debt Portfolio Management", children: [] },
-        ],
-        data,
-      ),
-    ).toEqual([]);
-  });
-
-  test("refuse a reordered or missing child topic, and a missing card", () => {
-    expect(
-      topicMismatches(
-        "Debt",
-        [
-          { title: "Debt Analysis", children: ["Yields", "Bonds"] },
-          { title: "Debt Portfolio Management", children: [] },
-        ],
-        data,
-      ),
-    ).toEqual([
-      'Debt: the "Debt Analysis" card lists ["Yields","Bonds"], not the data\'s ["Bonds","Yields"]',
-    ]);
-    expect(
-      topicMismatches(
-        "Debt",
-        [
-          { title: "Debt Analysis", children: ["Bonds"] },
-          { title: "Debt Portfolio Management", children: [] },
-        ],
-        data,
-      ),
-    ).toHaveLength(1);
-    expect(
-      topicMismatches(
-        "Debt",
-        [{ title: "Debt Analysis", children: ["Bonds", "Yields"] }],
-        data,
-      ),
-    ).toEqual([
-      'Debt: renders the topic cards ["Debt Analysis"], not the data\'s ["Debt Analysis","Debt Portfolio Management"]',
-    ]);
   });
 });

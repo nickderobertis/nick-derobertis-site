@@ -41,7 +41,6 @@ export {
   opaqueBackground,
 } from "./icon-browser.ts";
 export {
-  type ExpectedTopic,
   filledGlyphProblems,
   iconFillProblems,
   iconGlyphProblems,
@@ -51,11 +50,9 @@ export {
   type PaintStats,
   paintStats,
   type RenderedIcon,
-  type RenderedTopic,
   refusedContactGlyphs,
   sameColour,
   solidMarkProblems,
-  topicMismatches,
   warningTriangle,
 } from "./icons.ts";
 export { remoteOwnershipTests } from "./ownership.ts";

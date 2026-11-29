@@ -9,11 +9,10 @@ import {
   expectSolidMarkFixturesRefused,
   hexColour,
   parseCssColor,
-  type RenderedTopic,
   routeJourneys,
   sameColour,
-  topicMismatches,
 } from "@site/e2e-harness";
+import { type RenderedTopic, topicMismatches } from "./topics";
 
 // llmlint: ignore-file[e2e_uses_accessible_selectors] Icons and the university's light plate are decoration with no role of their own, so they are read by the attribute Icon writes and the plate's class; every card, heading, list and logo around them is found by role and name.
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: courses:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
@@ -480,3 +479,60 @@ for (const renderPath of renderPaths) {
     );
   });
 }
+
+test.describe("topic card comparison", () => {
+  const data = [
+    {
+      title: "Debt Analysis",
+      children: [{ title: "Bonds" }, { title: "Yields" }],
+    },
+    { title: "Debt Portfolio Management" },
+  ];
+
+  test("match the data's topics and child topics in order", () => {
+    expect(
+      topicMismatches(
+        "Debt",
+        [
+          { title: "Debt Analysis", children: ["Bonds", "Yields"] },
+          { title: "Debt Portfolio Management", children: [] },
+        ],
+        data,
+      ),
+    ).toEqual([]);
+  });
+
+  test("refuse a reordered or missing child topic, and a missing card", () => {
+    expect(
+      topicMismatches(
+        "Debt",
+        [
+          { title: "Debt Analysis", children: ["Yields", "Bonds"] },
+          { title: "Debt Portfolio Management", children: [] },
+        ],
+        data,
+      ),
+    ).toEqual([
+      'Debt: the "Debt Analysis" card lists ["Yields","Bonds"], not the data\'s ["Bonds","Yields"]',
+    ]);
+    expect(
+      topicMismatches(
+        "Debt",
+        [
+          { title: "Debt Analysis", children: ["Bonds"] },
+          { title: "Debt Portfolio Management", children: [] },
+        ],
+        data,
+      ),
+    ).toHaveLength(1);
+    expect(
+      topicMismatches(
+        "Debt",
+        [{ title: "Debt Analysis", children: ["Bonds", "Yields"] }],
+        data,
+      ),
+    ).toEqual([
+      'Debt: renders the topic cards ["Debt Analysis"], not the data\'s ["Debt Analysis","Debt Portfolio Management"]',
+    ]);
+  });
+});
