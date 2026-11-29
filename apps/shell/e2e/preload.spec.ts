@@ -113,43 +113,99 @@ async function openBio(page: Page) {
   ).toBeVisible();
 }
 
+const remoteManifestSchema = z.object({
+  remotes: z.array(
+    z.object({ moduleName: z.string(), entry: z.string().min(1) }),
+  ),
+  exposes: z.array(
+    z.object({
+      path: z.string(),
+      assets: z.object({
+        js: z.object({ sync: z.array(z.string()) }),
+        css: z.object({ sync: z.array(z.string()) }),
+      }),
+    }),
+  ),
+});
+
+/** The files a remote's `./Page` module cannot resolve without. */
+function pageAssets(remoteDirectory: string) {
+  const manifest = remoteManifestSchema.parse(
+    JSON.parse(readFileSync(`${remoteDirectory}/mf-manifest.json`, "utf8")),
+  );
+  const page = manifest.exposes.find((expose) => expose.path === "./Page");
+  if (!page)
+    throw new Error(
+      `${remoteDirectory}/mf-manifest.json exposes no ./Page; rebuild with just prerender and rerun just test-e2e`,
+    );
+  return {
+    manifest,
+    files: [...page.assets.js.sync, ...page.assets.css.sync],
+  };
+}
+
 /**
- * Watches for a hover preload to run to completion. The router holds a preload
- * behind a short pointer-intent timer, and a route whose remote is still
- * deferred keeps fetching in chained steps, so neither an already-quiet page
- * nor `networkidle` — which a document reaches only once — can report that the
- * hover has settled. Install it before the hover and await the returned settle.
+ * Every request Home's hover preload must complete, from the built manifests:
+ * Home's own `./Page`, the `./Page` of each pane it composes, and the awards
+ * data, the one pane domain fetched rather than bundled. Reading them from the
+ * build means a pane Home gains is waited on without editing this journey.
+ */
+function homePreloadRequests() {
+  const remotesDirectory = "dist/apps/shell/remotes";
+  const home = pageAssets(`${remotesDirectory}/home`);
+  const panes = [
+    ...new Set(
+      home.manifest.remotes
+        .filter((remote) => remote.moduleName === "Page")
+        .map((remote) =>
+          z
+            .string()
+            .parse(
+              /\/remotes\/([a-z][a-z0-9-]*)\/remoteEntry\.js$/.exec(
+                remote.entry,
+              )?.[1],
+            ),
+        ),
+    ),
+  ];
+  if (panes.length === 0)
+    throw new Error(
+      "Home's mf-manifest.json composes no pane ./Page; rebuild with just prerender and rerun just test-e2e",
+    );
+  return [
+    ...["home", ...panes].flatMap((remote) =>
+      (remote === "home"
+        ? home
+        : pageAssets(`${remotesDirectory}/${remote}`)
+      ).files.map((file) => `/remotes/${remote}/${file}`),
+    ),
+    "/cv-data/domains/awards.json",
+  ].sort();
+}
+
+/**
+ * Watches for Home's hover preload to run to completion. That preload resolves
+ * once every pane's page module and the awards data have arrived, so it has
+ * settled exactly when each of those requests has finished — succeeded or
+ * failed — which is what this waits on, rather than on the page going quiet.
+ * Install it before the hover and await the returned settle.
  */
 function watchPreload(page: Page) {
-  // Only requests the hover starts are counted: one the entry document still
-  // has in flight when this is installed — an eagerly loading hero, say —
-  // would otherwise finish here and never let the count settle back to zero.
-  const inFlight = new Set<Request>();
-  let settled = 0;
-  const started = (request: Request) => {
-    inFlight.add(request);
+  const expected = homePreloadRequests();
+  const finished = new Set<string>();
+  const settle = (request: Request) => {
+    const { pathname } = new URL(request.url());
+    const match = expected.find((suffix) => pathname.endsWith(suffix));
+    if (match) finished.add(match);
   };
-  const finished = (request: Request) => {
-    if (inFlight.delete(request)) settled += 1;
-  };
-  page.on("request", started);
-  page.on("requestfinished", finished);
-  page.on("requestfailed", finished);
+  page.on("requestfinished", settle);
+  page.on("requestfailed", settle);
   return async () => {
-    // The preload must have fetched something at all…
-    await expect.poll(() => settled).toBeGreaterThan(0);
-    // …and then stayed quiet long enough for every chained fetch to have
-    // started, so what follows is the whole preload rather than its first leg.
     await expect
-      .poll(async () => {
-        const before = settled;
-        await page.waitForTimeout(500);
-        return inFlight.size === 0 && settled === before;
-      })
-      .toBe(true);
-    page.off("request", started);
-    page.off("requestfinished", finished);
-    page.off("requestfailed", finished);
+      .poll(() => expected.filter((suffix) => !finished.has(suffix)))
+      .toEqual([]);
+    page.off("requestfinished", settle);
+    page.off("requestfailed", settle);
   };
 }
 
