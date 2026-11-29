@@ -12,6 +12,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { childEnvironment, nxVariables } from "./child-environment.mjs";
+import { registeredFloors } from "./lighthouse-floors.mjs";
+import { categories, presets } from "./lighthouse-results.mjs";
+import { siteRoutes } from "./lighthouse-routes.mjs";
 
 /**
  * The Lighthouse budgets as `just budgets` runs them: tooling-perf's own
@@ -26,17 +30,10 @@ import { z } from "zod";
 const workspace = path.resolve(import.meta.dirname, "../..");
 const resultsPath = "dist/telemetry/tooling-perf/lighthouse-scores.json";
 const imagesPath = "dist/telemetry/tooling-perf/route-image-bytes.json";
-const categories = ["performance", "accessibility", "best-practices", "seo"];
-const presets = ["mobile", "desktop"] as const;
 
 const listReport = z.object({
   budgets: z.array(
-    z.object({
-      id: z.string(),
-      labels: z.array(z.string()),
-      threshold: z.number(),
-      command: z.array(z.string()),
-    }),
+    z.object({ id: z.string(), threshold: z.number() }).passthrough(),
   ),
 });
 const checkReport = z.object({
@@ -59,38 +56,36 @@ const projectSchema = z.object({
   }),
 });
 
-/** Each registered Lighthouse floor, read back by onebudgetspec. */
+/** What the budgets command, onebudgetspec and the scripts it runs read. */
+const toolEnvironment = childEnvironment({
+  optional: nxVariables,
+  set: {
+    // This workspace's installed binaries first, as Nx puts them.
+    PATH: `${path.join(workspace, "node_modules/.bin")}:${childEnvironment().PATH}`,
+  },
+});
+
+/** Each registered budget, read back by onebudgetspec. */
 const registered = listReport.parse(
   JSON.parse(
     spawnSync(
       "bun",
       ["x", "onebudgetspec", "list", "scripts/perf/budgets.yaml", "--json"],
-      { cwd: workspace, encoding: "utf8" },
+      { cwd: workspace, encoding: "utf8", env: toolEnvironment },
     ).stdout,
   ),
 ).budgets;
-const floors = registered.flatMap(({ id, command, threshold }) => {
-  const at = command.indexOf("score");
-  if (at === -1) return [];
-  // score <file> <route> <preset> <category>, as each floor's command names it.
-  const [, , route, preset, category] = z
-    .tuple([z.string(), z.string(), z.string(), z.string(), z.string()])
-    .parse(command.slice(at));
-  return [{ id, route, preset, category, threshold }];
-});
-const wall = registered.find(({ command }) => command.includes("wall"));
+const floors = registeredFloors(registered);
 const imageBudget = registered.find(
   ({ id }) => id === "route-image-transfer-bytes",
 );
-const routes = [...new Set(floors.map(({ route }) => route))];
+// The shell's route contract, which lighthouse-floors.spec.ts holds every
+// registered floor to.
+const routes = siteRoutes().map(({ path: route }) => route);
 
 type Cell = { route: string; preset: string; category: string };
 /** A result file scoring every measured cell at its floor plus `offset`. */
-function results(
-  measured: string[],
-  offset: (cell: Cell) => number = () => 0,
-  wallSeconds = 1,
-) {
+function results(measured: string[], offset: (cell: Cell) => number = () => 0) {
   const runs = 3;
   return {
     schemaVersion: 1,
@@ -137,7 +132,7 @@ function results(
       ]),
     ),
     unmeasuredRoutes: routes.filter((route) => !measured.includes(route)),
-    wallSeconds,
+    wallSeconds: 1,
   };
 }
 
@@ -194,11 +189,7 @@ function check(root: string) {
     {
       cwd: root,
       encoding: "utf8",
-      env: {
-        // llmlint: ignore[boundary_inputs_validated] Forwarded to bash, never read here; the command needs PATH and HOME, with this workspace's installed binaries first on PATH as Nx puts them.
-        ...process.env,
-        PATH: `${path.join(workspace, "node_modules/.bin")}:${process.env.PATH}`,
-      },
+      env: toolEnvironment,
     },
   );
   const report = existsSync(saved)
@@ -208,18 +199,6 @@ function check(root: string) {
 }
 
 describe("lighthouse category budgets", () => {
-  it("registers a floor for each route, preset and category, and a wall-time ceiling", () => {
-    expect(routes.sort()).toEqual(
-      ["/", "/bio", "/courses", "/research", "/software"].sort(),
-    );
-    expect(floors).toHaveLength(routes.length * presets.length * 4);
-    for (const { threshold } of floors) {
-      expect(threshold).toBeGreaterThan(0);
-      expect(threshold).toBeLessThanOrEqual(100);
-    }
-    expect(wall?.threshold).toBeGreaterThan(0);
-  });
-
   it("passes when every measured median is at or above its floor", () => {
     const { status, stderr, report } = check(
       budgetTree(
@@ -231,7 +210,9 @@ describe("lighthouse category budgets", () => {
     const lighthouse = report?.results.filter(({ id }) =>
       id.startsWith("lighthouse-"),
     );
-    expect(lighthouse).toHaveLength(floors.length + 1);
+    expect(lighthouse).toHaveLength(
+      routes.length * presets.length * categories.length,
+    );
     expect(lighthouse?.every(({ verdict }) => verdict === "within")).toBe(true);
   });
 
@@ -268,24 +249,11 @@ describe("lighthouse category budgets", () => {
     expect(status, stderr).toBe(0);
     const judged = report?.results
       .map(({ id }) => id)
-      .filter((id) => id.startsWith("lighthouse-") && id !== wall?.id);
-    expect(judged).toHaveLength(presets.length * 4);
+      .filter((id) => id.startsWith("lighthouse-"));
+    expect(judged).toHaveLength(presets.length * categories.length);
     expect(judged?.every((id) => id.startsWith("lighthouse-research-"))).toBe(
       true,
     );
-  });
-
-  it("rejects a measurement slower than its wall-time ceiling", () => {
-    const { status, report } = check(
-      budgetTree(results(routes, () => 0, (wall?.threshold ?? 0) + 1)),
-    );
-
-    expect(status).toBe(1);
-    expect(
-      report?.results
-        .filter(({ verdict }) => verdict === "over")
-        .map(({ id }) => id),
-    ).toEqual([wall?.id]);
   });
 
   it("fails with the next step when no result file was written", () => {

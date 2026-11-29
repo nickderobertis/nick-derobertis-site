@@ -12,6 +12,8 @@ export default defineConfig({
       "scripts/perf/lighthouse-routes.spec.ts",
       "scripts/perf/lighthouse-budget.spec.ts",
       "scripts/perf/lighthouse-scores.spec.ts",
+      "scripts/perf/lighthouse-floors.spec.ts",
+      "scripts/perf/child-environment.spec.ts",
     ],
     environment: "node",
     // A test here costs whatever its subject's real work costs — set by the

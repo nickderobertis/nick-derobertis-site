@@ -6,6 +6,7 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
+import { childEnvironment } from "./child-environment.mjs";
 import {
   categories,
   categoryScores,
@@ -24,8 +25,8 @@ import { routesToMeasure, siteRoutes } from "./lighthouse-routes.mjs";
  * composed production artifact served by scripts/serve/serve-e2e.mjs, the
  * server every browser journey drives. Each figure is the median of `runs`
  * runs; every sample is kept beside it. The file also records the routes the
- * range did not reach, and the command's own wall time, which the
- * `lighthouse-wall-seconds` budget holds.
+ * range did not reach, and the command's own wall time for the reader; no
+ * budget holds that time, since it is the tool's cost and not the site's.
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
@@ -79,7 +80,8 @@ async function startSite() {
     ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", serverScript],
     {
       cwd: workspace,
-      env: { ...process.env, PORT: String(port) },
+      // The server reads only its port.
+      env: childEnvironment({ required: [], set: { PORT: String(port) } }),
       stdio: ["ignore", "ignore", "inherit"],
     },
   );
@@ -132,6 +134,18 @@ async function measure({ out, runs, rawDir, base, head }) {
     const chrome = await chromeLauncher.launch({
       chromePath,
       chromeFlags: ["--headless", "--no-sandbox"],
+      // Chromium reads its profile, cache and temporary paths, and nothing
+      // else this process was given.
+      envVars: childEnvironment({
+        required: ["HOME"],
+        optional: [
+          "PATH",
+          "TMPDIR",
+          "XDG_CACHE_HOME",
+          "XDG_CONFIG_HOME",
+          "LANG",
+        ],
+      }),
     });
     try {
       // Runs are interleaved, each pass over every route and preset, so drift

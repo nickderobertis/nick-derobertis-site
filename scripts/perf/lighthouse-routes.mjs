@@ -6,6 +6,7 @@ import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { parseSiteRoutes } from "@site/route-state";
 import { z } from "zod";
+import { childEnvironment, nxVariables } from "./child-environment.mjs";
 
 // llmlint: ignore-file[changed_behavior_has_e2e] This Node CLI has no browser interface: it prints the routes the Lighthouse budgets measure for a push range. lighthouse-routes.spec.ts drives it as a real subprocess over the real Nx project graph and real commits.
 
@@ -60,6 +61,11 @@ const graphSchema = z.object({
   }),
 });
 const affectedSchema = z.array(projectName);
+/** What Nx and git run under: the variables they read, never the whole caller's. */
+function toolEnvironment(set = {}) {
+  return childEnvironment({ optional: nxVariables, set });
+}
+
 const revision = z
   .string()
   .min(1)
@@ -74,6 +80,7 @@ export function readProjectGraph(cwd = workspace) {
     const file = path.join(directory, "graph.json");
     execFileSync("bun", ["x", "nx", "graph", `--file=${file}`], {
       cwd,
+      env: toolEnvironment(),
       stdio: ["ignore", "ignore", "pipe"],
     });
     return graphSchema.parse(JSON.parse(readFileSync(file, "utf8"))).graph;
@@ -165,6 +172,7 @@ export function affectedBuildsBetween(base, head, cwd = workspace) {
   for (const commit of [base, head])
     execFileSync("git", ["rev-parse", "--verify", `${commit}^{commit}`], {
       cwd,
+      env: toolEnvironment(),
       stdio: ["ignore", "ignore", "pipe"],
     });
   return affectedSchema.parse(
@@ -187,7 +195,7 @@ export function affectedBuildsBetween(base, head, cwd = workspace) {
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
           // Task granularity for this one query; see the comment at the top.
-          env: { ...process.env, NX_LEGACY_AFFECTED: "false" },
+          env: toolEnvironment({ NX_LEGACY_AFFECTED: "false" }),
         },
       ),
     ),

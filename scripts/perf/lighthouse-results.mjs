@@ -5,7 +5,7 @@ import { z } from "zod";
  * measured route's four Lighthouse category scores, out of 100, in the mobile
  * and desktop presets, as the median of every run with each run's scores kept
  * beside it, plus the routes the range did not reach and the measuring
- * command's wall time.
+ * command's wall time, recorded for the reader and held by no budget.
  */
 
 export const categories = [
@@ -16,6 +16,11 @@ export const categories = [
 ];
 export const presets = ["mobile", "desktop"];
 export const minimumRuns = 3;
+
+/** The label every budget of one route carries, so its exclusion skips them. */
+export function routeLabel(route) {
+  return `lighthouse-route-${route === "/" ? "home" : route.replace(/^\//, "")}`;
+}
 
 const score = z.number().int().min(0).max(100);
 const scores = z.object(Object.fromEntries(categories.map((c) => [c, score])));

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { childEnvironment, nxVariables } from "./child-environment.mjs";
 
 /**
  * The Lighthouse budgets' route selection as `tooling-perf:lighthouse` runs
@@ -37,11 +38,22 @@ const identity = {
 
 let copy: string;
 
+/** What the CLI and the Nx it runs read, with Nx's state kept inside the copy. */
+function copyEnvironment() {
+  return childEnvironment({
+    optional: nxVariables,
+    set: {
+      NX_DAEMON: "false",
+      NX_NO_CLOUD: "true",
+      NX_CACHE_DIRECTORY: path.join(copy, ".nx-cache"),
+    },
+  });
+}
+
 function git(args: string[]) {
   return execFileSync("git", args, {
     cwd: copy,
-    // llmlint: ignore[boundary_inputs_validated] Forwarded to git, never read here; git needs PATH and HOME, and the commit identity comes from the constants above.
-    env: { ...process.env, ...identity },
+    env: childEnvironment({ set: identity }),
     encoding: "utf8",
     stdio: "pipe",
   });
@@ -110,13 +122,7 @@ function selectedFor(file: string, edit: string | ((text: string) => string)) {
     {
       cwd: copy,
       encoding: "utf8",
-      env: {
-        // llmlint: ignore[boundary_inputs_validated] Forwarded to Nx, never read here; it needs PATH and HOME to start, and every Nx setting the selection depends on is overridden below for the copy.
-        ...process.env,
-        NX_DAEMON: "false",
-        NX_NO_CLOUD: "true",
-        NX_CACHE_DIRECTORY: path.join(copy, ".nx-cache"),
-      },
+      env: copyEnvironment(),
     },
   );
   expect(result.status, result.stderr).toBe(0);
@@ -183,7 +189,7 @@ describe("lighthouse route selection", () => {
         "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
         path.join(copy, "scripts/perf/lighthouse-routes.mjs"),
       ],
-      { cwd: copy, encoding: "utf8" },
+      { cwd: copy, encoding: "utf8", env: copyEnvironment() },
     );
     expect(result.status, result.stderr).toBe(0);
     expect(routesOutput.parse(JSON.parse(result.stdout))).toEqual(allRoutes);
@@ -200,7 +206,7 @@ describe("lighthouse route selection", () => {
         "--head",
         "HEAD",
       ],
-      { cwd: copy, encoding: "utf8" },
+      { cwd: copy, encoding: "utf8", env: copyEnvironment() },
     );
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(

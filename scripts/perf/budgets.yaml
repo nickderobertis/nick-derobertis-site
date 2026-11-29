@@ -16,21 +16,19 @@ budgets:
     direction: max
     threshold: 614400
 
-  # One floor per route, preset and category, from the medians of five runs
-  # recorded in lighthouse-floors-basis.json (Lighthouse 13.6.0 on the composed
-  # artifact, two CPU cores shared with two busy loops: benchmarkIndex 1675,
-  # near a shared GitHub-hosted runner), beside five unloaded runs on a
-  # developer host (benchmarkIndex about 3000). Accessibility, best practices
-  # and SEO scored identically in all ten runs of every cell, so their floor
-  # is that score: any lost point is a real regression. Performance varies
-  # with the runner's CPU, so its floor is the lower of the two medians less
-  # 10 points, the widest spread of a contended median's samples around it.
-  # Only the routes tooling-perf:lighthouse measured are judged: the budgets
-  # target excludes the label of every route the range did not reach.
+  # One floor per shell route, preset and category, derived by
+  # lighthouse-floors.mjs from lighthouse-floors.json, which records the
+  # calibration medians and each category's headroom basis: performance is
+  # the lower calibration median less 10 points for a shared CI runner's
+  # variance; accessibility, best practices and SEO are the measured score,
+  # since they did not vary. lighthouse-floors.spec.ts fails on a missing or
+  # drifted row. Only the routes tooling-perf:lighthouse measured are judged:
+  # the budgets target excludes the label of every route the range did not
+  # reach.
   - id: lighthouse-home-mobile-performance
     description: >-
-      /'s median Lighthouse performance score in the mobile preset.
-      Floor: the lower median (45) less 10 points for CI runner variance; medians 45 contended, 63 unloaded.
+      Catches a slower load of / in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -46,8 +44,8 @@ budgets:
     threshold: 35
   - id: lighthouse-home-mobile-accessibility
     description: >-
-      /'s median Lighthouse accessibility score in the mobile preset.
-      Floor: the measured score, 97 in every contended and unloaded run.
+      Catches a lost accessibility audit of / in the mobile preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -63,8 +61,8 @@ budgets:
     threshold: 97
   - id: lighthouse-home-mobile-best-practices
     description: >-
-      /'s median Lighthouse best practices score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of / in the mobile preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -80,8 +78,8 @@ budgets:
     threshold: 100
   - id: lighthouse-home-mobile-seo
     description: >-
-      /'s median Lighthouse SEO score in the mobile preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of / in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -97,8 +95,8 @@ budgets:
     threshold: 92
   - id: lighthouse-home-desktop-performance
     description: >-
-      /'s median Lighthouse performance score in the desktop preset.
-      Floor: the lower median (96) less 10 points for CI runner variance; medians 96 contended, 99 unloaded.
+      Catches a slower load of / in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -114,8 +112,8 @@ budgets:
     threshold: 86
   - id: lighthouse-home-desktop-accessibility
     description: >-
-      /'s median Lighthouse accessibility score in the desktop preset.
-      Floor: the measured score, 97 in every contended and unloaded run.
+      Catches a lost accessibility audit of / in the desktop preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -131,8 +129,8 @@ budgets:
     threshold: 97
   - id: lighthouse-home-desktop-best-practices
     description: >-
-      /'s median Lighthouse best practices score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of / in the desktop preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -148,8 +146,8 @@ budgets:
     threshold: 100
   - id: lighthouse-home-desktop-seo
     description: >-
-      /'s median Lighthouse SEO score in the desktop preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of / in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-home]
     measure: reported
     command:
@@ -165,8 +163,8 @@ budgets:
     threshold: 92
   - id: lighthouse-bio-mobile-performance
     description: >-
-      /bio's median Lighthouse performance score in the mobile preset.
-      Floor: the lower median (59) less 10 points for CI runner variance; medians 59 contended, 65 unloaded.
+      Catches a slower load of /bio in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -182,8 +180,8 @@ budgets:
     threshold: 49
   - id: lighthouse-bio-mobile-accessibility
     description: >-
-      /bio's median Lighthouse accessibility score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /bio in the mobile preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -199,8 +197,8 @@ budgets:
     threshold: 100
   - id: lighthouse-bio-mobile-best-practices
     description: >-
-      /bio's median Lighthouse best practices score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /bio in the mobile preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -216,8 +214,8 @@ budgets:
     threshold: 100
   - id: lighthouse-bio-mobile-seo
     description: >-
-      /bio's median Lighthouse SEO score in the mobile preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /bio in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -233,8 +231,8 @@ budgets:
     threshold: 92
   - id: lighthouse-bio-desktop-performance
     description: >-
-      /bio's median Lighthouse performance score in the desktop preset.
-      Floor: the lower median (95) less 10 points for CI runner variance; medians 95 contended, 96 unloaded.
+      Catches a slower load of /bio in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -250,8 +248,8 @@ budgets:
     threshold: 85
   - id: lighthouse-bio-desktop-accessibility
     description: >-
-      /bio's median Lighthouse accessibility score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /bio in the desktop preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -267,8 +265,8 @@ budgets:
     threshold: 100
   - id: lighthouse-bio-desktop-best-practices
     description: >-
-      /bio's median Lighthouse best practices score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /bio in the desktop preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -284,8 +282,8 @@ budgets:
     threshold: 100
   - id: lighthouse-bio-desktop-seo
     description: >-
-      /bio's median Lighthouse SEO score in the desktop preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /bio in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-bio]
     measure: reported
     command:
@@ -301,8 +299,8 @@ budgets:
     threshold: 92
   - id: lighthouse-research-mobile-performance
     description: >-
-      /research's median Lighthouse performance score in the mobile preset.
-      Floor: the lower median (46) less 10 points for CI runner variance; medians 46 contended, 68 unloaded.
+      Catches a slower load of /research in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -318,8 +316,8 @@ budgets:
     threshold: 36
   - id: lighthouse-research-mobile-accessibility
     description: >-
-      /research's median Lighthouse accessibility score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /research in the mobile preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -335,8 +333,8 @@ budgets:
     threshold: 100
   - id: lighthouse-research-mobile-best-practices
     description: >-
-      /research's median Lighthouse best practices score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /research in the mobile preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -352,8 +350,8 @@ budgets:
     threshold: 100
   - id: lighthouse-research-mobile-seo
     description: >-
-      /research's median Lighthouse SEO score in the mobile preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /research in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -369,8 +367,8 @@ budgets:
     threshold: 92
   - id: lighthouse-research-desktop-performance
     description: >-
-      /research's median Lighthouse performance score in the desktop preset.
-      Floor: the lower median (94) less 10 points for CI runner variance; medians 94 contended, 94 unloaded.
+      Catches a slower load of /research in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -386,8 +384,8 @@ budgets:
     threshold: 84
   - id: lighthouse-research-desktop-accessibility
     description: >-
-      /research's median Lighthouse accessibility score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /research in the desktop preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -403,8 +401,8 @@ budgets:
     threshold: 100
   - id: lighthouse-research-desktop-best-practices
     description: >-
-      /research's median Lighthouse best practices score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /research in the desktop preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -420,8 +418,8 @@ budgets:
     threshold: 100
   - id: lighthouse-research-desktop-seo
     description: >-
-      /research's median Lighthouse SEO score in the desktop preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /research in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-research]
     measure: reported
     command:
@@ -437,8 +435,8 @@ budgets:
     threshold: 92
   - id: lighthouse-software-mobile-performance
     description: >-
-      /software's median Lighthouse performance score in the mobile preset.
-      Floor: the lower median (35) less 10 points for CI runner variance; medians 35 contended, 50 unloaded.
+      Catches a slower load of /software in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -454,8 +452,8 @@ budgets:
     threshold: 25
   - id: lighthouse-software-mobile-accessibility
     description: >-
-      /software's median Lighthouse accessibility score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /software in the mobile preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -471,8 +469,8 @@ budgets:
     threshold: 100
   - id: lighthouse-software-mobile-best-practices
     description: >-
-      /software's median Lighthouse best practices score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /software in the mobile preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -488,8 +486,8 @@ budgets:
     threshold: 100
   - id: lighthouse-software-mobile-seo
     description: >-
-      /software's median Lighthouse SEO score in the mobile preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /software in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -505,8 +503,8 @@ budgets:
     threshold: 92
   - id: lighthouse-software-desktop-performance
     description: >-
-      /software's median Lighthouse performance score in the desktop preset.
-      Floor: the lower median (88) less 10 points for CI runner variance; medians 96 contended, 88 unloaded.
+      Catches a slower load of /software in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -522,8 +520,8 @@ budgets:
     threshold: 78
   - id: lighthouse-software-desktop-accessibility
     description: >-
-      /software's median Lighthouse accessibility score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /software in the desktop preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -539,8 +537,8 @@ budgets:
     threshold: 100
   - id: lighthouse-software-desktop-best-practices
     description: >-
-      /software's median Lighthouse best practices score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /software in the desktop preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -556,8 +554,8 @@ budgets:
     threshold: 100
   - id: lighthouse-software-desktop-seo
     description: >-
-      /software's median Lighthouse SEO score in the desktop preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /software in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-software]
     measure: reported
     command:
@@ -573,8 +571,8 @@ budgets:
     threshold: 92
   - id: lighthouse-courses-mobile-performance
     description: >-
-      /courses's median Lighthouse performance score in the mobile preset.
-      Floor: the lower median (50) less 10 points for CI runner variance; medians 50 contended, 64 unloaded.
+      Catches a slower load of /courses in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -590,8 +588,8 @@ budgets:
     threshold: 40
   - id: lighthouse-courses-mobile-accessibility
     description: >-
-      /courses's median Lighthouse accessibility score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /courses in the mobile preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -607,8 +605,8 @@ budgets:
     threshold: 100
   - id: lighthouse-courses-mobile-best-practices
     description: >-
-      /courses's median Lighthouse best practices score in the mobile preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /courses in the mobile preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -624,8 +622,8 @@ budgets:
     threshold: 100
   - id: lighthouse-courses-mobile-seo
     description: >-
-      /courses's median Lighthouse SEO score in the mobile preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /courses in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -641,8 +639,8 @@ budgets:
     threshold: 92
   - id: lighthouse-courses-desktop-performance
     description: >-
-      /courses's median Lighthouse performance score in the desktop preset.
-      Floor: the lower median (93) less 10 points for CI runner variance; medians 93 contended, 93 unloaded.
+      Catches a slower load of /courses in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -658,8 +656,8 @@ budgets:
     threshold: 83
   - id: lighthouse-courses-desktop-accessibility
     description: >-
-      /courses's median Lighthouse accessibility score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost accessibility audit of /courses in the desktop preset, such as
+      a contrast miss or an unnamed control.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -675,8 +673,8 @@ budgets:
     threshold: 100
   - id: lighthouse-courses-desktop-best-practices
     description: >-
-      /courses's median Lighthouse best practices score in the desktop preset.
-      Floor: the measured score, 100 in every contended and unloaded run.
+      Catches a lost best-practices audit of /courses in the desktop preset, such as
+      a console error or a mis-sized image.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -692,8 +690,8 @@ budgets:
     threshold: 100
   - id: lighthouse-courses-desktop-seo
     description: >-
-      /courses's median Lighthouse SEO score in the desktop preset.
-      Floor: the measured score, 92 in every contended and unloaded run.
+      Catches a lost SEO audit of /courses in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
     labels: [lighthouse, lighthouse-route-courses]
     measure: reported
     command:
@@ -707,20 +705,3 @@ budgets:
     unit: score
     direction: min
     threshold: 92
-  - id: lighthouse-wall-seconds
-    description: >-
-      Wall time of tooling-perf:lighthouse, as the command records it: five
-      runs of every measured route in both presets. Measuring all five routes
-      took 450s contended and 362s unloaded; the ceiling is twice the
-      contended figure, so a slower runner passes and a doubled workload does
-      not.
-    labels: [lighthouse]
-    measure: reported
-    command:
-      - node
-      - lighthouse-budget.mjs
-      - wall
-      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
-    unit: seconds
-    direction: max
-    threshold: 900

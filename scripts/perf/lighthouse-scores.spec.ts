@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { childEnvironment, nxVariables } from "./child-environment.mjs";
 
 /**
  * lighthouse-scores.mjs as tooling-perf:lighthouse runs it, over this
@@ -32,14 +33,10 @@ function measure(args: string[], env: Record<string, string> = {}) {
     {
       cwd: workspace,
       encoding: "utf8",
-      env: {
-        // llmlint: ignore[boundary_inputs_validated] Forwarded to the CLI and the Nx it runs, never read here; they need PATH and HOME, and the range the CLI reads is set below.
-        ...process.env,
-        NX_DAEMON: "false",
-        PERF_LIGHTHOUSE_BASE: "",
-        PERF_LIGHTHOUSE_HEAD: "",
-        ...env,
-      },
+      env: childEnvironment({
+        optional: nxVariables,
+        set: { NX_DAEMON: "false", ...env },
+      }),
     },
   );
 }

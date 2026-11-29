@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import process from "node:process";
 import { report } from "@onebudgetspec/sdk";
-import { categories, presets, resultsSchema } from "./lighthouse-results.mjs";
+import {
+  categories,
+  presets,
+  resultsSchema,
+  routeLabel,
+} from "./lighthouse-results.mjs";
 
 // llmlint: ignore-file[changed_behavior_has_e2e] This Node CLI has no browser interface: it reads the result file lighthouse-scores.mjs writes and reports one figure to onebudgetspec, or prints the labels of the routes that file did not measure. lighthouse-budget.spec.ts drives it, and the registered budgets that run it, as real subprocesses over result files.
 
@@ -11,16 +16,10 @@ import { categories, presets, resultsSchema } from "./lighthouse-results.mjs";
  *
  * - `score <file> <route> <preset> <category>` reports that route's median
  *   category score in that preset, with every sample as the detail;
- * - `wall <file>` reports the measuring command's own wall time in seconds;
  * - `exclusions <file>` prints an `--exclude-label` for each route the range
  *   did not reach, so `onebudgetspec check` skips its budgets rather than
  *   judging a route that was never measured.
  */
-
-/** The label every budget of one route carries. */
-export function routeLabel(route) {
-  return `lighthouse-route-${route === "/" ? "home" : route.replace(/^\//, "")}`;
-}
 
 function readResults(file) {
   try {
@@ -64,18 +63,6 @@ function main() {
     );
     return;
   }
-  if (command === "wall" && file && rest.length === 0) {
-    const results = readResults(file);
-    emit(
-      results.wallSeconds,
-      JSON.stringify({
-        measuredRoutes: Object.keys(results.routes),
-        runs: results.runs,
-      }),
-      `${results.wallSeconds}s measuring ${Object.keys(results.routes).length} routes`,
-    );
-    return;
-  }
   if (command === "exclusions" && file && rest.length === 0) {
     const results = readResults(file);
     const labels = results.unmeasuredRoutes.map(
@@ -85,7 +72,7 @@ function main() {
     return;
   }
   throw new Error(
-    "expected score <file> <route> <preset> <category>, wall <file>, or exclusions <file>",
+    "expected score <file> <route> <preset> <category>, or exclusions <file>",
   );
 }
 
