@@ -45,6 +45,18 @@ export function parseCssColor(value: string): Rgba {
   throw new Error(`Not a computed sRGB colour: ${value}`);
 }
 
+/** A design token's `#rrggbb` value as an opaque colour. */
+export function hexColour(value: string | undefined): Rgba {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value ?? "");
+  if (!match) throw new Error(`Not a #rrggbb token value: ${value}`);
+  return [
+    Number.parseInt(match[1] ?? "", 16),
+    Number.parseInt(match[2] ?? "", 16),
+    Number.parseInt(match[3] ?? "", 16),
+    1,
+  ];
+}
+
 function readAlpha(alpha: string | undefined): number {
   if (alpha === undefined) return 1;
   return alpha.endsWith("%") ? Number.parseFloat(alpha) / 100 : Number(alpha);

@@ -6,6 +6,7 @@ import {
   computedColour,
   expectIcon,
   filledGlyphProblems,
+  hexColour,
   measurePaint,
   minimumGlyphSolidity,
   parseCssColor,
@@ -26,18 +27,6 @@ const renderPaths: ReadonlyArray<{ label: string; path: string }> = [
 // The full vendored domain: the page itself reads a slice without the SVG
 // text, so which categories carry an original mark is read from here.
 const categories = cvDataClient.domain("research").categories ?? [];
-
-/** A token's `#rrggbb` value as an opaque colour. */
-function hexColour(value: string | undefined): Rgba {
-  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value ?? "");
-  if (!match) throw new Error(`not a #rrggbb token value: ${value}`);
-  return [
-    Number.parseInt(match[1] ?? "", 16),
-    Number.parseInt(match[2] ?? "", 16),
-    Number.parseInt(match[3] ?? "", 16),
-    1,
-  ];
-}
 
 // The mark colour of each surface, read from the tokens the design system
 // records: the category text's navy on a light card, the on-dark mark token

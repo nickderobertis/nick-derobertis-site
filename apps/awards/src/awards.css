@@ -62,6 +62,9 @@
 }
 /* The award's own mark and glyph, centred between the laurel's branches. */
 .award-marks {
+  --icon-color: currentcolor;
+
+  color: var(--ink);
   align-items: center;
   display: flex;
   gap: 0.4rem;
@@ -69,15 +72,15 @@
   justify-content: center;
   position: absolute;
 }
-.award-logo img {
-  height: auto;
+.award-logo {
+  display: block;
   max-height: 2.5rem;
   width: 4rem;
+  background-color: currentcolor;
+  mask: var(--mark-image) center / contain no-repeat;
 }
 .award-glyph {
   --icon-size: 2rem;
-
-  color: var(--ink);
 }
 .award-card ul {
   list-style: none;

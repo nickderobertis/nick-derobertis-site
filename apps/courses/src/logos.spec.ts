@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
-import { universityLogo, universityLogos } from "./logos";
+import { logoMaskImage, universityLogo, universityLogos } from "./logos";
 
 // The manifest's own parser (@site/image-manifest) validates every entry
 // wherever it is optimized; this reads only the names and sources compared.
@@ -36,5 +36,24 @@ describe("the university logos a course pane shows", () => {
     expect(universityLogo("uf")).toBe(universityLogos["cv:uf:logo_base64"]);
     expect(universityLogo(undefined)).toBeUndefined();
     expect(universityLogo("fsu")).toBeUndefined();
+  });
+
+  test("mask a logo through every derivative at the resolution it is drawn at", () => {
+    expect(
+      logoMaskImage({
+        width: 120,
+        height: 40,
+        src: "/logo-120.png",
+        sources: [
+          {
+            type: "image/avif",
+            srcSet: "/logo-60.avif 60w, /logo-120.avif 120w",
+          },
+          { type: "image/webp", srcSet: "/logo-120.webp 120w" },
+        ],
+      }),
+    ).toBe(
+      'image-set(url("/logo-60.avif") 0.50x type("image/avif"), url("/logo-120.avif") 1.00x type("image/avif"), url("/logo-120.webp") 1.00x type("image/webp"), url("/logo-120.png") 1.00x)',
+    );
   });
 });

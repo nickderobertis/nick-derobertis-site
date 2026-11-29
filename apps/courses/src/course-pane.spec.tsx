@@ -56,8 +56,9 @@ test("names the university and where it teaches the course", () => {
   const logo = within(card()).getByRole("img", {
     name: "Virginia Commonwealth University logo",
   });
-  expect(logo.getAttribute("src")).toMatch(/logo-vcu-272/);
-  expect(logo).toHaveAttribute("sizes", "136px");
+  // Drawn as a mask of this remote's own derivatives, in the plate's colour.
+  expect(logo.getAttribute("style")).toMatch(/image-set\(.*logo-vcu-136/);
+  expect(logo).toHaveClass("course-university-logo");
   expect(logo.closest(".course-university-plate")).not.toBeNull();
 });
 

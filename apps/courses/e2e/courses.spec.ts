@@ -1,12 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
 import { courses, relatedSoftwareFor } from "@site/data-access-courses";
+import { paletteTokens } from "@site/design-system/tokens";
 import {
   computedColour,
   contrastRatio,
   expectIcon,
+  expectSolidMark,
+  expectSolidMarkFixturesRefused,
+  hexColour,
   parseCssColor,
   type RenderedTopic,
   routeJourneys,
+  sameColour,
   topicMismatches,
 } from "@site/e2e-harness";
 
@@ -230,21 +235,62 @@ for (const renderPath of renderPaths) {
       });
       await logo.scrollIntoViewIfNeeded();
       await expect(logo).toBeVisible();
+      // Drawn as a mask of this remote's derivatives; the one the browser
+      // picks for its format and resolution is fetched, and succeeds.
+      const pattern = new RegExp(
+        `/remotes/courses/logo-${course.university_id}-\\d+\\.[0-9a-f]+\\.(avif|webp|png)$`,
+      );
+      expect(
+        await logo.evaluate((node) => getComputedStyle(node).maskImage),
+      ).toMatch(/image-set\(/);
       await expect
         .poll(() =>
-          logo.evaluate((image: HTMLImageElement) => image.naturalWidth),
+          [...responses].some(
+            ([url, status]) => pattern.test(url) && status === 200,
+          ),
         )
-        .toBeGreaterThan(0);
-      const source = await logo.evaluate(
-        (image: HTMLImageElement) => image.currentSrc,
-      );
-      expect(source).toMatch(
-        new RegExp(
-          `/remotes/courses/logo-${course.university_id}-\\d+\\.[0-9a-f]+\\.(avif|webp|png)$`,
-        ),
-      );
-      await expect.poll(() => responses.get(source)).toBe(200);
+        .toBe(true);
     }
+  });
+
+  test.describe(`${renderPath.name} at twice the pixels`, () => {
+    // A logo's thinnest strokes still have fully painted pixels to read.
+    test.use({ deviceScaleFactor: 2 });
+
+    test("paints every university logo in one solid, opaque mark colour on its plate, light card and dark", async ({
+      page,
+    }) => {
+      await openCourses(page, renderPath.path);
+      const surfaces = new Set<string>();
+      for (const [index, course] of courses.entries()) {
+        const logo = pane(page, course.title).getByRole("img", {
+          name: `${course.university_name} logo`,
+        });
+        const { markColour, background } = await expectSolidMark(
+          logo,
+          `${course.id} ${course.university_id}`,
+        );
+        // On its light plate, in the plate's navy, whichever card it is on.
+        expect(sameColour(markColour, hexColour(paletteTokens["--navy"]))).toBe(
+          true,
+        );
+        expect(contrastRatio(markColour, background)).toBeGreaterThanOrEqual(3);
+        surfaces.add(index % 2 === 1 ? "dark" : "light");
+      }
+      expect([...surfaces].sort()).toEqual(["dark", "light"]);
+    });
+
+    // llmlint: ignore[tests_mirror_real_usage] Proving the solid-mark check fails needs a mark the site never draws, so a real mark is restyled translucent and pale in place, measured through the same check, and restored.
+    test("refuses a translucent or pale university logo", async ({ page }) => {
+      await openCourses(page, renderPath.path);
+      for (const course of courses)
+        await expectSolidMarkFixturesRefused(
+          pane(page, course.title).getByRole("img", {
+            name: `${course.university_name} logo`,
+          }),
+          `${course.id} ${course.university_id}`,
+        );
+    });
   });
 
   test(`${renderPath.name} reads a dark pane in the on-dark tokens with its university on a light plate`, async ({

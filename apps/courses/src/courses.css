@@ -194,10 +194,13 @@
   color: var(--navy);
   background: var(--logo-plate);
 }
-/* The live site's university logos stood 40px tall. */
-.course-university-logo img {
-  width: auto;
+/* The live site's university logos stood 40px tall; each is its derivative's
+   shape, filled with the plate's navy. */
+.course-university-logo {
+  display: block;
   height: 40px;
+  background-color: currentcolor;
+  mask: var(--mark-image) center / contain no-repeat;
 }
 .course-card-dark .course-facts dt,
 .course-card-dark .course-location {

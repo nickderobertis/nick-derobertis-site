@@ -3,6 +3,7 @@ import {
   black,
   composite,
   contrastRatio,
+  hexColour,
   parseCssColor,
   relativeLuminance,
   requiredContrast,
@@ -46,4 +47,10 @@ test("owes large text 3:1 and everything else 4.5:1", () => {
   expect(requiredContrast(18.66, 400)).toBe(4.5);
   expect(requiredContrast(18.66, 700)).toBe(3);
   expect(requiredContrast(24, 400)).toBe(3);
+});
+
+test("reads a design token's hex value as an opaque colour, and refuses anything else", () => {
+  expect(hexColour("#0f2a3f")).toEqual([15, 42, 63, 1]);
+  expect(() => hexColour("navy")).toThrow("Not a #rrggbb token value: navy");
+  expect(() => hexColour(undefined)).toThrow("Not a #rrggbb token value");
 });

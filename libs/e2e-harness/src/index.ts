@@ -11,6 +11,7 @@ export {
   black,
   composite,
   contrastRatio,
+  hexColour,
   parseCssColor,
   type Rgba,
   relativeLuminance,
@@ -34,7 +35,10 @@ export {
   computedColour,
   expectIcon,
   expectIconsAudited,
+  expectSolidMark,
+  expectSolidMarkFixturesRefused,
   measurePaint,
+  opaqueBackground,
 } from "./icon-browser.ts";
 export {
   type ExpectedTopic,

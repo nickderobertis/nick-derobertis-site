@@ -4,15 +4,10 @@ import {
   relatedSoftwareFor,
 } from "@site/data-access-courses";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; these primitives still must be static component dependencies.
-import {
-  ActionLink,
-  Card,
-  Icon,
-  isIconClass,
-  ResponsiveImage,
-} from "@site/design-system";
+import { ActionLink, Card, Icon, isIconClass } from "@site/design-system";
+import type { CSSProperties } from "react";
 import { CourseDetails } from "./course-details";
-import { universityLogo } from "./logos";
+import { logoMaskImage, universityLogo } from "./logos";
 import { RelatedSoftwareList } from "./related-software";
 
 /**
@@ -71,11 +66,21 @@ export function CoursePane({
                 <dd className="course-university-name">
                   {logo ? (
                     <span className="course-university-plate">
-                      <ResponsiveImage
+                      {/* The university's own derivative, drawn as a mask in
+                          the plate's one mark colour: its shape exactly as
+                          recovered, painted solid like every other mark. */}
+                      <span
                         className="course-university-logo"
-                        image={logo}
-                        alt={`${course.university_name} logo`}
-                        sizes={`${Math.round((40 * logo.width) / logo.height)}px`}
+                        role="img"
+                        aria-label={`${course.university_name} logo`}
+                        style={
+                          // React types `style` without custom properties;
+                          // the mask reads this one knob.
+                          {
+                            "--mark-image": logoMaskImage(logo),
+                            aspectRatio: `${logo.width} / ${logo.height}`,
+                          } as CSSProperties
+                        }
                       />
                     </span>
                   ) : null}

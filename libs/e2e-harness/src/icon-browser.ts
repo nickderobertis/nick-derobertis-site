@@ -8,6 +8,7 @@ import {
   type PaintStats,
   paintStats,
   type RenderedIcon,
+  solidMarkProblems,
 } from "./icons.ts";
 
 // llmlint: ignore-file[e2e_uses_accessible_selectors] An icon is decoration with no accessible role of its own, so this audit finds every rendered icon by the `data-icon` attribute `Icon` writes; the journeys still reach the cards, links and headings around them by role and name.
@@ -167,4 +168,66 @@ export async function measurePaint(
       };
     }, png.toString("base64"));
   return paintStats(Uint8Array.from(data), width, height, 4, background);
+}
+
+/** The opaque colour behind an element: its nearest painted ancestor's fill. */
+export async function opaqueBackground(element: Locator): Promise<Rgba> {
+  return parseCssColor(
+    await element.evaluate((node) => {
+      for (let at = node.parentElement; at; at = at.parentElement) {
+        const fill = getComputedStyle(at).backgroundColor;
+        if (fill !== "rgba(0, 0, 0, 0)" && fill !== "transparent") return fill;
+      }
+      return "rgb(255, 255, 255)";
+    }),
+  );
+}
+
+/**
+ * Holds a recovered original mark — drawn as a mask of its derivative over
+ * its surface's mark colour — to one solid, fully opaque colour: its painted
+ * core is the mark colour itself and reads at 3:1 against the surface. Its
+ * geometry is the derivative's, so no filled area is demanded of it.
+ */
+export async function expectSolidMark(
+  mark: Locator,
+  where: string,
+): Promise<{ markColour: Rgba; background: Rgba }> {
+  await mark.scrollIntoViewIfNeeded();
+  const background = await opaqueBackground(mark);
+  const markColour = await computedColour(mark, "backgroundColor");
+  expect(markColour[3], `${where} mark colour is opaque`).toBe(1);
+  const stats = await measurePaint(mark, background);
+  expect(stats.painted, `${where} paints its mark`).toBeGreaterThan(0);
+  expect(solidMarkProblems(where, stats, markColour, background)).toEqual([]);
+  return { markColour, background };
+}
+
+/**
+ * Proves the solid-mark check refuses a translucent and a pale version of a
+ * real mark, by restyling that mark in place and restoring it after.
+ */
+export async function expectSolidMarkFixturesRefused(
+  mark: Locator,
+  where: string,
+): Promise<void> {
+  await mark.scrollIntoViewIfNeeded();
+  const background = await opaqueBackground(mark);
+  const markColour = await computedColour(mark, "backgroundColor");
+  const original = (await mark.getAttribute("style")) ?? "";
+  for (const [fixture, style] of [
+    ["translucent", "opacity: 0.4"],
+    ["pale", "background-color: rgb(204, 204, 204)"],
+  ] as const) {
+    await mark.evaluate(
+      (node, css) => node.setAttribute("style", css),
+      `${original}; ${style}`,
+    );
+    const stats = await measurePaint(mark, background);
+    expect(
+      solidMarkProblems(`${where} ${fixture}`, stats, markColour, background),
+      `${where}: the ${fixture} fixture is refused`,
+    ).toContainEqual(expect.stringContaining("pale or translucent"));
+  }
+  await mark.evaluate((node, css) => node.setAttribute("style", css), original);
 }

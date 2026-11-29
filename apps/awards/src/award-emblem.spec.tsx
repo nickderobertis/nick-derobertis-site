@@ -12,7 +12,11 @@ test("wreathes the award's own mark, from its derivative, in the live site's lau
   const wreath = screen.getByRole("img", { name: "Laurel wreath" });
   expect(wreath.getAttribute("src")).toMatch(/laurel/);
   const logo = screen.getByRole("img", { name: "GMAT logo" });
-  expect(logo).toHaveAttribute("src", awardMarks[gmatSource]?.src);
+  // Drawn as a mask of this remote's derivative, in the card's text colour.
+  expect(logo.getAttribute("style")).toContain(
+    `url("${awardMarks[gmatSource]?.src}")`,
+  );
+  expect(logo).toHaveClass("award-logo");
   expect(logo.closest(".award-emblem")).toBe(wreath.closest(".award-emblem"));
   expect(document.querySelector("svg")).toBeNull();
 });

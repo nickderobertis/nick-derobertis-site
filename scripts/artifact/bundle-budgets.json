@@ -10,12 +10,12 @@
   "apps": {
     "awards": {
       "entry": {
-        "measuredBytes": 666206,
-        "ceilingBytes": 666540
+        "measuredBytes": 666298,
+        "ceilingBytes": 666632
       },
       "page": {
-        "measuredBytes": 11109,
-        "ceilingBytes": 11115
+        "measuredBytes": 11201,
+        "ceilingBytes": 11207
       }
     },
     "bio": {
@@ -30,12 +30,12 @@
     },
     "courses": {
       "entry": {
-        "measuredBytes": 1151174,
-        "ceilingBytes": 1151750
+        "measuredBytes": 1152911,
+        "ceilingBytes": 1153488
       },
       "page": {
-        "measuredBytes": 24868,
-        "ceilingBytes": 24881
+        "measuredBytes": 26605,
+        "ceilingBytes": 26619
       }
     },
     "home": {
@@ -137,8 +137,8 @@
   },
   "routes": {
     "/": {
-      "measuredBytes": 146035,
-      "ceilingBytes": 146109
+      "measuredBytes": 146127,
+      "ceilingBytes": 146201
     },
     "/bio": {
       "measuredBytes": 7696,
@@ -153,8 +153,8 @@
       "ceilingBytes": 627194
     },
     "/courses": {
-      "measuredBytes": 24868,
-      "ceilingBytes": 24881
+      "measuredBytes": 26605,
+      "ceilingBytes": 26619
     }
   }
 }
