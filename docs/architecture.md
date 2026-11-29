@@ -144,9 +144,10 @@ background or pseudo-element layer, icon link or image response — that is a
 `data:` or `blob:` URL, comes from another origin, or is not a committed
 derivative's bytes, and any `<canvas>`, illustrative inline `<svg>` or gradient
 outside the permanent exemptions; it admits no stand-in. `tooling-perf`'s
-audit measures each route over a Lighthouse user flow — the first-visit
-navigation, then a timespan that reads the page to its end and, on Home, steps
-the carousel through every banner — and records the image transfer bytes,
+audit measures each route over a Lighthouse user flow — one first-visit
+navigation step held open while the visitor reads the page to its end and, on
+Home, steps the carousel through every banner, so no request the carousel's
+timed rotation makes can fall between two steps — and records the image transfer bytes,
 request count and image URLs in
 `dist/telemetry/tooling-perf/route-image-bytes.json`, failing when a route's
 URLs lack a derivative of any image its owners declare. The
