@@ -77,18 +77,19 @@ test("settles onto all seven panes the composition declares", async () => {
 
 test("lays the panes out in the order the composition declares", async () => {
   const { container } = await renderComposedPage();
-  await screen.findByRole("region", { name: "Educated and Experienced" });
+  // Each pane resolves on its own, so both ends are awaited rather than one
+  // standing in for the other.
+  const [first, last] = await Promise.all([
+    screen.findByRole("region", { name: "Featured work" }),
+    screen.findByRole("region", { name: "Educated and Experienced" }),
+  ]);
 
   const composed = container.querySelector(".home-main");
   expect(composed).not.toBeNull();
   // The carousel opens the page and the timeline closes it; a pane that lands
   // in the wrong slot rearranges the page a visitor scrolls through.
-  expect(composed?.firstElementChild).toContainElement(
-    screen.getByRole("region", { name: "Featured work" }),
-  );
-  expect(composed?.lastElementChild).toContainElement(
-    screen.getByRole("region", { name: "Educated and Experienced" }),
-  );
+  expect(composed?.firstElementChild).toContainElement(first);
+  expect(composed?.lastElementChild).toContainElement(last);
 });
 
 test("hands each pane the query a visitor previews a state with", async () => {
