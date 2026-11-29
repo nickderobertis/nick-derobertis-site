@@ -1,19 +1,44 @@
 import { expect, type Page, test } from "@playwright/test";
+import { routeJourneys } from "@site/e2e-harness";
 
 const renderPaths = [
   { name: "host-composed", path: "bio" },
   { name: "standalone", path: "remotes/bio/" },
 ] as const;
 
+const chapters = (page: Page) =>
+  page.getByRole("region", { name: /^(Early Days|Philosophy|Day to Day)$/ });
+
+routeJourneys("bio", {
+  hero: {
+    alt: "A mosaic of brightly coloured triangles",
+    image: "story-cover",
+  },
+  contentChunk: "bio-content",
+  sections: chapters,
+});
+
+/** The story page's sections and copy, as the live site's /bio shows them. */
 async function expectBiography(page: Page) {
   await expect(
     page.getByRole("heading", { name: "Optimizing Life", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Early Days" })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Reproducible Research" }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Day to Day" })).toBeVisible();
+  await expect(chapters(page)).toHaveCount(3);
+  for (const heading of [
+    { name: "Early Days", level: 2 },
+    { name: "Philosophy", level: 2 },
+    {
+      name: "Continuous Learning, Innovation, and Open Collaboration",
+      level: 3,
+    },
+    { name: "Reproducible Research", level: 3 },
+    { name: "The Problem", level: 4 },
+    { name: "The Solution", level: 4 },
+    { name: "Day to Day", level: 2 },
+  ] as const)
+    await expect(
+      page.getByRole("heading", { ...heading, exact: true }),
+    ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "many of these tools" }),
   ).toHaveAttribute("href", "https://github.com/nickderobertis");
@@ -25,8 +50,16 @@ for (const renderPath of renderPaths) {
   }) => {
     await page.goto(renderPath.path);
     await expectBiography(page);
-    await expect(page.getByText(/born and raised in Virginia/)).toBeVisible();
-    await expect(page.getByText(/traveling around the U\.S\./)).toBeVisible();
+    for (const passage of [
+      /born and raised in Virginia and from an early age I realized I only had limited time on this planet/,
+      /I always try to learn something new and usually develop some tools along the way/,
+      /research studies were consistently open and reproducible/,
+      /easily spans tens of thousands of lines of code/,
+      /executing a single line of code and this is how I structure all my projects/,
+      /share it openly with the world/,
+      /My wife and I are currently traveling around the U\.S\. with our cat and dog\./,
+    ])
+      await expect(page.getByText(passage)).toBeVisible();
   });
 
   test(`${renderPath.name} exposes loading, empty, and error states`, async ({
@@ -44,13 +77,19 @@ for (const renderPath of renderPaths) {
     await expect(page.getByRole("status")).toContainText(
       "Biography coming soon",
     );
-    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText(
+      "There is no biography to show yet.",
+    );
+    await expect(chapters(page)).toHaveCount(0);
 
     await page.goto(`${renderPath.path}?bio-view=error`);
     await expect(page.getByRole("alert")).toContainText(
       "Biography unavailable",
     );
-    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText(
+      "The biography could not be displayed.",
+    );
+    await expect(chapters(page)).toHaveCount(0);
   });
 
   for (const viewport of [
@@ -69,6 +108,9 @@ for (const renderPath of renderPaths) {
       expect(box).not.toBeNull();
       expect(box?.width).toBeCloseTo(viewport.width, 0);
       await expect(article).toHaveCSS("overflow", "hidden");
+      // The story reads in a column no wider than a comfortable line.
+      const chapter = await chapters(page).first().boundingBox();
+      expect(chapter?.width).toBeLessThanOrEqual(46 * 16);
     });
   }
 }
