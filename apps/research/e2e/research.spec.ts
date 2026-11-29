@@ -1,78 +1,106 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import {
+  buildResearchProjectModels,
+  joinNames,
+  research,
+  resourceLabel,
+} from "@site/data-access-research";
+import { routeJourneys } from "@site/e2e-harness";
 
 const renderPaths = [
   { label: "host-composed", path: "research" },
   { label: "standalone", path: "remotes/research/" },
 ] as const;
 
+const sections = (page: Page) =>
+  page.getByRole("region", { name: /^(Working Papers|Works in Progress)$/ });
+
+routeJourneys("research", {
+  hero: { alt: "Shelves of books in a library", image: "research-banner" },
+  contentChunk: "research-content",
+  sections,
+});
+
 for (const renderPath of renderPaths) {
   test.describe(`research ${renderPath.label}`, () => {
-    test("shows working papers, works in progress, and category groupings", async ({
+    test("shows the live banner over every working paper and work in progress", async ({
       page,
     }) => {
       await page.goto(renderPath.path);
       await expect(
-        page.getByRole("heading", { name: "Research Works" }),
+        page.getByRole("heading", { level: 1, name: "Research Works" }),
       ).toBeVisible();
-      const workingPapers = page.getByRole("region", {
-        name: "Working Papers",
-      });
-      const worksInProgress = page.getByRole("region", {
-        name: "Works in Progress",
-      });
-      await expect(workingPapers.getByRole("article")).toHaveCount(4);
-      await expect(worksInProgress.getByRole("article")).toHaveCount(5);
-      const cryptoProject = workingPapers.getByRole("article", {
-        name: /Valuation without Cash Flows/,
-      });
       await expect(
-        cryptoProject.getByRole("list", { name: "Research categories" }),
-      ).toContainText("Crypto-assets");
-      await expect(
-        cryptoProject.getByRole("list", { name: "Research categories" }),
-      ).toContainText("Investor Sentiment");
+        page.getByText(
+          "I received a Ph.D. in Finance from the University of Florida and currently focus on market intervention, alternative assets, and behavioral finance. Find my projects here or on my CV.",
+        ),
+      ).toBeVisible();
+
+      for (const [heading, status] of [
+        ["Working Papers", "working_paper"],
+        ["Works in Progress", "work_in_progress"],
+      ] as const) {
+        const section = page.getByRole("region", { name: heading });
+        const models = buildResearchProjectModels(research, status);
+        await expect(section.getByRole("article")).toHaveCount(models.length);
+        for (const { project, categories, coauthors } of models) {
+          const pane = section.getByRole("article", { name: project.title });
+          await expect(
+            pane.getByRole("heading", { level: 3, name: project.title }),
+          ).toBeVisible();
+          if (project.description)
+            await expect(pane).toContainText(project.description.trim());
+          if (coauthors.length)
+            await expect(pane).toContainText(
+              `With ${joinNames(coauthors.map(({ name }) => name))}`,
+            );
+          await expect(
+            pane
+              .getByRole("list", { name: "Research categories" })
+              .getByRole("listitem"),
+          ).toHaveText(categories.map(({ name }) => name));
+        }
+      }
     });
 
-    test("shows coauthors and resources only when a project has them", async ({
+    test("shows coauthors and links only when a project has them", async ({
       page,
     }) => {
       await page.goto(renderPath.path);
       const withResource = page.getByRole("article", {
         name: /Valuation without Cash Flows/,
       });
+      const resource = research.projects?.[0]?.resources?.[0];
+      if (!resource)
+        throw new Error("the CV no longer lists the overview video");
       await expect(
-        withResource.getByRole("heading", { name: "Resources" }),
+        withResource.getByRole("heading", { name: "Links" }),
       ).toBeVisible();
       await expect(
-        withResource.getByRole("link", { name: "Overview Video" }),
+        withResource.getByRole("link", { name: resourceLabel(resource) }),
       ).toHaveAttribute("href", "https://youtu.be/8mMqLpFPK7M");
       const withCoauthors = page.getByRole("article", {
         name: /Government Equity Capital Market Intervention/,
       });
       await expect(withCoauthors).toContainText(
-        "With Andy Naranjo, Mahendrarajah Nimalendran",
+        "With Andy Naranjo and Mahendrarajah Nimalendran",
       );
       await expect(
-        withCoauthors.getByRole("heading", { name: "Resources" }),
+        withCoauthors.getByRole("heading", { name: "Links" }),
       ).toHaveCount(0);
       await expect(withResource.getByText(/^With /)).toHaveCount(0);
     });
 
-    for (const state of [
-      { scenario: "empty", heading: "No research projects yet" },
-    ]) {
-      test(`shows its ${state.scenario} state from the data boundary`, async ({
-        page,
-      }) => {
-        await page.goto(
-          `${renderPath.path}?research-scenario=${state.scenario}`,
-        );
-        await expect(
-          page.getByRole("heading", { name: state.heading }),
-        ).toBeVisible();
-        await expect(page.getByRole("article")).toHaveCount(0);
-      });
-    }
+    test("shows its empty state from the data boundary", async ({ page }) => {
+      await page.goto(`${renderPath.path}?research-scenario=empty`);
+      await expect(
+        page.getByRole("heading", { name: "No research projects yet" }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("New research will appear here."),
+      ).toBeVisible();
+      await expect(sections(page)).toHaveCount(0);
+    });
 
     test("shows its error state when the data boundary fails", async ({
       page,
@@ -81,10 +109,15 @@ for (const renderPath of renderPaths) {
       await expect(
         page.getByRole("heading", { name: "Research is unavailable" }),
       ).toBeVisible();
-      await expect(page.getByRole("article")).toHaveCount(0);
+      await expect(
+        page.getByText(
+          "The research collection could not be loaded. Please try again later.",
+        ),
+      ).toBeVisible();
+      await expect(sections(page)).toHaveCount(0);
     });
 
-    test("shows its skeleton while the data boundary is pending, then renders", async ({
+    test("shows its skeleton for the loading preview, then renders", async ({
       page,
     }) => {
       await page.goto(`${renderPath.path}?research-scenario=loading`, {
@@ -94,7 +127,7 @@ for (const renderPath of renderPaths) {
         page.getByRole("status", { name: "Loading research", exact: true }),
       ).toBeVisible();
       await expect(
-        page.getByRole("heading", { name: "Research Works" }),
+        page.getByRole("region", { name: "Working Papers" }),
       ).toBeVisible();
     });
 
@@ -114,9 +147,6 @@ for (const renderPath of renderPaths) {
       expect(categories).not.toBeNull();
       expect(heading).not.toBeNull();
       expect(categories?.y).toBeLessThan(heading?.y ?? 0);
-      await expect(
-        page.getByRole("link", { name: "View research" }),
-      ).toBeVisible();
     });
 
     for (const viewport of [
@@ -130,9 +160,6 @@ for (const renderPath of renderPaths) {
           height: viewport.height,
         });
         await page.goto(renderPath.path);
-        await expect(
-          page.getByRole("heading", { name: "Research Works" }),
-        ).toBeVisible();
         const firstProject = page.getByRole("article", {
           name: /Valuation without Cash Flows/,
         });

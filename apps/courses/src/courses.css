@@ -183,7 +183,6 @@
   --action-padding: 0.6rem 1.4rem;
   --action-transform: uppercase;
   --action-tracking: 0.08em;
-  --action-size: 0.85rem;
 }
 .course-action:hover,
 .course-action:focus-visible {

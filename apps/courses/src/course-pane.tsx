@@ -57,7 +57,7 @@ export function CoursePane({
                   <span className="course-university-plate" aria-hidden="true">
                     {course.university_id?.toUpperCase()}
                   </span>
-                  {course.university_name}
+                  <span>{course.university_name}</span>
                 </dd>
                 {course.university_location ? (
                   <dd className="course-location">
