@@ -80,7 +80,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "1c88ac1c0e7cc4ec1d854b42d0ab1447826bca21db7bad39f1d341c8c9c83769"
+      "hash": "fd4c6f632bbda12de071dbecc8a99b422721178f12d6af5d772daf08c4efc512"
     },
     {
       "name": "home",
@@ -161,7 +161,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "4660cef7ba0403b57ef8f211290fe418ed9d6468074cd7b85bd92152f9d077c1"
+      "hash": "63ae08b901a9ac57d73f4c6a60ed2e21e19e34fcdb51d2cfab33ee2a6169dced"
     },
     {
       "name": "home",
@@ -188,7 +188,7 @@
         "state": "loading",
         "viewport": "tablet"
       },
-      "hash": "f32b3626cf9216afc320ef4e916373ff2b39a397abde9841ac92357eae7a5292"
+      "hash": "cf92a7890ad490a3846e5fb538c75d2754fcf2a5ae93f253f1894ca9d9a0f37d"
     }
   ]
 }
