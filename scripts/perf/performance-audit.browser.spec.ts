@@ -331,17 +331,21 @@ async function readToTheEnd(page: Page) {
 // llmlint: ignore-end[e2e_uses_accessible_selectors]
 
 /**
- * One route's images over a Lighthouse user flow: the first-visit navigation,
- * then a timespan in which the visitor reads to the end and, on Home, shows
- * every carousel banner, so below-the-fold and later-banner images count.
+ * One route's images over a Lighthouse user flow: a single first-visit
+ * navigation step that stays open while the visitor reads to the end and, on
+ * Home, shows every carousel banner, so below-the-fold and later-banner images
+ * count. One step rather than a navigation then a timespan, because Home's
+ * timed rotation keeps fetching banners on its own: between two steps
+ * Lighthouse records nothing, so a banner the rotation brought up there was
+ * cached before the timespan began and no step held its request.
  */
 async function lighthouseFlowReports(page: Page, url: string, home: boolean) {
   const flow = await startFlow(page, { config: desktopConfig });
-  await flow.navigate(url);
-  await flow.startTimespan();
+  await flow.startNavigation();
+  await page.goto(url);
   if (home) await showEveryBanner(page);
   await readToTheEnd(page);
-  await flow.endTimespan();
+  await flow.endNavigation();
   const { steps } = await flow.createFlowResult();
   return steps.map((step) => step.lhr);
 }
@@ -563,7 +567,7 @@ describe("performance audit real-browser e2e CLI", () => {
     expect(malformed.stderr).toContain("fixture new-home-1.json is invalid");
   }, 1_200_000);
 
-  // llmlint: ignore[budgets_reuse_gate_telemetry] The budget's measure is Lighthouse's image resource-summary rows under its desktop preset (1350x940, DPR 1), summed over a navigation and a timespan step; the shell's image-provenance journey runs in Playwright at its own viewports without Lighthouse, so it cannot produce that figure, and this audit's suite is the gate that already runs Lighthouse over the composed site.
+  // llmlint: ignore[budgets_reuse_gate_telemetry] The budget's measure is Lighthouse's image resource-summary rows under its desktop preset (1350x940, DPR 1), over one navigation step held open while the visitor reads the route to its end; the shell's image-provenance journey runs in Playwright at its own viewports without Lighthouse, so it cannot produce that figure, and this audit's suite is the gate that already runs Lighthouse over the composed site.
   it("measures every image each route shows through a Lighthouse user flow", async () => {
     const url = await startLocalSite();
     await measureAndWriteImageTelemetry(url);
