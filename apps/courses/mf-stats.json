@@ -44,9 +44,7 @@
           "sync": []
         }
       },
-      "usedIn": [
-        "./Page"
-      ],
+      "usedIn": [],
       "usedExports": [],
       "fallback": ""
     },
@@ -90,7 +88,7 @@
         "js": {
           "async": [],
           "sync": [
-            "314.566ce42a3fa8b23f.js"
+            "138.3d854930f1389c85.js"
           ]
         },
         "css": {
@@ -98,7 +96,9 @@
           "sync": []
         }
       },
-      "usedIn": [],
+      "usedIn": [
+        "./Page"
+      ],
       "usedExports": [],
       "fallback": ""
     },
@@ -115,7 +115,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.d2a53078f0ad5015.js"
+            "main.bb1963cb29398d29.js"
           ]
         },
         "css": {
@@ -142,7 +142,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.d2a53078f0ad5015.js"
+            "main.bb1963cb29398d29.js"
           ]
         },
         "css": {
@@ -192,22 +192,22 @@
       "requires": [
         "react",
         "@site/design-system",
-        "@site/data-access-core/validators"
+        "@site/route-state"
       ],
       "file": "src/page.tsx",
       "assets": {
         "js": {
           "sync": [
-            "947.56f053ffb4e99237.js",
-            "__federation_expose_Page.dbc047f19b32287d.js"
+            "__federation_expose_Page.7a31b408715c311e.js"
           ],
           "async": [
+            "courses-content.02d7ac8a9530abf5.js",
             "234.e6065088258348c9.js"
           ]
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.0381c4dfb4a10936.css"
+            "__federation_expose_Page.c8360e23929f7e09.css"
           ],
           "async": [
             "27.1575c1a66dee297e.css"
