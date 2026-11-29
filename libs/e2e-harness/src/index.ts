@@ -16,6 +16,13 @@ export {
 } from "./hydration.ts";
 export { remoteOwnershipTests } from "./ownership.ts";
 export {
+  contrastViolations,
+  lookViewports,
+  offTokenStyles,
+  privacyProblems,
+  standaloneLookTests,
+} from "./shared-look.ts";
+export {
   type AriaRole,
   type HomePaneContract,
   type HomePaneRemote,

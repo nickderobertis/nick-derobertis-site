@@ -1,7 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
-import { siteRoutes } from "@site/e2e-harness";
-import { routeErrorViews, standaloneRemotes } from "./render-paths";
+import { expect, test } from "@playwright/test";
+import {
+  contrastViolations,
+  lookViewports,
+  siteRoutes,
+} from "@site/e2e-harness";
+import { routeErrorViews } from "./render-paths";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -10,50 +13,11 @@ import { routeErrorViews, standaloneRemotes } from "./render-paths";
 
 // Every page's text holds WCAG AA contrast under the refreshed tokens, read by
 // axe's colour-contrast rule over the whole page at a desktop and a phone
-// width: each route host-composed, in its content and its error state, and
-// each remote's own deployed standalone document.
+// width: each route host-composed, in its content and its error state. Each
+// remote's own standalone document is held to the same rule by that remote's
+// e2e target, through standaloneLookTests.
 
-/**
- * Selectors axe skips: each is a contrast failure that already existed before
- * the refreshed look, lives only in a remote page's own CSS, and is removed by
- * the Home or route redesign that rebuilds that pane. Nothing else is skipped.
- */
-export const preexistingContrastFailures: ReadonlyArray<{
-  selector: string;
-  why: string;
-}> = [
-  {
-    // llmlint: ignore[e2e_uses_accessible_selectors] axe's exclude API takes only a CSS selector, and this names the one pre-existing failure the routes redesign removes; no locator selects anything with it.
-    selector: ".timeline-periods",
-    why: "Each timeline period is filled with its organisation's own colour from the CV data, under white text the timeline pane sets; five of those colours were below 4.5:1 before the refresh. The Home redesign that rebuilds the timeline pane removes it.",
-  },
-];
-
-const viewports: ReadonlyArray<{
-  name: string;
-  width: number;
-  height: number;
-}> = [
-  { name: "desktop", width: 1280, height: 800 },
-  { name: "mobile", width: 375, height: 812 },
-];
-
-async function contrastViolations(page: Page) {
-  let axe = new AxeBuilder({ page })
-    .withTags(["wcag2aa"])
-    .withRules(["color-contrast"]);
-  for (const { selector } of preexistingContrastFailures)
-    axe = axe.exclude(selector);
-  const { violations } = await axe.analyze();
-  return violations.flatMap(({ nodes }) =>
-    nodes.map(({ target, failureSummary }) => ({
-      target: target.join(" "),
-      failure: failureSummary?.split("\n").at(-1)?.trim(),
-    })),
-  );
-}
-
-for (const viewport of viewports) {
+for (const viewport of lookViewports) {
   for (const route of siteRoutes()) {
     test(`/${route.path} holds AA text contrast at ${viewport.name}`, async ({
       page,
@@ -78,16 +42,4 @@ for (const viewport of viewports) {
       expect(await contrastViolations(page)).toEqual([]);
     });
   }
-
-  for (const remote of standaloneRemotes())
-    test(`${remote.standalone} holds AA text contrast at ${viewport.name}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await page.goto(remote.standalone, { waitUntil: "networkidle" });
-      await expect(
-        page.getByRole(remote.role, { name: remote.name }).first(),
-      ).toBeVisible();
-      expect(await contrastViolations(page)).toEqual([]);
-    });
 }

@@ -1,21 +1,4 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import {
-  privacyProblemsIn,
-  type RefusedValues,
-  readPageSnapshot,
-} from "@site/e2e-harness";
-
-/**
- * Everything on the page that refuses the site's contact rule, read off the
- * page the browser rendered; `privacyProblemsIn` says what refuses it.
- */
-export async function privacyProblems(
-  page: Page,
-  refused: RefusedValues,
-): Promise<string[]> {
-  // llmlint: ignore[tests_mirror_real_usage] A `tel:` or map href and an attribute value are refused exactly because a visitor never sees them as text, so no user-facing locator can read them; this reads them off the real rendered route.
-  return privacyProblemsIn(await page.evaluate(readPageSnapshot), refused);
-}
 
 const offered = [
   { name: "Email", href: /^mailto:[^@\s]+@[^@\s]+$/ },

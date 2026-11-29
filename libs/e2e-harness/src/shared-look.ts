@@ -1,0 +1,275 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import {
+  designTokens,
+  onDarkTokens,
+  paletteTokens,
+  radiusTokens,
+  typeTokens,
+} from "@site/design-system/tokens";
+import {
+  privacyProblemsIn,
+  type RefusedValues,
+  readPageSnapshot,
+  refusedContactValues,
+  siteContactSources,
+} from "./contact-privacy.ts";
+import { type RemoteName, remoteContract } from "./site-contract.ts";
+
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] Each remote registers these journeys on its own existing e2e target, which depends on the production prerender, so every document below is the deployed artifact rather than a development server.
+// llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] These checks are registered by each remote's own e2e target for that remote's standalone document alone, so a change to one remote reruns only that remote's checks; the shell calls only the page readers here, for the host-composed routes it owns.
+
+// The shared look's checks, read off a page the browser rendered: AA text
+// contrast through axe, the contact rule through the privacy audit, and each
+// design-system primitive's styles against the refreshed tokens. The shell
+// runs them over its host-composed routes; standaloneLookTests runs them over
+// one remote's own deployed document from that remote's e2e target.
+
+/**
+ * Selectors axe skips: each is a contrast failure that already existed before
+ * the refreshed look, lives only in a remote page's own CSS, and is removed by
+ * the Home or route redesign that rebuilds that pane. Nothing else is skipped.
+ */
+export const preexistingContrastFailures: ReadonlyArray<{
+  selector: string;
+  why: string;
+}> = [
+  {
+    // llmlint: ignore[e2e_uses_accessible_selectors] axe's exclude API takes only a CSS selector, and this names the one pre-existing failure the routes redesign removes; no locator selects anything with it.
+    selector: ".timeline-periods",
+    why: "Each timeline period is filled with its organisation's own colour from the CV data, under white text the timeline pane sets; five of those colours were below 4.5:1 before the refresh. The Home redesign that rebuilds the timeline pane removes it.",
+  },
+];
+
+/** The two widths every contrast and contact check is read at. */
+export const lookViewports: ReadonlyArray<{
+  name: string;
+  width: number;
+  height: number;
+}> = [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "mobile", width: 375, height: 812 },
+];
+
+/** Every element axe's WCAG AA colour-contrast rule refuses on the page. */
+export async function contrastViolations(
+  page: Page,
+): Promise<{ target: string; failure: string | undefined }[]> {
+  let axe = new AxeBuilder({ page })
+    .withTags(["wcag2aa"])
+    .withRules(["color-contrast"]);
+  for (const { selector } of preexistingContrastFailures)
+    axe = axe.exclude(selector);
+  const { violations } = await axe.analyze();
+  return violations.flatMap(({ nodes }) =>
+    nodes.map(({ target, failureSummary }) => ({
+      target: target.join(" "),
+      failure: failureSummary?.split("\n").at(-1)?.trim(),
+    })),
+  );
+}
+
+/**
+ * Everything on the page that refuses the site's contact rule, read off the
+ * page the browser rendered; `privacyProblemsIn` says what refuses it.
+ */
+export async function privacyProblems(
+  page: Page,
+  refused: RefusedValues,
+): Promise<string[]> {
+  // llmlint: ignore[tests_mirror_real_usage] A `tel:` or map href and an attribute value are refused exactly because a visitor never sees them as text, so no user-facing locator can read them; this reads them off the real rendered page.
+  return privacyProblemsIn(await page.evaluate(readPageSnapshot), refused);
+}
+
+/** The elements a primitive or the header renders, by the class it publishes. */
+const painted: Readonly<Record<string, string>> = {
+  header: ".site-header",
+  "header link": ".site-header :is(.nav-link, .contact-link)",
+  PageShell: ".pane",
+  SectionHeading: ".section-heading",
+  "SectionHeading title": ".section-heading > .section-title",
+  Card: ".card",
+  ActionLink: ".action",
+  Skeleton: ".remote-skeleton",
+  PaneState: ".pane-state",
+};
+
+const colourTokens = [
+  ...Object.keys(paletteTokens),
+  ...Object.keys(onDarkTokens),
+];
+const fontTokens = ["--font-sans", "--font-serif"];
+const sizeTokens = Object.keys(typeTokens).filter((name) =>
+  name.startsWith("--step-"),
+);
+
+/** One element painted with a value no refreshed token holds. */
+export type Finding = { primitive: string; problem: string };
+
+// llmlint: ignore-block[e2e_uses_accessible_selectors,tests_mirror_real_usage] What is asserted is each primitive's computed style, which has no accessible form: a visitor sees the colour, not a role. The page is still the real composed route, reached by navigation; this reads the styles every primitive's published class resolves to.
+export async function offTokenStyles(page: Page): Promise<{
+  tokens: Record<string, { page: string; refreshed: string }>;
+  findings: Finding[];
+  counts: Record<string, number>;
+}> {
+  return page.evaluate(
+    ({ painted, names, colourTokens, fontTokens, sizeTokens, radii }) => {
+      // Each token's resolved value, read off a probe the way an element using
+      // it would compute it.
+      const probe = document.createElement("div");
+      document.body.append(probe);
+      const compute = (property: string, value: string) => {
+        probe.style.setProperty(property, value);
+        const computed = getComputedStyle(probe).getPropertyValue(property);
+        probe.style.removeProperty(property);
+        return computed;
+      };
+      const resolve = (property: string, token: string) =>
+        compute(property, `var(${token})`);
+      // A token's value as the page resolves it beside the refreshed value
+      // resolved the same way: the stylesheet is minified, so its text is not
+      // what is compared.
+      const propertyOf = (token: string) =>
+        token.startsWith("--font")
+          ? "font-family"
+          : token.startsWith("--step")
+            ? "font-size"
+            : token.startsWith("--radius")
+              ? "border-top-left-radius"
+              : token.startsWith("--shadow")
+                ? "box-shadow"
+                : token === "--space"
+                  ? "padding-left"
+                  : "color";
+      const tokens = Object.fromEntries(
+        Object.entries(names).map(([token, expected]) => {
+          const property = propertyOf(token);
+          return [
+            token,
+            {
+              page: resolve(property, token),
+              refreshed: compute(property, expected),
+            },
+          ];
+        }),
+      );
+      const colours = new Set(colourTokens.map((t) => resolve("color", t)));
+      const fonts = new Set(fontTokens.map((t) => resolve("font-family", t)));
+      const sizes = new Set(sizeTokens.map((t) => resolve("font-size", t)));
+      const corners = new Set(
+        radii.map((t) => resolve("border-top-left-radius", t)),
+      );
+      probe.remove();
+      const clear = "rgba(0, 0, 0, 0)";
+      // A translucent fill is a scrim over imagery, admitted when its colour
+      // is a token's at some opacity.
+      const rgbOf = (colour: string) => {
+        const legacy = /^rgba?\((\d+), (\d+), (\d+)/.exec(colour);
+        if (legacy) return legacy.slice(1).join(",");
+        const srgb = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(colour);
+        return srgb
+          ? srgb
+              .slice(1)
+              .map((channel) => Math.round(Number(channel) * 255))
+              .join(",")
+          : "";
+      };
+      const scrims = new Set(
+        [...colours].map(rgbOf).filter((rgb) => rgb !== ""),
+      );
+
+      const findings: { primitive: string; problem: string }[] = [];
+      const counts: Record<string, number> = {};
+      for (const [primitive, selector] of Object.entries(painted)) {
+        const elements = [...document.querySelectorAll(selector)];
+        counts[primitive] = elements.length;
+        for (const element of elements) {
+          const style = getComputedStyle(element);
+          const where = `${primitive} ${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`;
+          const off = (what: string, value: string) =>
+            findings.push({ primitive, problem: `${where}: ${what} ${value}` });
+          if (!fonts.has(style.fontFamily))
+            off("font family", style.fontFamily);
+          if (!primitive.endsWith("title") && !sizes.has(style.fontSize))
+            off("font size", style.fontSize);
+          if (!colours.has(style.color)) off("text colour", style.color);
+          const fill = style.backgroundColor;
+          if (fill !== clear && !colours.has(fill) && !scrims.has(rgbOf(fill)))
+            off("background colour", fill);
+          // A corner is only seen where the element paints a fill or a border,
+          // and a band bled to both edges of the viewport has none to round.
+          const bordered =
+            Number.parseFloat(style.borderTopWidth) > 0 &&
+            style.borderTopStyle !== "none";
+          const box = element.getBoundingClientRect();
+          const band =
+            box.left <= 0 && box.right >= document.documentElement.clientWidth;
+          if (
+            (fill !== clear || bordered) &&
+            !band &&
+            !corners.has(style.borderTopLeftRadius) &&
+            primitive !== "header"
+          )
+            off("corner radius", style.borderTopLeftRadius);
+        }
+      }
+      return { tokens, findings, counts };
+    },
+    {
+      painted,
+      names: designTokens,
+      colourTokens,
+      fontTokens,
+      sizeTokens,
+      radii: Object.keys(radiusTokens),
+    },
+  );
+}
+// llmlint: ignore-end[e2e_uses_accessible_selectors,tests_mirror_real_usage]
+
+/**
+ * Registers the shared-look journeys over one remote's own deployed standalone
+ * document: AA text contrast and no phone number or postal address at each of
+ * {@link lookViewports}, and every design-system primitive it renders painted
+ * with the refreshed tokens. The document carries no shell header, so the
+ * header's own checks stay with the shell's host-composed routes.
+ */
+export function standaloneLookTests(name: RemoteName): void {
+  const remote = remoteContract(name);
+  const open = async (page: Page) => {
+    await page.goto(remote.standalone, { waitUntil: "networkidle" });
+    await expect(
+      page.getByRole(remote.role, { name: remote.name }).first(),
+    ).toBeVisible();
+  };
+  const refused = refusedContactValues(siteContactSources, process.cwd());
+
+  for (const viewport of lookViewports) {
+    test(`its standalone document holds AA text contrast at ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      expect(await contrastViolations(page)).toEqual([]);
+    });
+
+    test(`its standalone document renders no phone or address at ${viewport.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await open(page);
+      expect(await privacyProblems(page, refused)).toEqual([]);
+    });
+  }
+
+  test("its standalone document paints its primitives with the refreshed tokens", async ({
+    page,
+  }) => {
+    await open(page);
+    const { tokens, findings } = await offTokenStyles(page);
+    for (const [token, { page: resolved, refreshed }] of Object.entries(tokens))
+      expect(resolved, token).toBe(refreshed);
+    expect(Object.keys(tokens)).toEqual(Object.keys(designTokens));
+    expect(findings.map(({ problem }) => problem)).toEqual([]);
+  });
+}

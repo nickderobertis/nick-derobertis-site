@@ -319,6 +319,7 @@
       "name": "@site/e2e-harness",
       "dependencies": {
         "@site/artifact-contracts": "workspace:*",
+        "@site/design-system": "workspace:*",
         "@site/e2e-fixtures": "workspace:*",
         "@site/route-state": "workspace:*",
         "@site/testing": "workspace:*",

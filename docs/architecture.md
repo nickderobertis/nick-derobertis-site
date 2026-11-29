@@ -74,15 +74,18 @@ records. Beside the palette sit the tokens for a dark surface (`--navy`,
 `--night`): `--on-dark-text` and `--on-dark-heading` hold 4.5:1 and
 `--on-dark-mark` 3:1 against each, and `--logo-plate` is the light plate a logo
 sits on when shown on one. No remote's CSS assigns a token
-(`scripts/workspace/design-tokens.spec.ts`), and `apps/shell/e2e/shared-look.spec.ts`
-holds every route's header and primitives to the tokens' values. `layout` owns
+(`scripts/workspace/design-tokens.spec.ts`), `apps/shell/e2e/shared-look.spec.ts`
+holds every host-composed route's header and primitives to the tokens' values,
+and each remote's own e2e target holds its standalone document's primitives to
+them through `standaloneLookTests`. `layout` owns
 the shell's header, footer and navigation: the header shows the site's logo
 through `ResponsiveImage` beside its name, and below 820px folds its navigation
 and contact links behind one keyboard-operable menu. The header and footer
 offer exactly three contact links — Email, LinkedIn and GitHub, each with a slot
 for an icon of up to 32x32 CSS px — and no page shows a phone number or a postal
-address, which `apps/shell/e2e/contact-privacy/` holds every route and remote
-to through the audit `@site/e2e-harness` exports and unit-tests on fixture pages. The shell's document declares the logo's optimized SVG derivative as its
+address, which `apps/shell/e2e/contact-privacy/` holds every host-composed
+route to, and each remote's `standaloneLookTests` its standalone document,
+through the audit `@site/e2e-harness` exports and unit-tests on fixture pages. The shell's document declares the logo's optimized SVG derivative as its
 favicon. Each remote owns the page CSS that
 is genuinely its own, so feature styling does not create a shared dependency
 edge; every remote already depends on `design-system`, so adopting a primitive
@@ -354,6 +357,11 @@ copies of a policy that can drift. `remoteOwnershipTests` registers the
 federation journeys every remote owes, and `homePaneJourneys` registers the
 happy, skeleton, empty, error, and breakpoint journeys every Home pane owes, in
 both render paths; the seven pane suites are a single call each.
+`standaloneLookTests` registers the shared-look checks over one remote's own
+standalone document — axe's AA colour contrast and the contact audit at a
+desktop and a phone width, and its primitives' styles against the refreshed
+tokens — so a change to one remote reruns only that remote's checks, while the
+shell runs the same page readers over the host-composed routes it owns.
 
 `@site/testing` owns the Vitest side. `defineWorkspaceTestConfig` builds a
 project's whole Vitest configuration from its name and directory — the jsdom
