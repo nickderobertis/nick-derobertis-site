@@ -1,5 +1,7 @@
 import { courses } from "@site/data-access-courses";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import CoursesPage from "./page";
@@ -110,4 +112,36 @@ test("prerenders the whole catalogue into the fragment the build publishes", asy
     ),
   ).toHaveLength(courses.length);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+test("holds a busy skeleton until the courses' chunk arrives, then replaces it", async () => {
+  // A fresh module graph is a visitor whose browser has not fetched the chunk
+  // yet, and a plain root outside React's act environment schedules the
+  // retry the way a browser does once that chunk arrives.
+  vi.resetModules();
+  const { default: FreshPage } = await import("./page");
+  const actEnvironment = Reflect.get(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false);
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  try {
+    // Rendered synchronously, so what is asserted next is the first frame,
+    // before the chunk's import has had a turn to settle.
+    flushSync(() => root.render(<FreshPage />));
+
+    expect(
+      screen.getByRole("status", { name: "Loading courses" }),
+    ).toHaveAttribute("aria-busy", "true");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Course list" }),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByRole("status", { name: "Loading courses" }),
+    ).not.toBeInTheDocument();
+  } finally {
+    root.unmount();
+    Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", actEnvironment);
+  }
 });

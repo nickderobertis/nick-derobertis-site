@@ -1,5 +1,7 @@
 import { softwareProjects } from "@site/data-access-software";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import SoftwarePage from "./page";
@@ -120,4 +122,36 @@ test("prerenders the whole portfolio into the fragment the build publishes", asy
     ).getAllByRole("article"),
   ).toHaveLength(softwareProjects.length);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+test("holds a busy skeleton until the projects' chunk arrives, then replaces it", async () => {
+  // A fresh module graph is a visitor whose browser has not fetched the chunk
+  // yet, and a plain root outside React's act environment schedules the
+  // retry the way a browser does once that chunk arrives.
+  vi.resetModules();
+  const { default: FreshPage } = await import("./page");
+  const actEnvironment = Reflect.get(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false);
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  try {
+    // Rendered synchronously, so what is asserted next is the first frame,
+    // before the chunk's import has had a turn to settle.
+    flushSync(() => root.render(<FreshPage />));
+
+    expect(
+      screen.getByRole("status", { name: "Loading software" }),
+    ).toHaveAttribute("aria-busy", "true");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Software projects" }),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByRole("status", { name: "Loading software" }),
+    ).not.toBeInTheDocument();
+  } finally {
+    root.unmount();
+    Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", actEnvironment);
+  }
 });

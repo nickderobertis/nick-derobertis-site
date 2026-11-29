@@ -1,128 +1,116 @@
+/* The route bleeds to the viewport edges through the shell's reading column. */
 .bio-page {
-  isolation: isolate;
-  min-height: 100vh;
   margin: calc(-1 * clamp(3rem, 8vw, 7rem)) calc(50% - 50vw);
   overflow: hidden;
-  color: var(--on-dark-heading);
-  background: var(--navy);
+  background: var(--paper);
 }
-
-.bio-cover {
+/*
+ * The cover is cropped to a band rather than shown whole: it keeps the box
+ * its width and height reserve, centred and clipped, so nothing shifts when
+ * its bytes arrive, and it covers the band at every width.
+ */
+.bio-hero {
+  position: relative;
+  display: grid;
+  min-height: clamp(18rem, 32vw, 26rem);
+  overflow: hidden;
+  background: var(--night);
+}
+.bio-hero-image {
   position: absolute;
-  z-index: -1;
   inset: 0;
-  opacity: 0.68;
-  background:
-    linear-gradient(135deg, transparent 75%, rgb(124 32 22 / 65%) 0) 0 0 / 18rem
-    18rem,
-    linear-gradient(45deg, transparent 75%, rgb(34 62 50 / 55%) 0) 0 0 / 18rem
-    18rem,
-    linear-gradient(225deg, transparent 75%, rgb(104 79 13 / 55%) 0) 0 / 18rem
-    18rem,
-    linear-gradient(315deg, transparent 75%, rgb(74 11 53 / 75%) 0) 0 / 18rem
-    18rem,
-    linear-gradient(120deg, #28111f, #451b18 48%, #171324);
+  display: grid;
+  align-content: center;
 }
-
-.bio-content {
-  width: min(69rem, calc(100% - 2 * var(--space)));
-  margin: auto;
-  padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 7vw, 6rem);
-  font-size: clamp(1rem, 1.45vw, 1.27rem);
-  line-height: 1.5;
+.bio-hero-image > img {
+  min-height: 100%;
+  object-fit: cover;
 }
+.bio-banner {
+  --title-color: currentcolor;
+  --title-margin: 0;
+  --title-size: clamp(2.6rem, 7vw, 4.75rem);
+  --title-line-height: 1.05;
 
-.bio-content h1 {
-  margin: 0 0 1.35rem;
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 4rem var(--space);
   text-align: center;
-  font-size: clamp(2rem, 4vw, 2.5rem);
-  font-weight: 400;
+  color: var(--on-dark-heading);
+  /* The cover is busy and many-coloured, so its scrim is a heavy one. */
+  background: rgb(from var(--night) r g b / 72%);
 }
-
+.bio-content,
+.bio-state,
+.skeleton-bio {
+  width: min(46rem, calc(100% - 2 * var(--space)));
+  margin: 0 auto;
+}
+.bio-content {
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(3rem, 7vw, 5rem);
+  color: var(--ink);
+  font-size: var(--step-1);
+  line-height: 1.7;
+}
+.bio-content section + section {
+  margin-top: clamp(2rem, 5vw, 3rem);
+  padding-top: clamp(2rem, 5vw, 3rem);
+  border-top: 1px solid var(--line);
+}
 .bio-content h2 {
-  margin: 1rem 0 0.75rem;
-  font-size: 1.45em;
-  font-weight: 500;
+  margin: 0 0 1rem;
+  color: var(--navy);
+  font: 700 var(--step-2) / 1.2 var(--font-serif);
 }
-
 .bio-content h3 {
-  margin: 1.3rem 0 0.75rem;
-  font-size: 1.2em;
-  font-weight: 500;
+  margin: 1.75rem 0 0.75rem;
+  color: var(--navy);
+  font: 400 var(--step-1) / 1.3 var(--font-serif);
 }
-
 .bio-content h4 {
-  margin: 1.3rem 0 0.75rem;
-  font-size: 1em;
-  font-weight: 400;
+  margin: 1.5rem 0 0.5rem;
+  font-size: var(--step-0);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
-
 .bio-content p {
   margin: 0 0 1rem;
 }
-
-.bio-content a,
-.bio-problem {
-  color: #ee4f52;
+.bio-content a {
+  color: var(--coral-strong);
+  font-weight: 600;
 }
-
-.bio-solution {
-  color: #44b74b;
-}
-
 .bio-content a:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
-
+.bio-problem {
+  color: var(--coral-strong);
+}
+.bio-solution {
+  color: var(--blue);
+}
 .bio-state {
-  min-height: 60vh;
+  min-height: 30vh;
+  padding: clamp(2.5rem, 6vw, 4rem) 0;
   display: grid;
   align-content: center;
 }
-
-.bio-state h1 {
+.bio-state h2 {
   margin-bottom: 0;
   color: var(--navy);
-  font:
-    700 clamp(2rem, 5vw, 3.5rem) / 1.1 Georgia,
-    serif;
-}
-
-@media (max-width: 520px) {
-  .bio-content {
-    padding-block: 4.5rem 3rem;
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .bio-content h1 {
-    text-align: left;
-  }
+  font: 700 var(--step-3) / 1.1 var(--font-serif);
 }
 .skeleton-bio {
-  grid-template-columns: minmax(12rem, 35%) 1fr;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0;
 }
-.skeleton-cover {
-  min-height: 38rem;
+.skeleton-bio > b {
+  width: 60%;
+  height: 2.5rem;
 }
-.skeleton-copy {
-  display: grid;
-  align-content: center;
-  gap: 1rem;
-}
-.skeleton-copy > b {
-  width: 65%;
-  height: 3rem;
-}
-.skeleton-copy > i {
+.skeleton-bio > i {
   height: 1rem;
-}
-@media (max-width: 48rem) {
-  .skeleton-bio {
-    grid-template-columns: 1fr;
-  }
-  .skeleton-cover {
-    min-height: 16rem;
-  }
 }

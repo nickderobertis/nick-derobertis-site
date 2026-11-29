@@ -12,7 +12,7 @@ const copy: Record<BioStateName, { heading: string; detail: string }> = {
 };
 
 /**
- * What the route shows instead of the story. A failed render is announced as an
+ * What the route shows beneath the cover instead of the story. A failed render is announced as an
  * alert because it interrupts what the visitor came for; a biography that is
  * not written yet is only a status, because nothing went wrong.
  */
@@ -23,7 +23,7 @@ export function BioState({ state }: { state: BioStateName }) {
       className="bio-state"
       role={state === "error" ? "alert" : "status"}
     >
-      <h1>{heading}</h1>
+      <h2>{heading}</h2>
       <p>{detail}</p>
     </section>
   );

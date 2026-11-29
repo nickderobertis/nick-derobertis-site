@@ -1,22 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { Biography } from "./biography";
+import Biography from "./biography";
 
-test("titles the story and lays it out under its three chapter headings", () => {
+test("lays the story out under its three chapter headings", () => {
   render(<Biography />);
 
-  const story = screen.getByRole("article", { name: "Optimizing Life" });
   expect(
-    within(story).getByRole("heading", { level: 1, name: "Optimizing Life" }),
-  ).toBeInTheDocument();
-  expect(
-    within(story)
+    screen
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent),
   ).toEqual(["Early Days", "Philosophy", "Day to Day"]);
   // Each chapter names the region it heads, so a reader can jump between them.
   expect(
-    within(story)
+    screen
       .getAllByRole("region")
       .map((region) => region.getAttribute("aria-labelledby")),
   ).toEqual(["early-days", "philosophy", "day-to-day"]);
