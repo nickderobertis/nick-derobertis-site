@@ -160,3 +160,30 @@ test("holds a busy skeleton until the projects' chunk arrives, then replaces it"
     Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", actEnvironment);
   }
 });
+
+test("renders a warmed chunk's content in its first frame, with no skeleton", async () => {
+  // React's use() returns a promise's value without suspending only when the
+  // promise carries the status and value fields settledImport records, so a
+  // first frame with the projects and no skeleton is React reading those fields.
+  vi.resetModules();
+  const { default: FreshPage } = await import("./page");
+  await import("./research-content");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const actEnvironment = Reflect.get(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false);
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  try {
+    flushSync(() => root.render(<FreshPage />));
+
+    expect(
+      screen.getByRole("region", { name: "Working Papers" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("status", { name: "Loading research" }),
+    ).not.toBeInTheDocument();
+  } finally {
+    root.unmount();
+    Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", actEnvironment);
+  }
+});

@@ -1,4 +1,9 @@
-/** The fields React's `use()` reads off a promise it has seen settle. */
+/**
+ * The fields React's `use()` reads off a promise it has seen settle. Each route
+ * page's spec (apps/{bio,research,software,courses}/src/page.spec.tsx) renders
+ * a warmed page and requires its content in the first frame, so a React that
+ * stopped reading these fields would fail there.
+ */
 interface SettledFields<T> {
   status?: "fulfilled" | "rejected";
   value?: T;

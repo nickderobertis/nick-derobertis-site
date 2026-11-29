@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Request, test } from "@playwright/test";
 import {
   hoverUntilPreloading,
   hoverUntilRemoteRequested,
@@ -121,14 +121,16 @@ async function openBio(page: Page) {
  * hover has settled. Install it before the hover and await the returned settle.
  */
 function watchPreload(page: Page) {
-  let inFlight = 0;
+  // Only requests the hover starts are counted: one the entry document still
+  // has in flight when this is installed — an eagerly loading hero, say —
+  // would otherwise finish here and never let the count settle back to zero.
+  const inFlight = new Set<Request>();
   let settled = 0;
-  const started = () => {
-    inFlight += 1;
+  const started = (request: Request) => {
+    inFlight.add(request);
   };
-  const finished = () => {
-    inFlight -= 1;
-    settled += 1;
+  const finished = (request: Request) => {
+    if (inFlight.delete(request)) settled += 1;
   };
   page.on("request", started);
   page.on("requestfinished", finished);
@@ -142,7 +144,7 @@ function watchPreload(page: Page) {
       .poll(async () => {
         const before = settled;
         await page.waitForTimeout(500);
-        return inFlight === 0 && settled === before;
+        return inFlight.size === 0 && settled === before;
       })
       .toBe(true);
     page.off("request", started);
