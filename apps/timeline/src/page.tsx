@@ -18,7 +18,7 @@ export default function TimelinePage() {
       <SectionHeading
         title="Educated and Experienced"
         titleId="timeline-heading"
-        description="Explore positions in the timeline to learn more."
+        description="Hover over positions in the timeline to learn more."
       />
       {entries.length === 0 ? (
         <TimelineState name="empty" />

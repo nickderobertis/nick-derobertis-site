@@ -15,16 +15,22 @@ export function SkillsExperience({ tree }: { tree: SkillTree }) {
   const categoryCount = tree.children.length;
   return (
     // llmlint: ignore[changed_behavior_has_e2e] skills/e2e/skills.spec.ts drives this pane's happy, empty, loading, and error scenarios through both standalone and host-composed URLs; the shared primitives' painted contract is additionally covered by the home-cards and home-story dual-path journeys, so duplicating CSS assertions here would not exercise a distinct boundary.
-    <PageShell className="skills-pane" aria-labelledby="skills-heading">
+    // `skills` is the anchor the carousel's Data Scientist story links to.
+    <PageShell
+      className="skills-pane"
+      id="skills"
+      aria-labelledby="skills-heading"
+    >
       <div className="skills-intro">
         <SectionHeading
           title="Skilled in…"
           titleId="skills-heading"
           description={
             <>
-              Browse {tree.skillCount} skills in {categoryCount} categories.
-              Click inner categories in the chart to zoom in and out, or use the
-              buttons below to switch views.
+              Browse {tree.skillCount} skills in {categoryCount} categories.{" "}
+              {view === "chart"
+                ? "Click inner categories in the chart to zoom in and out, or click the button below to switch to a dropdown view"
+                : "Click the dropdowns to see nested skills, or click the button below to switch to a sunburst chart view"}
             </>
           }
         />
@@ -35,10 +41,10 @@ export function SkillsExperience({ tree }: { tree: SkillTree }) {
         >
           <h3>Skills Options</h3>
           <button type="button" onClick={() => setView("chart")}>
-            View chart
+            View Chart
           </button>
           <button type="button" onClick={() => setView("dropdowns")}>
-            View dropdowns
+            View Dropdowns
           </button>
         </Card>
       </div>

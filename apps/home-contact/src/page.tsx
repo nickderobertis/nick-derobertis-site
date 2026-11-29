@@ -11,24 +11,37 @@ export default function HomeContactPage() {
   );
   if (state === "loading") return <Skeleton />;
   if (state !== "happy") return <ContactState name={state} />;
+  const { contact } = homeContent;
   return (
+    // Full-bleed: Home lets a `data-bleed` pane span its whole width and abut
+    // the panes either side of it rather than sit in its pane gap.
     <PageShell
       className="contact-pane"
-      contained
+      data-bleed="full"
       aria-labelledby="contact-title"
     >
-      <div className="contact-copy">
-        <SectionHeading
-          eyebrow="Contact"
-          title={homeContent.contact.title}
-          titleId="contact-title"
-          description={homeContent.contact.description}
-        />
-      </div>
-      <nav className="contact-links" aria-label="Contact options">
-        {homeContent.contact.links.map((link) => (
-          <a href={link.href} key={link.label}>
-            {link.label} →
+      <SectionHeading
+        eyebrow={contact.eyebrow}
+        title={contact.title}
+        titleId="contact-title"
+        description={contact.description}
+      />
+      <nav className="contact-actions" aria-label="Contact options">
+        {contact.channels.map((channel) => (
+          <a
+            className="contact-action"
+            data-channel={channel.kind}
+            href={channel.href}
+            key={channel.kind}
+          >
+            {/* Filled by the site's icon set; sized here so it never reflows. */}
+            <span className="contact-icon" aria-hidden="true" />
+            <span className="contact-action-text">
+              <strong>{channel.label}</strong> <span>{channel.line}</span>
+            </span>
+            <span className="contact-arrow" aria-hidden="true">
+              →
+            </span>
           </a>
         ))}
       </nav>

@@ -73,7 +73,7 @@ for (const renderPath of renderPaths) {
     page,
   }) => {
     await openSkills(page, renderPath.url);
-    await page.getByRole("button", { name: "View dropdowns" }).click();
+    await page.getByRole("button", { name: "View Dropdowns" }).click();
     const category = page.getByLabel("Category", { exact: true });
     const skill = page.getByLabel("Skill", { exact: true });
     await category.selectOption("programming");
@@ -82,7 +82,7 @@ for (const renderPath of renderPaths) {
     await expect(stats).toContainText("Python");
     await expect(stats).toContainText("High Aptitude");
     await expect(stats).toContainText("Est. Hours: 12,290");
-    await page.getByRole("button", { name: "View chart" }).click();
+    await page.getByRole("button", { name: "View Chart" }).click();
     await expect(
       page.getByRole("img", { name: "Skills sunburst chart" }),
     ).toBeVisible();
@@ -130,7 +130,7 @@ for (const renderPath of renderPaths) {
       const box = await pane.boundingBox();
       expect(box?.width).toBeLessThanOrEqual(viewport.width);
       await expect(
-        page.getByRole("button", { name: "View dropdowns" }),
+        page.getByRole("button", { name: "View Dropdowns" }),
       ).toBeVisible();
     });
   }

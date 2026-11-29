@@ -33,7 +33,7 @@ test("opens on the chart, with the dropdown browser one click away", () => {
     screen.queryByRole("region", { name: "Skills dropdown browser" }),
   ).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: "View dropdowns" }));
+  fireEvent.click(screen.getByRole("button", { name: "View Dropdowns" }));
 
   expect(
     screen.getByRole("region", { name: "Skills dropdown browser" }),
@@ -45,9 +45,9 @@ test("opens on the chart, with the dropdown browser one click away", () => {
 
 test("takes a visitor back to the chart from the dropdown browser", () => {
   render(<SkillsExperience tree={tree} />);
-  fireEvent.click(screen.getByRole("button", { name: "View dropdowns" }));
+  fireEvent.click(screen.getByRole("button", { name: "View Dropdowns" }));
 
-  fireEvent.click(screen.getByRole("button", { name: "View chart" }));
+  fireEvent.click(screen.getByRole("button", { name: "View Chart" }));
 
   expect(
     screen.getByRole("img", { name: "Skills sunburst chart" }),
@@ -65,5 +65,25 @@ test("names both browsers from the pane's own options panel", () => {
     within(options)
       .getAllByRole("button")
       .map((button) => button.textContent),
-  ).toEqual(["View chart", "View dropdowns"]);
+  ).toEqual(["View Chart", "View Dropdowns"]);
+});
+
+test("tells a visitor how to use whichever browser is showing", () => {
+  render(<SkillsExperience tree={tree} />);
+  expect(
+    screen.getByText(/Click inner categories in the chart to zoom in and out/),
+  ).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "View Dropdowns" }));
+
+  expect(
+    screen.getByText(/Click the dropdowns to see nested skills/),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/Click inner categories/)).not.toBeInTheDocument();
+});
+
+test("is the anchor the carousel's skills link lands on", () => {
+  render(<SkillsExperience tree={tree} />);
+
+  expect(pane()).toHaveAttribute("id", "skills");
 });

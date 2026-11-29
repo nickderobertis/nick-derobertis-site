@@ -64,7 +64,7 @@ test(
     fireEvent.click(
       screen.getByRole("button", { name: "Next featured story" }),
     );
-    expect(screen.getByText("Story 2 of 2")).toBeInTheDocument();
+    expect(screen.getByText("Story 2 of 4")).toBeInTheDocument();
   },
 );
 

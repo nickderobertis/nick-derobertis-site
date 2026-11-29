@@ -41,9 +41,20 @@ export function TimelineChart({ entries }: { entries: Timeline }) {
           className="timeline-chart"
           aria-label="Education and employment by year"
         >
-          {groups.map(([name, group]) => (
-            <TimelineRow entries={group} finalYear={finalYear} key={name} />
-          ))}
+          <div className="timeline-rows">
+            {/* One rule per year, drawn behind every row's periods. */}
+            <div className="timeline-grid" aria-hidden="true">
+              {years.map((year, index) => (
+                <i
+                  key={year}
+                  style={{ left: `${(index / years.length) * 100}%` }}
+                />
+              ))}
+            </div>
+            {groups.map(([name, group]) => (
+              <TimelineRow entries={group} finalYear={finalYear} key={name} />
+            ))}
+          </div>
           <div className="timeline-axis" aria-hidden="true">
             {years.map((year) => (
               <span key={year}>{year}</span>

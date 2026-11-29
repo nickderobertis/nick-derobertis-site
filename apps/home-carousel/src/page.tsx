@@ -1,7 +1,8 @@
 import { siteBase } from "@site/data-access-core/site";
 import { homeContent, readPaneState } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
-import { ActionLink, PageShell } from "@site/design-system";
+import { ActionLink, PageShell, ResponsiveImage } from "@site/design-system";
+import { banners } from "./banners";
 import { CarouselState } from "./carousel-state";
 import Skeleton from "./skeleton";
 import { useCarousel } from "./use-carousel";
@@ -22,36 +23,54 @@ export default function HomeCarouselPage() {
   return (
     <PageShell
       className="home-carousel"
-      data-tone={slide.tone}
       aria-roledescription="carousel"
       aria-label="Featured work"
     >
-      <button
-        className="carousel-control previous"
-        type="button"
-        aria-label="Previous featured story"
-        onClick={() => move(-1)}
-      >
-        ‹
-      </button>
-      <div className="carousel-copy" aria-live="polite">
-        <h1>{slide.title}</h1>
-        <p>{slide.description}</p>
-        <ActionLink href={`${siteBase}${slide.link}`}>
-          {slide.linkLabel}
-        </ActionLink>
+      {/* Every banner is in the markup so the rotation never waits on a
+          render, but only the shown one is displayed, so a lazy banner is
+          fetched when its slide comes up rather than with the first. */}
+      {homeContent.carousel.map((story, index) => (
+        <div
+          className="carousel-banner"
+          hidden={index !== active}
+          key={story.image}
+        >
+          <ResponsiveImage
+            image={banners[story.image]}
+            alt={story.alt}
+            sizes="100vw"
+            priority={index === 0}
+          />
+        </div>
+      ))}
+      <div className="carousel-scrim">
+        <button
+          className="carousel-control previous"
+          type="button"
+          aria-label="Previous featured story"
+          onClick={() => move(-1)}
+        >
+          ‹
+        </button>
+        <div className="carousel-copy" aria-live="polite">
+          <h1>{slide.title}</h1>
+          <p>{slide.description}</p>
+          <ActionLink href={`${siteBase}${slide.link}`}>
+            {slide.linkLabel}
+          </ActionLink>
+        </div>
+        <button
+          className="carousel-control next"
+          type="button"
+          aria-label="Next featured story"
+          onClick={() => move(1)}
+        >
+          ›
+        </button>
+        <span className="carousel-position">
+          Story {active + 1} of {homeContent.carousel.length}
+        </span>
       </div>
-      <button
-        className="carousel-control next"
-        type="button"
-        aria-label="Next featured story"
-        onClick={() => move(1)}
-      >
-        ›
-      </button>
-      <span className="carousel-position">
-        Story {active + 1} of {homeContent.carousel.length}
-      </span>
     </PageShell>
   );
 }

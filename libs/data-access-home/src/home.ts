@@ -9,23 +9,50 @@ export function readPaneState(search: string): PaneState {
   return paneStateSchema.catch("error").parse(value);
 }
 
+/**
+ * Home's own copy, transcribed from the live site's home page. The CV data the
+ * other panes read records no contact channels, so the contact pane's three
+ * channels are declared here too, beside the copy each action card carries.
+ */
 export const homeContent = {
   carousel: [
     {
-      title: "Finance researcher & educator",
+      title: "Serial Founder & Full-Stack Software Engineer",
       description:
-        "Empirical finance research, practical courses, and tools that make complex ideas useful.",
-      link: "/research",
-      linkLabel: "View research",
-      tone: "research",
+        "CTO of multiple startups, experienced in creating full web and mobile applications, maintainer of dozens of open-source packages",
+      link: "/software",
+      linkLabel: "Software Projects",
+      image: "software-engineering-banner",
+      alt: "JavaScript source code glowing on a dark screen",
     },
     {
-      title: "Serial founder & full-stack software engineer",
+      title: "Finance Ph.D. Researcher",
       description:
-        "Building web applications and maintaining open-source packages for researchers and teams.",
-      link: "/software",
-      linkLabel: "Software projects",
-      tone: "software",
+        "Research focuses on market intervention, alternative assets, and behavioral finance",
+      link: "/research",
+      linkLabel: "Research",
+      image: "finance-research-banner",
+      alt: "Trading screens showing candlestick charts and price tables",
+    },
+    {
+      title: "Data Scientist",
+      description:
+        "Highly proficient at extracting insights from data, effective at summarizing and visualizing insights",
+      // The live site's Skills link is a fragment of Home itself: the skills
+      // pane carries the `skills` id it scrolls to.
+      link: "/#skills",
+      linkLabel: "Skills",
+      image: "data-science-banner",
+      alt: "A glowing circuit-board illustration of a human head",
+    },
+    {
+      title: "Effective Teacher and Communicator",
+      description:
+        "Experienced in teaching hundreds of students across multiple courses both in-person and online",
+      link: "/courses",
+      linkLabel: "Courses",
+      image: "teaching-banner",
+      alt: "An empty classroom with rows of desks facing a projector screen",
     },
   ],
   cards: [
@@ -33,49 +60,58 @@ export const homeContent = {
       icon: "⚙",
       title: "Engineering",
       description:
-        "I turn hard problems into approachable, open-source software tools.",
+        "Whether it is building an application, solving a data science problem, or finding the best way to teach a topic, I optimize my approach and usually build open-source tools along the way.",
       link: "/software",
-      linkLabel: "View software",
+      linkLabel: "View Software",
     },
     {
       icon: "◆",
       title: "Teaching",
       description:
-        "I teach practical finance, programming, and data skills at the university level.",
+        "I've taught multiple courses at multiple universities. Most recently, I taught Financial Modeling using Python and Excel at the University of Florida.",
       link: "/courses",
-      linkLabel: "View courses",
+      linkLabel: "View Courses",
     },
     {
       icon: "▥",
       title: "Research",
       description:
-        "My empirical work explores financial markets and cryptocurrency valuation.",
+        "I am an empirical researcher working in the finance field. My latest work focuses on central bank intervention in markets and cryptocurrency valuation.",
       link: "/research",
-      linkLabel: "View research",
+      linkLabel: "View Research",
     },
   ],
   story: {
-    eyebrow: "My story",
     title: "Who am I?",
     description:
-      "I am a finance Ph.D., serial entrepreneur, engineer, and product leader. I enjoy creating software, researching financial markets, and sharing useful ideas with the world.",
+      "I am a serial entrepreneur and UF Finance Ph.D. graduate with a wide variety of skills. Currently I'm working as a CTO, engineer, and product manager across three positions. I enjoy engineering software solutions, researching finance topics, and sharing my knowledge with the world.",
     link: "/bio",
-    linkLabel: "View bio",
+    linkLabel: "View Bio",
+    portraitAlt: "Nick DeRobertis smiling outdoors in a blue blazer",
   },
   contact: {
+    eyebrow: "Contact",
     title: "Let’s build something useful.",
-    description:
-      "Have a research, teaching, or software question? Choose a public channel and get in touch.",
-    links: [
+    description: "Reach out by email, or connect on LinkedIn and GitHub.",
+    channels: [
       {
-        label: "Email Nick",
+        kind: "email",
+        label: "Email",
+        line: "Send a message",
         href: "mailto:derobertis.nick@gmail.com",
       },
       {
+        kind: "linkedin",
         label: "LinkedIn",
+        line: "Connect professionally",
         href: "https://www.linkedin.com/in/nickderobertis/",
       },
-      { label: "GitHub", href: "https://github.com/nickderobertis" },
+      {
+        kind: "github",
+        label: "GitHub",
+        line: "See open-source work",
+        href: "https://github.com/nickderobertis",
+      },
     ],
   },
 } as const;

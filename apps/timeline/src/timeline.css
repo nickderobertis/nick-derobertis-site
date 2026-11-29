@@ -5,8 +5,12 @@
 body:has(.timeline-pane) {
   margin: 0;
 }
+/* Padding rather than margin, so the pane's own box starts where the pane above
+   it ends: a full-bleed pane above abuts it with no page background between. */
 .timeline-pane {
-  margin-top: clamp(4rem, 8vw, 7rem);
+  --org-width: 240px;
+
+  padding-top: clamp(4rem, 8vw, 7rem);
   color: var(--ink);
 }
 .timeline-pane > header {
@@ -48,9 +52,6 @@ body:has(.timeline-pane) {
   float: left;
   padding: 0;
 }
-.timeline-filters legend::before {
-  content: "⚑ ";
-}
 .timeline-filters label {
   align-items: center;
   display: flex;
@@ -63,9 +64,24 @@ body:has(.timeline-pane) {
   border: 1px solid #bdbdbd;
   font-size: 0.78rem;
 }
+.timeline-rows {
+  position: relative;
+}
+.timeline-grid {
+  position: absolute;
+  inset: 0 0 0 var(--org-width);
+  pointer-events: none;
+}
+.timeline-grid > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #fff9;
+}
 .timeline-row {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: var(--org-width) minmax(0, 1fr);
   min-height: 41px;
 }
 .timeline-row:nth-child(even) {
@@ -74,25 +90,29 @@ body:has(.timeline-pane) {
 .timeline-row + .timeline-row {
   border-top: 1px solid #c9c9c9;
 }
+/* The name wraps rather than clips, so no organisation is cut short beside the
+   icon slot at any width. */
 .timeline-organization {
   align-items: center;
   border-right: 1px solid #eee;
   display: flex;
-  justify-content: flex-end;
+  gap: 0.5rem;
   min-width: 0;
-  overflow: hidden;
   padding: 0.4rem 0.8rem;
-  white-space: nowrap;
+}
+.timeline-icon {
+  flex: none;
+  height: 32px;
+  width: 32px;
+}
+.timeline-organization-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 .timeline-periods {
   position: relative;
-  background-image: repeating-linear-gradient(
-    to right,
-    transparent 0,
-    transparent calc(6.25% - 1px),
-    #fff9 calc(6.25% - 1px),
-    #fff9 6.25%
-  );
 }
 .timeline-period {
   align-items: center;
@@ -118,7 +138,7 @@ body:has(.timeline-pane) {
   contain: inline-size;
   display: flex;
   justify-content: space-between;
-  margin-left: 190px;
+  margin-left: var(--org-width);
   padding: 0.6rem 0.6rem 0.25rem;
 }
 .timeline-empty,
@@ -141,6 +161,8 @@ body:has(.timeline-pane) {
 }
 @media (max-width: 700px) {
   .timeline-pane {
+    --org-width: 118px;
+
     margin-inline: calc(-1 * var(--space, 1rem));
   }
   #root > .timeline-pane {
@@ -169,16 +191,15 @@ body:has(.timeline-pane) {
   .timeline-chart {
     font-size: 0.75rem;
   }
-  .timeline-row {
-    grid-template-columns: 66px 1fr;
-  }
   .timeline-organization {
-    justify-content: center;
+    gap: 0.3rem;
     padding: 0.3rem;
+  }
+  .timeline-organization-name {
+    text-align: left;
   }
   .timeline-axis {
     justify-content: center;
-    margin-left: 66px;
   }
   .timeline-axis span {
     display: none;

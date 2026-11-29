@@ -17,14 +17,23 @@ describe("HOME content boundary", () => {
 
   it("provides all marketing domains from one typed source", () => {
     expect(siteBase).toBe("/nick-derobertis-site");
-    expect(homeContent.carousel).toHaveLength(2);
+    expect(homeContent.carousel.map(({ image }) => image)).toEqual([
+      "software-engineering-banner",
+      "finance-research-banner",
+      "data-science-banner",
+      "teaching-banner",
+    ]);
     expect(homeContent.cards.map(({ link }) => link)).toEqual([
       "/software",
       "/courses",
       "/research",
     ]);
     expect(homeContent.story.link).toBe("/bio");
-    expect(homeContent.contact.links).toHaveLength(3);
+    expect(homeContent.contact.channels.map(({ kind }) => kind)).toEqual([
+      "email",
+      "linkedin",
+      "github",
+    ]);
   });
 
   it("keeps internal links aligned with the shell route contract", () => {
@@ -37,6 +46,11 @@ describe("HOME content boundary", () => {
       ...homeContent.cards.map(({ link }) => link),
       homeContent.story.link,
     ];
-    expect(links.every((link) => routePaths.has(link))).toBe(true);
+    // A fragment link lands on a route's own section, so its path is checked.
+    expect(
+      links
+        .map((link) => link.split("#")[0])
+        .filter((path) => !routePaths.has(path)),
+    ).toEqual([]);
   });
 });
