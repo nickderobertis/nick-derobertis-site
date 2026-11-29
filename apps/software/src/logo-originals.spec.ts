@@ -14,7 +14,13 @@ import { softwareLogos } from "./logos";
 // names and sources the logo checks compare.
 const declared: DeclaredOriginal[] = z
   .object({
-    images: z.array(z.object({ name: z.string(), source: z.string() })),
+    images: z.array(
+      z.object({
+        // A slug, because a name is joined into the generated module's path.
+        name: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        source: z.string().min(1),
+      }),
+    ),
   })
   .parse(
     JSON.parse(

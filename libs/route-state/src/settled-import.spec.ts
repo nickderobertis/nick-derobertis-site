@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { settledImport } from "./settled-import";
+import { settledImport } from "./settled-import.ts";
 
 test("records the module an import resolved to, as use() reads it", async () => {
   const module = { default: "content" };

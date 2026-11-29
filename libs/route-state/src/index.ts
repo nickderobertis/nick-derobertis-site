@@ -1,7 +1,7 @@
 import { z } from "zod";
 import contractInput from "./contracts.json" with { type: "json" };
 
-export { settledImport } from "./settled-import";
+export { settledImport } from "./settled-import.ts";
 
 const contracts = z
   .object({

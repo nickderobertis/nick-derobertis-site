@@ -101,7 +101,7 @@ export function routeJourneys(
         await page.setViewportSize(viewport);
         await page.goto(path);
         await expect(heroImage(page)).toBeVisible();
-        // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] What is rated is each run of text's computed colour and the computed fills between it and the photograph, which no accessible locator exposes; the hero is still found by its image's alt text.
+        // llmlint: ignore-block[e2e_uses_accessible_selectors,tests_mirror_real_usage] What is rated is each run of text's computed colour and the computed fills between it and the photograph, which no accessible locator exposes: the walk climbs from the hero image to the element holding the route's heading and reads every text node and fill beneath it, skipping the picture itself. The hero is still found by its image's alt text.
         const texts: HeroText[] = await heroImage(page).evaluate(
           (image: HTMLImageElement) => {
             let hero: HTMLElement | null = image.parentElement;
@@ -145,6 +145,7 @@ export function routeJourneys(
             return found;
           },
         );
+        // llmlint: ignore-end[e2e_uses_accessible_selectors,tests_mirror_real_usage]
         const heading = await page
           .getByRole("heading", { level: 1 })
           .textContent();
