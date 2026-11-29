@@ -1,10 +1,19 @@
-/** WCAG relative luminance of an sRGB colour whose channels run 0–255. */
+const weights = [0.2126, 0.7152, 0.0722];
+
+/**
+ * WCAG relative luminance of an sRGB colour whose channels run 0–255. Summed
+ * in a loop rather than destructured, which this build target would compile to
+ * a sizeable iterator helper in the pane's chunk.
+ */
 function luminance(channels: readonly number[]): number {
-  const [r = 0, g = 0, b = 0] = channels.map((channel) => {
+  let sum = 0;
+  channels.forEach((channel, index) => {
     const value = channel / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    sum +=
+      (weights[index] ?? 0) *
+      (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
   });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return sum;
 }
 
 /**

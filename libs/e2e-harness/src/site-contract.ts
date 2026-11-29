@@ -47,7 +47,7 @@ export interface RouteContract {
 const routeContent = [
   {
     path: "",
-    heading: "Finance researcher & educator",
+    heading: "Serial Founder & Full-Stack Software Engineer",
   },
   {
     path: "bio",
@@ -101,7 +101,7 @@ const remoteContracts = {
     host: "",
     standalone: "remotes/home/",
     role: "heading",
-    name: "Finance researcher & educator",
+    name: "Serial Founder & Full-Stack Software Engineer",
     loadingName: "Loading home",
   },
   "home-carousel": {

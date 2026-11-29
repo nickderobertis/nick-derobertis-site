@@ -1,4 +1,4 @@
-import { homeContent, readPaneState } from "@site/data-access-home";
+import { contact, readPaneState } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell, SectionHeading } from "@site/design-system";
 import { ContactState } from "./contact-state";
@@ -11,7 +11,6 @@ export default function HomeContactPage() {
   );
   if (state === "loading") return <Skeleton />;
   if (state !== "happy") return <ContactState name={state} />;
-  const { contact } = homeContent;
   return (
     // Full-bleed: Home lets a `data-bleed` pane span its whole width and abut
     // the panes either side of it rather than sit in its pane gap.

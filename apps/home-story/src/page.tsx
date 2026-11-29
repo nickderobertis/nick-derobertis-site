@@ -1,5 +1,5 @@
 import { siteBase } from "@site/data-access-core/site";
-import { homeContent, readPaneState } from "@site/data-access-home";
+import { readPaneState, story } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import {
   ActionLink,
@@ -23,17 +23,17 @@ export default function HomeStoryPage() {
       <ResponsiveImage
         className="story-portrait"
         image={portrait}
-        alt={homeContent.story.portraitAlt}
+        alt={story.portraitAlt}
         sizes="(max-width: 760px) calc(100vw - 2.5rem), 600px"
       />
       <div className="story-copy">
         <SectionHeading
-          title={homeContent.story.title}
+          title={story.title}
           titleId="story-title"
-          description={homeContent.story.description}
+          description={story.description}
         />
-        <ActionLink href={`${siteBase}${homeContent.story.link}`}>
-          {homeContent.story.linkLabel}
+        <ActionLink href={`${siteBase}${story.link}`}>
+          {story.linkLabel}
         </ActionLink>
       </div>
     </PageShell>

@@ -78,7 +78,7 @@ test("links the data science story to the skills pane on Home", () => {
   expect(screen.getByRole("heading", { name: "Data Scientist" })).toBeVisible();
   expect(screen.getByRole("link", { name: "Skills" })).toHaveAttribute(
     "href",
-    `${siteBase}/#skills`,
+    `${siteBase}/#skills-pane`,
   );
 });
 

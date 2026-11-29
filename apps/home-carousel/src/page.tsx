@@ -1,5 +1,5 @@
 import { siteBase } from "@site/data-access-core/site";
-import { homeContent, readPaneState } from "@site/data-access-home";
+import { carouselStories, readPaneState } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { ActionLink, PageShell, ResponsiveImage } from "@site/design-system";
 import { banners } from "./banners";
@@ -13,13 +13,13 @@ export default function HomeCarouselPage() {
     typeof window === "undefined" ? "" : window.location.search,
   );
   const { active, move } = useCarousel(
-    homeContent.carousel.length,
+    carouselStories.length,
     state === "happy",
   );
   if (state === "loading") return <Skeleton />;
   if (state !== "happy") return <CarouselState name={state} />;
   /* v8 ignore next -- useCarousel only ever writes `active` modulo the story count, so it always names one of them; the fallback restores the type that indexing by a number drops. */
-  const slide = homeContent.carousel[active] ?? homeContent.carousel[0];
+  const slide = carouselStories[active] ?? carouselStories[0];
   return (
     <PageShell
       className="home-carousel"
@@ -29,7 +29,7 @@ export default function HomeCarouselPage() {
       {/* Every banner is in the markup so the rotation never waits on a
           render, but only the shown one is displayed, so a lazy banner is
           fetched when its slide comes up rather than with the first. */}
-      {homeContent.carousel.map((story, index) => (
+      {carouselStories.map((story, index) => (
         <div
           className="carousel-banner"
           hidden={index !== active}
@@ -68,7 +68,7 @@ export default function HomeCarouselPage() {
           ›
         </button>
         <span className="carousel-position">
-          Story {active + 1} of {homeContent.carousel.length}
+          Story {active + 1} of {carouselStories.length}
         </span>
       </div>
     </PageShell>

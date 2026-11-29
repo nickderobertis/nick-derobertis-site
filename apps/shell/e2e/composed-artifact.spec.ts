@@ -241,7 +241,9 @@ test("the composed deploy artifact hydrates and navigates without a document req
   // against below.
   await entered();
   await expect(
-    page.getByRole("heading", { name: "Finance researcher & educator" }),
+    page.getByRole("heading", {
+      name: "Serial Founder & Full-Stack Software Engineer",
+    }),
   ).toBeVisible();
 
   let documentRequests = 0;

@@ -85,5 +85,5 @@ test("tells a visitor how to use whichever browser is showing", () => {
 test("is the anchor the carousel's skills link lands on", () => {
   render(<SkillsExperience tree={tree} />);
 
-  expect(pane()).toHaveAttribute("id", "skills");
+  expect(pane()).toHaveAttribute("id", "skills-pane");
 });

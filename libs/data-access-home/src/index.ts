@@ -1,1 +1,8 @@
-export { homeContent, type PaneState, readPaneState } from "./home";
+export {
+  areaCards,
+  carouselStories,
+  contact,
+  type PaneState,
+  readPaneState,
+  story,
+} from "./home";

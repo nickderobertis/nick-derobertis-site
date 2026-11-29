@@ -1,4 +1,4 @@
-import { homeContent, readPaneState } from "@site/data-access-home";
+import { areaCards, readPaneState } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
 import { CardsState } from "./cards-state";
@@ -14,7 +14,7 @@ export default function HomeCardsPage() {
   if (state !== "happy") return <CardsState name={state} />;
   return (
     <PageShell className="home-cards" contained aria-label="Areas of work">
-      {homeContent.cards.map((card) => (
+      {areaCards.map((card) => (
         <MarketingCard card={card} key={card.title} />
       ))}
     </PageShell>

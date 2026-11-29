@@ -443,7 +443,9 @@ test("Home reuses prerendered content without hydration warnings", async ({
 
   await page.goto("", { waitUntil: "networkidle" });
   await expect(
-    page.getByRole("heading", { name: "Finance researcher & educator" }),
+    page.getByRole("heading", {
+      name: "Serial Founder & Full-Stack Software Engineer",
+    }),
   ).toBeVisible();
   await expect(
     page.getByText("Who am I?", { exact: false }).first(),
@@ -570,7 +572,9 @@ test("the static 404 is intentional and the router recovers unknown routes", asy
   await page.goto("missing");
   await expect(page).toHaveURL(/nick-derobertis-site\/?$/);
   await expect(
-    page.getByRole("heading", { name: "Finance researcher & educator" }),
+    page.getByRole("heading", {
+      name: "Serial Founder & Full-Stack Software Engineer",
+    }),
   ).toBeVisible();
 });
 

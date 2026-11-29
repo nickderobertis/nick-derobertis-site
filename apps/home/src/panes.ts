@@ -97,7 +97,7 @@ export function resolvedPanes(): readonly ResolvedPane[] | undefined {
 }
 
 // Panes own their data. Carousel, cards, story and contact read bundled
-// homeContent, and timeline and skills read bundled CV domains, so all six
+// Home copy, and timeline and skills read bundled CV domains, so all six
 // render their content on the first frame. Awards is the one pane that fetches,
 // so warming it is what lets a preloaded Home mount with no skeleton anywhere.
 // The entry-at-"/" path deliberately does not warm: its prerendered markup

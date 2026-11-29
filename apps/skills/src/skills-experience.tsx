@@ -15,10 +15,11 @@ export function SkillsExperience({ tree }: { tree: SkillTree }) {
   const categoryCount = tree.children.length;
   return (
     // llmlint: ignore[changed_behavior_has_e2e] skills/e2e/skills.spec.ts drives this pane's happy, empty, loading, and error scenarios through both standalone and host-composed URLs; the shared primitives' painted contract is additionally covered by the home-cards and home-story dual-path journeys, so duplicating CSS assertions here would not exercise a distinct boundary.
-    // `skills` is the anchor the carousel's Data Scientist story links to.
+    // The anchor the carousel's Data Scientist story links to. Never `skills`,
+    // which as an id would shadow the `skills` remote's global on `window`.
     <PageShell
       className="skills-pane"
-      id="skills"
+      id="skills-pane"
       aria-labelledby="skills-heading"
     >
       <div className="skills-intro">
