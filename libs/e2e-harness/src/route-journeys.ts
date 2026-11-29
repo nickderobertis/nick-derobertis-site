@@ -80,8 +80,10 @@ export function routeJourneys(
       });
       await page.goto(path);
       const image = heroImage(page);
+      // llmlint: ignore-block[tests_mirror_real_usage] These two attributes are the imagery contract's `priority` hint (a hero loads eagerly at high priority), which nothing a visitor sees shows reliably; the rendered-image checks below cover what the visitor does see.
       await expect(image).toHaveAttribute("loading", "eager");
       await expect(image).toHaveAttribute("fetchpriority", "high");
+      // llmlint: ignore-end[tests_mirror_real_usage]
       // llmlint: ignore-block[tests_mirror_real_usage] Whether the photograph decoded, from which derivative and whether it was requested at all has no accessible form, and the acceptance this proves is exactly that provenance; the image is still found by the alt text a visitor's assistive technology reads, on a page reached by a real navigation.
       await expect
         .poll(() =>
