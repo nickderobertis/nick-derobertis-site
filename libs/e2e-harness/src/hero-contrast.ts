@@ -7,6 +7,8 @@
  * opaque point is the opacity it is painted at everywhere.
  */
 
+import { z } from "zod";
+
 export interface Rgba {
   r: number;
   g: number;
@@ -14,16 +16,24 @@ export interface Rgba {
   a: number;
 }
 
-/** One run of text over a hero, as the browser computed its styles. */
-export interface HeroText {
-  text: string;
-  color: string;
-  fontSizePx: number;
-  fontWeight: number;
-  /** The fills between the photograph and the text, outermost first. */
-  overlays: string[];
-  /** A layer the composite cannot rate, such as a gradient overlay. */
-  unrated?: string;
+/**
+ * One run of text over a hero, as the browser computed its styles: its colour,
+ * size and weight, the fills between the photograph and it (outermost first),
+ * and any layer the composite cannot rate, such as a gradient overlay.
+ */
+const heroTextSchema = z.strictObject({
+  text: z.string().min(1),
+  color: z.string(),
+  fontSizePx: z.number().positive(),
+  fontWeight: z.number().int().positive(),
+  overlays: z.array(z.string()),
+  unrated: z.string().optional(),
+});
+export type HeroText = z.infer<typeof heroTextSchema>;
+
+/** Reads what the browser reported about a hero's text, refusing any other shape. */
+export function parseHeroTexts(reported: unknown): HeroText[] {
+  return z.array(heroTextSchema).parse(reported);
 }
 
 /**

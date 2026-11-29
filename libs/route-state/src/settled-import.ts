@@ -1,3 +1,4 @@
+// llmlint: ignore-file[code_lands_in_the_domain_that_owns_it] route-state owns the contract a route page's view moves through — the AsyncViewState and RouteView it starts in and the props a host passes — and this is the one way every route page reads its data boundary as that view resolves from loading to ready; it changes when that loading contract changes, which is this package's concern, and the manager's ruling on the route rebuild kept it here rather than in four copies.
 /**
  * The fields React's `use()` reads off a promise it has seen settle. Each route
  * page's spec (apps/{bio,research,software,courses}/src/page.spec.tsx) renders

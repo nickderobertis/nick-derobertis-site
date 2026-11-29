@@ -4,6 +4,7 @@ import {
   heroContrastFailures,
   isLargeText,
   parseColor,
+  parseHeroTexts,
   worstCaseContrast,
 } from "./hero-contrast.ts";
 
@@ -115,5 +116,26 @@ describe("text over a hero", () => {
     ).toEqual([
       '"View on Github" sits over a gradient overlay, which cannot be rated',
     ]);
+  });
+});
+
+describe("what the browser reports about a hero's text", () => {
+  test("is read as runs of text with their styles and fills", () => {
+    const reported = [
+      {
+        text: "Courses",
+        color: "rgb(255, 255, 255)",
+        fontSizePx: 60,
+        fontWeight: 700,
+        overlays: ["rgba(10, 25, 38, 0.72)"],
+      },
+    ];
+    expect(parseHeroTexts(reported)).toEqual(reported);
+  });
+
+  test("is refused when it is not that shape", () => {
+    expect(() =>
+      parseHeroTexts([{ text: "Courses", color: "white", fontSizePx: "60px" }]),
+    ).toThrow();
   });
 });
