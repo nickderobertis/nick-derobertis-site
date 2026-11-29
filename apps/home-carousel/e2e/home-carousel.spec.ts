@@ -23,9 +23,18 @@ import {
 
 homePaneJourneys("home-carousel");
 
+interface Slide {
+  title: string;
+  text: string;
+  link: string;
+  href: RegExp;
+  banner: string;
+  file: string;
+}
+
 // The live site's carousel, slide by slide, over the original banner each
 // slide shows.
-const slides = [
+const slides: readonly [Slide, Slide, Slide, Slide] = [
   {
     title: "Serial Founder & Full-Stack Software Engineer",
     text: "CTO of multiple startups, experienced in creating full web and mobile applications, maintainer of dozens of open-source packages",
@@ -58,8 +67,7 @@ const slides = [
     banner: "An empty classroom with rows of desks facing a projector screen",
     file: "teaching-banner",
   },
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-] as const;
+];
 
 const carousel = remoteContract("home-carousel");
 

@@ -54,14 +54,12 @@ const cards = [
     line: "See open-source work",
     href: "https://github.com/nickderobertis",
   },
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-] as const;
+];
 
 const viewports = [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-] as const;
+];
 
 const contact = remoteContract("home-contact");
 
@@ -73,7 +71,7 @@ function pane(page: Page) {
 async function token(page: Page, property: string, name: string) {
   // llmlint: ignore[tests_mirror_real_usage] What a token resolves to is a computed style, which only a probe element styled with it can report.
   return page.evaluate(
-    ([property, name]) => {
+    ({ property, name }) => {
       const probe = document.createElement("div");
       probe.style.setProperty(property, `var(${name})`);
       document.body.append(probe);
@@ -81,8 +79,7 @@ async function token(page: Page, property: string, name: string) {
       probe.remove();
       return value;
     },
-    // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-    [property, name] as const,
+    { property, name },
   );
 }
 

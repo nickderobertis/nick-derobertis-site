@@ -75,7 +75,6 @@ const routeContent = [
     heading: "Courses",
     emptyView: { query: "courses-view=empty", heading: "No courses to show" },
   },
-  // Const assertion, not a cast: it only narrows to the literal values written here, from which the contract's union types are derived.
 ] as const;
 
 export type RoutePath = (typeof routeContent)[number]["path"];
@@ -186,7 +185,6 @@ const remoteContracts = {
     name: "Selected awards",
     loadingName: "Loading awards",
   },
-  // Const assertion, not a cast: it only narrows to the literal values written here, from which the contract's union types are derived.
 } as const satisfies Record<string, RemoteContract>;
 
 export type RemoteName = keyof typeof remoteContracts;
@@ -201,7 +199,6 @@ const homePaneRemotes = [
   "timeline",
   "skills",
   "awards",
-  // Const assertion, not a cast: it only narrows to the literal values written here, from which the contract's union types are derived.
 ] as const;
 
 export type HomePaneRemote = (typeof homePaneRemotes)[number];
@@ -232,7 +229,6 @@ const homePaneStates = {
     empty: "No contact options are available.",
     error: "Contact options could not be loaded.",
   },
-  // Const assertion, not a cast: it only narrows to the literal values written here, from which the contract's union types are derived.
 } as const satisfies Partial<Record<HomePaneRemote, PaneStates>>;
 
 export type StatefulPaneRemote = keyof typeof homePaneStates;

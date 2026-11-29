@@ -23,7 +23,7 @@ heldDataJourneys("timeline", {
 
 // Each organisation the chart rows name, in full on a desktop and in the
 // short form a phone shows.
-const organizations = [
+const organizations: ReadonlyArray<readonly [full: string, short: string]> = [
   ["University of Florida", "UF"],
   ["Virginia Commonwealth University", "VCU"],
   ["Spendoso, LLC", "Spendoso"],
@@ -34,13 +34,11 @@ const organizations = [
   ["CNC Partners", "CNC"],
   ["Eastern Virginia Bankshares", "EVB"],
   ["Federal Reserve Board of Governors", "FRBG"],
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-] as const;
+];
 
 const renderPaths = [
   { name: "host-composed", url: "" },
   { name: "standalone remote", url: "remotes/timeline/" },
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const timelineRows = [
@@ -58,7 +56,6 @@ const timelineRows = [
   "Credit Risk Intern, Banking Supervision & Regulation at Federal Reserve Board of Governors, 2011-05-15 to 2011-08-15",
   "Graduate Assistant at University of Florida, 2014-08-15 to 2021-05-31",
   "Graduate Assistant at Virginia Commonwealth University, 2013-09-01 to 2014-08-15",
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const timelineColors = [
@@ -76,7 +73,6 @@ const timelineColors = [
   [timelineRows[11], "rgb(255, 183, 227)"],
   [timelineRows[12], "rgb(221, 52, 52)"],
   [timelineRows[13], "rgb(221, 52, 52)"],
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 async function openTimeline(page: Page, url: string, state?: string) {
@@ -153,8 +149,7 @@ for (const renderPath of renderPaths) {
     // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The legend is located by its accessible name; a glyph drawn by CSS generated content is in no text node, so only the legend's pseudo-elements can show whether one is there.
     const generated = await filters.evaluate((fieldset) =>
       [...fieldset.querySelectorAll("*")].flatMap((element) =>
-        // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-        (["::before", "::after"] as const)
+        ["::before", "::after"]
           .map((pseudo) => getComputedStyle(element, pseudo).content)
           .filter((content) => content !== "none" && content !== "normal"),
       ),
@@ -163,10 +158,9 @@ for (const renderPath of renderPaths) {
   });
 
   for (const viewport of [
-    { width: 1280, height: 800, names: 0 },
-    { width: 375, height: 812, names: 1 },
-    // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-  ] as const)
+    { width: 1280, height: 800, short: false },
+    { width: 375, height: 812, short: true },
+  ])
     test(`${renderPath.name} clips no organisation beside its icon slot at ${viewport.width}px`, async ({
       page,
     }) => {
@@ -175,9 +169,10 @@ for (const renderPath of renderPaths) {
       const chart = page.getByRole("region", {
         name: "Education and employment by year",
       });
-      for (const names of organizations) {
+      for (const [full, short] of organizations) {
+        const name = viewport.short ? short : full;
         const label = chart
-          .getByText(names[viewport.names], { exact: true })
+          .getByText(name, { exact: true })
           .filter({ visible: true });
         await expect(label).toHaveCount(1);
         // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The label is located by its text, and the aria-hidden icon slot beside it has no role or text to select it by. Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
@@ -198,9 +193,7 @@ for (const renderPath of renderPaths) {
             },
           };
         });
-        expect(fit.scrollWidth, names[viewport.names]).toBeLessThanOrEqual(
-          fit.clientWidth,
-        );
+        expect(fit.scrollWidth, name).toBeLessThanOrEqual(fit.clientWidth);
         expect(fit.overflow).not.toBe("ellipsis");
         expect(fit.slot).toEqual({
           width: 32,
@@ -247,7 +240,6 @@ for (const renderPath of renderPaths) {
     );
   });
 
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
   for (const state of ["empty", "loading", "error"] as const) {
     test(`${renderPath.name} presents its ${state} state`, async ({ page }) => {
       await openTimeline(page, renderPath.url, state);

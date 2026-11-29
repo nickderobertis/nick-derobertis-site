@@ -34,7 +34,6 @@ for (const path of renderPaths)
       ).toBeVisible();
   });
 
-// Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 for (const path of renderPaths)
   for (const state of ["empty", "loading", "error"] as const)
     test(`HOME composition exposes its ${state} state ${path.name}`, async ({
@@ -53,7 +52,6 @@ for (const path of renderPaths)
           ).toBeVisible();
     });
 
-// Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 for (const path of renderPaths)
   for (const state of ["empty", "loading", "error"] as const)
     test(`HOME composition exposes the timeline ${state} state ${path.name}`, async ({
@@ -83,7 +81,6 @@ for (const path of renderPaths) {
       ["View Software", "/software"],
       ["View Courses", "/courses"],
       ["View Bio", "/bio"],
-      // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
     ] as const;
     for (const [name, destination] of internalLinks) {
       await page.goto(path.url);
@@ -112,8 +109,7 @@ for (const path of renderPaths) {
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },
-  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
-] as const)
+])
   test(`HOME lets the contact band abut its neighbours edge to edge at ${viewport.width}x${viewport.height} host-composed`, async ({
     page,
   }) => {

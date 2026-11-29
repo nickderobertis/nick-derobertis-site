@@ -15,7 +15,6 @@ export function paneRenderPaths(pane: RemoteContract) {
   return [
     { name: "standalone", url: pane.standalone },
     { name: "host-composed", url: pane.host },
-    // Const assertion, not a cast: it only narrows to the literal values written here, so callers index a fixed tuple.
   ] as const;
 }
 
@@ -23,7 +22,6 @@ const viewports = [
   { name: "mobile", width: 375, height: 812 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "desktop", width: 1440, height: 900 },
-  // Const assertion, not a cast: it only narrows to the literal values written here, so callers index a fixed tuple.
 ] as const;
 
 /**
