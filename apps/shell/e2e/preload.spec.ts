@@ -9,56 +9,39 @@ import { z } from "zod";
 
 // llmlint: ignore-block[tests_mirror_real_usage] "Hover a link, then click, and the switch is instant" and "startup never fetched that remote at all" are only observable through request and DOM-mutation instrumentation, because a warm arrival is defined by requests that never repeat, a deferred remote by requests that never happen, and both by skeletons that never appear. Every navigation still uses the real header links with real hover and click input.
 
-const softwareLogoProjects = z
-  .array(
-    z.object({
-      logo_base64: z.string().optional(),
-      logo_url: z.url().optional(),
-    }),
-  )
-  .parse(
-    JSON.parse(
-      readFileSync(
-        "libs/data-access-core/vendor/codegen/domains/software_projects.json",
-        "utf8",
-      ),
-    ),
-  );
-// Cards prefer an inline logo_base64, so only these URLs cost a request. One
-// card per external URL is rendered; the URLs themselves repeat across cards.
-const softwareLogoSources = softwareLogoProjects.flatMap((project) =>
-  project.logo_base64 || !project.logo_url ? [] : [project.logo_url],
-);
-const softwareLogoUrls = [...new Set(softwareLogoSources)];
-if (softwareLogoUrls.length === 0)
-  throw new Error(
-    "software_projects.json must ship external logo_url values for the preload journey; regenerate the vendored CV data and rerun just test-e2e",
-  );
-
 /**
- * Records the software route's own traffic. These journeys deliberately do not
- * route or stub the logo hosts: Playwright's request routing disables the HTTP
- * cache, and serving the click from that cache is the point of warming it.
+ * Records the software route's own traffic: its CV domain, the chunk carrying
+ * its project grid, and every image requested from anywhere but the site. The
+ * cards' logos are the software remote's own derivatives, so a request leaving
+ * the site's origin is one no card should make.
  */
 function recordSoftwareTraffic(page: Page) {
-  const logoUrls = new Set(softwareLogoUrls);
-  const logoRequests: string[] = [];
-  const logoResponses: string[] = [];
-  const failedLogoRequests: string[] = [];
   const domainRequests: string[] = [];
+  const contentRequests: string[] = [];
+  const contentResponses: string[] = [];
+  const foreignImages: string[] = [];
   page.on("request", (request) => {
-    if (logoUrls.has(request.url())) logoRequests.push(request.url());
-    else if (request.url().includes("/cv-data/domains/software_projects.json"))
+    const url = new URL(request.url());
+    if (url.pathname.endsWith("/cv-data/domains/software_projects.json"))
       domainRequests.push(request.url());
+    else if (/\/remotes\/software\/software-content\./.test(url.pathname))
+      contentRequests.push(request.url());
+    else if (
+      request.resourceType() === "image" &&
+      url.origin !== new URL(page.url()).origin
+    )
+      foreignImages.push(request.url());
   });
   page.on("response", (response) => {
-    if (logoUrls.has(response.url()) && response.ok())
-      logoResponses.push(response.url());
+    if (
+      /\/remotes\/software\/software-content\./.test(
+        new URL(response.url()).pathname,
+      ) &&
+      response.ok()
+    )
+      contentResponses.push(response.url());
   });
-  page.on("requestfailed", (request) => {
-    if (logoUrls.has(request.url())) failedLogoRequests.push(request.url());
-  });
-  return { domainRequests, failedLogoRequests, logoRequests, logoResponses };
+  return { contentRequests, contentResponses, domainRequests, foreignImages };
 }
 
 /**
@@ -321,58 +304,36 @@ test("entering at Home hydrates its prerendered panes and still defers the leaf 
   expect(documentRequests).toBe(0);
 });
 
-/**
- * Reports the card logos loaded from a URL, as the visitor's DOM shows them:
- * `sourced` counts the images the browser has settled on a URL for, `painted`
- * counts those that decoded. Inline logo_base64 cards are excluded, since they
- * never cost a request and a warmed cache cannot change anything about them.
- */
-async function countUrlLogoImages(page: Page) {
-  const images = await Promise.all(
-    (await page.getByLabel("Software projects").getByRole("img").all()).map(
-      (logo) =>
-        logo.evaluate((image: HTMLImageElement) => ({
-          fromUrl: image.currentSrc.startsWith("http"),
-          painted: image.complete && image.naturalWidth > 0,
-        })),
-    ),
-  );
-  const fromUrl = images.filter((image) => image.fromUrl);
-  return {
-    painted: fromUrl.filter((image) => image.painted).length,
-    sourced: fromUrl.length,
-  };
-}
-
-test("hovering Software preloads its domain data and every card logo", async ({
+test("hovering Software preloads its domain data and its project grid", async ({
   page,
 }) => {
-  const { domainRequests, logoRequests } = recordSoftwareTraffic(page);
+  const { contentRequests, domainRequests, foreignImages } =
+    recordSoftwareTraffic(page);
   await openBio(page);
   expect(domainRequests).toEqual([]);
-  expect(logoRequests).toEqual([]);
+  expect(contentRequests).toEqual([]);
 
   await navLink(page, "Software").hover();
 
-  await expect
-    .poll(() => [...logoRequests].sort())
-    .toEqual([...softwareLogoUrls].sort());
-  expect(domainRequests).toHaveLength(1);
+  // The page module asks for its grid the moment it loads, so the hover that
+  // preloads the route warms the projects as well as the CV data they render.
+  await expect.poll(() => contentRequests.length).toBe(1);
+  await expect.poll(() => domainRequests.length).toBe(1);
   await expect(
     page.getByRole("heading", { name: "Open-Source Software" }),
   ).toHaveCount(0);
+  expect(foreignImages).toEqual([]);
 });
 
 // llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `shell:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
-test("clicking Software after its preload settles renders warm, skeleton-free cards", async ({
+test("clicking Software after its preload settles renders skeleton-free cards", async ({
   page,
 }) => {
-  const { failedLogoRequests, logoRequests, logoResponses } =
+  const { contentRequests, contentResponses, foreignImages } =
     recordSoftwareTraffic(page);
   await openBio(page);
   await navLink(page, "Software").hover();
-  await expect.poll(() => logoResponses.length).toBe(softwareLogoUrls.length);
-  const warmedRequests = logoRequests.length;
+  await expect.poll(() => contentResponses.length).toBe(1);
   const statusRoles = await recordStatusRoles(page);
 
   await navLink(page, "Software").click();
@@ -384,22 +345,18 @@ test("clicking Software after its preload settles renders warm, skeleton-free ca
     page.getByLabel("Software projects").getByRole("article"),
   ).toHaveCount(72);
   expect(await statusRoles()).toEqual([]);
+  // The warmed grid is the one the click renders: nothing fetches it again.
+  expect(contentRequests).toHaveLength(1);
 
-  // Browsing the grid the way a visitor would paints every external logo from
-  // the warmed cache; none of them costs a request after the click.
+  // Browsing the grid the way a visitor would paints every logo from the
+  // software remote's own derivatives; none of them leaves the site.
   for (const logo of await page
     .getByLabel("Software projects")
     .getByRole("img")
     .all())
     await logo.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => countUrlLogoImages(page))
-    .toEqual({
-      painted: softwareLogoSources.length,
-      sourced: softwareLogoSources.length,
-    });
-  expect(failedLogoRequests).toEqual([]);
-  expect(logoRequests).toHaveLength(warmedRequests);
+  await page.waitForLoadState("networkidle");
+  expect(foreignImages).toEqual([]);
 });
 // llmlint: ignore-end[browser_journeys_run_against_the_built_app]
 

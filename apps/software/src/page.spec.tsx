@@ -4,12 +4,17 @@ import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import SoftwarePage from "./page";
 
-const published = softwareProjects;
-
 function pageHeading() {
   return screen.getByRole("heading", {
     level: 1,
     name: "Open-Source Software",
+  });
+}
+
+/** Renders the page and lets its projects chunk settle, as a visitor's does. */
+async function renderPage(element: Parameters<typeof render>[0]) {
+  await act(async () => {
+    render(element);
   });
 }
 
@@ -21,40 +26,38 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test("shows the whole portfolio a visitor arrives at the route for", () => {
-  render(<SoftwarePage />);
+test("shows the whole portfolio under its banner a visitor arrives for", async () => {
+  await renderPage(<SoftwarePage />);
 
   expect(pageHeading()).toBeInTheDocument();
-  const grid = screen.getByRole("region", { name: "Software projects" });
-  expect(within(grid).getAllByRole("article")).toHaveLength(published.length);
+  const grid = await screen.findByRole("region", { name: "Software projects" });
+  expect(within(grid).getAllByRole("article")).toHaveLength(
+    softwareProjects.length,
+  );
   expect(
-    within(screen.getByLabelText("Software statistics")).getAllByRole(
-      "definition",
-    )[0],
-  ).toHaveTextContent("72");
+    screen.getByRole("article", { name: "Open-Source Software" }),
+  ).toBeInTheDocument();
 });
 
-test("keeps its banner while the loading frame settles onto the projects", () => {
+test("keeps its banner while the loading frame settles onto the projects", async () => {
   vi.useFakeTimers();
 
   render(<SoftwarePage initialView="loading" />);
 
-  // The banner is the route's own copy, not the data's, so a visitor waiting on
-  // the portfolio still knows which page they are on.
   expect(pageHeading()).toBeInTheDocument();
   expect(
     screen.getByRole("status", { name: "Loading software" }),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
-  act(() => {
+  ).toHaveAttribute("aria-busy", "true");
+  expect(
+    screen.queryByRole("region", { name: "Software projects" }),
+  ).not.toBeInTheDocument();
+  await act(async () => {
     vi.advanceTimersByTime(1_500);
   });
+  vi.useRealTimers();
   expect(
-    screen.getByRole("region", { name: "Software projects" }),
+    await screen.findByRole("region", { name: "Software projects" }),
   ).toBeInTheDocument();
-  expect(
-    screen.queryByRole("status", { name: "Loading software" }),
-  ).not.toBeInTheDocument();
 });
 
 test("reports a portfolio with nothing in it as a status", () => {
@@ -69,7 +72,7 @@ test("reports a portfolio with nothing in it as a status", () => {
   expect(
     within(panel).getByText("New open-source work will appear here."),
   ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  expect(pageHeading()).toBeInTheDocument();
 });
 
 test("reports an unavailable portfolio as an alert", () => {
@@ -84,19 +87,25 @@ test("reports an unavailable portfolio as an alert", () => {
   expect(
     within(panel).getByText("Please try again later."),
   ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("region", { name: "Software projects" }),
+  ).not.toBeInTheDocument();
 });
 
-test("shows the projects a host resolved rather than reading the CV again", () => {
-  const hostProjects = published.slice(0, 3);
+test("shows the projects a host resolved rather than reading the CV again", async () => {
+  await renderPage(<SoftwarePage projects={softwareProjects.slice(0, 3)} />);
 
-  render(<SoftwarePage projects={hostProjects} />);
-
-  expect(screen.getAllByRole("article")).toHaveLength(3);
+  const grid = await screen.findByRole("region", { name: "Software projects" });
+  expect(within(grid).getAllByRole("article")).toHaveLength(3);
 });
 
 test("prerenders the whole portfolio into the fragment the build publishes", async () => {
-  const { prelude } = await prerender(<SoftwarePage />);
+  // The build prerenders every remote's fragment with each resolved Suspense
+  // boundary inline (libs/build-config/src/remote-fragment-entry.tsx), so a
+  // visitor without JavaScript reads the projects rather than their skeleton.
+  const { prelude } = await prerender(<SoftwarePage />, {
+    progressiveChunkSize: Number.POSITIVE_INFINITY,
+  });
   const html = await new Response(prelude).text();
 
   // The build writes this markup straight into the published fragment, so parse
@@ -104,6 +113,10 @@ test("prerenders the whole portfolio into the fragment the build publishes", asy
   // is left with.
   document.body.innerHTML = html;
   expect(pageHeading()).toBeInTheDocument();
-  expect(screen.getAllByRole("article")).toHaveLength(published.length);
+  expect(
+    within(
+      screen.getByRole("region", { name: "Software projects" }),
+    ).getAllByRole("article"),
+  ).toHaveLength(softwareProjects.length);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
 });
