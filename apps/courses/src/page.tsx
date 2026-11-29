@@ -1,6 +1,7 @@
 import type { Course } from "@site/data-access-core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
+// eslint-disable-next-line @nx/enforce-module-boundaries -- The entry initializes this shared library asynchronously at startup; the page module that reads its content chunk through it is only ever loaded after that.
 import { type CoursesPageProps, settledImport } from "@site/route-state";
 import { Suspense, use } from "react";
 import "./courses.css";

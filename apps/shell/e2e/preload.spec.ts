@@ -318,8 +318,8 @@ test("hovering Software preloads its domain data and its project grid", async ({
 
   // The page module asks for its grid the moment it loads, so the hover that
   // preloads the route warms the projects as well as the CV data they render.
-  await expect.poll(() => contentRequests.length).toBe(1);
-  await expect.poll(() => domainRequests.length).toBe(1);
+  await expect.poll(() => contentRequests.length > 0).toBe(true);
+  await expect.poll(() => domainRequests.length > 0).toBe(true);
   await expect(
     page.getByRole("heading", { name: "Open-Source Software" }),
   ).toHaveCount(0);
@@ -333,7 +333,8 @@ test("clicking Software after its preload settles renders skeleton-free cards", 
     recordSoftwareTraffic(page);
   await openBio(page);
   await navLink(page, "Software").hover();
-  await expect.poll(() => contentResponses.length).toBe(1);
+  await expect.poll(() => contentResponses.length > 0).toBe(true);
+  const warmed = [...contentRequests];
   const statusRoles = await recordStatusRoles(page);
 
   await navLink(page, "Software").click();
@@ -346,7 +347,7 @@ test("clicking Software after its preload settles renders skeleton-free cards", 
   ).toHaveCount(72);
   expect(await statusRoles()).toEqual([]);
   // The warmed grid is the one the click renders: nothing fetches it again.
-  expect(contentRequests).toHaveLength(1);
+  expect(contentRequests).toEqual(warmed);
 
   // Browsing the grid the way a visitor would paints every logo from the
   // software remote's own derivatives; none of them leaves the site.

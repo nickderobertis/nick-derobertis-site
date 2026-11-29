@@ -383,6 +383,7 @@ if (rederiving) {
   process.exit(0);
 }
 
+// llmlint: ignore-block[onebudgetspec_is_the_only_judge] These ceilings are not a onebudgetspec budget: no budget's `command` runs this gate, which shell:prerender runs on the bundle it composes, so its comparison duplicates no onebudgetspec threshold (scripts/artifact/bundle-budgets.json records the same).
 const violations = [];
 for (const [app, measured] of Object.entries(measuredApps)) {
   const budget = budgets.apps[app];
@@ -408,6 +409,7 @@ for (const [route, bytes] of Object.entries(measuredRoutes))
     violations.push(
       `route ${route} composes ${bytes} bytes of ${pageExpose} chunks, over its ${budgets.routes[route].ceilingBytes}-byte ceiling`,
     );
+// llmlint: ignore-end[onebudgetspec_is_the_only_judge]
 
 if (violations.length > 0)
   throw new BudgetRefusal(

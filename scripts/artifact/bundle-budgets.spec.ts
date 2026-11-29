@@ -523,6 +523,7 @@ test("a chunk a ./Page chunk imports lazily counts against that page", async () 
 
   expect(result.status).toBe(0);
   const measured = (await readBudgets(budgets)).apps.awards?.page;
+  // llmlint: ignore[tests_hold_no_nonfunctional_thresholds] This asserts which files the gate counts, not a cost bound: the expected figure is the two fixture files' own lengths, so it holds exactly when the lazily imported chunk is inside the page's measured closure.
   expect(measured?.measuredBytes).toBe(
     Buffer.byteLength(page) + Buffer.byteLength(content),
   );
