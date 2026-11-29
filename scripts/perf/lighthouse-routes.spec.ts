@@ -13,6 +13,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { childEnvironment, nxVariables } from "./child-environment.mjs";
+import { siteRoutes } from "./lighthouse-routes.mjs";
 
 /**
  * The Lighthouse budgets' route selection as `tooling-perf:lighthouse` runs
@@ -23,7 +24,8 @@ import { childEnvironment, nxVariables } from "./child-environment.mjs";
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
-const allRoutes = ["/", "/bio", "/research", "/software", "/courses"];
+// The shell's route contract, in its order, as the CLI selects from it.
+const allRoutes = siteRoutes().map(({ path: route }) => route);
 const routesOutput = z.array(z.string());
 const workspacePath = z
   .string()
@@ -66,7 +68,8 @@ beforeAll(() => {
   const files = execFileSync(
     "git",
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-    { cwd: workspace, encoding: "utf8" },
+    // git reads its configuration from HOME and finds itself on PATH.
+    { cwd: workspace, encoding: "utf8", env: childEnvironment() },
   )
     .split("\0")
     .filter((file) => file !== "")
@@ -75,14 +78,24 @@ beforeAll(() => {
   execFileSync(
     "bash",
     ["-c", 'tar --null -T - -cf - | tar -xf - -C "$1"', "copy", copy],
-    { cwd: workspace, input: `${files.join("\0")}\0` },
+    {
+      cwd: workspace,
+      input: `${files.join("\0")}\0`,
+      // bash finds tar on PATH and reads nothing else.
+      env: childEnvironment({ required: ["PATH"] }),
+    },
   );
   // The installed dependencies are linked rather than copied: they are the
   // same install the gate runs from here.
   for (const tree of execFileSync(
     "bash",
     ["-c", "shopt -s nullglob; printf '%s\\n' node_modules */*/node_modules"],
-    { cwd: workspace, encoding: "utf8" },
+    {
+      cwd: workspace,
+      encoding: "utf8",
+      // A bash builtin and a glob: bash needs only PATH.
+      env: childEnvironment({ required: ["PATH"] }),
+    },
   )
     .split("\n")
     .filter((tree) => tree !== ""))
