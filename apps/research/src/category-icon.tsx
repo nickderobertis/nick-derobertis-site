@@ -15,14 +15,13 @@ import { categoryMarks } from "./logos";
 export function CategoryIcon({
   category,
 }: {
-  category: Pick<
-    ResearchCategory,
-    "id" | "logo_fa_icon_class_str" | "logo_svg_text"
-  >;
+  category: Pick<ResearchCategory, "id" | "logo_fa_icon_class_str">;
 }) {
-  const mark = category.logo_svg_text
-    ? categoryMarks[`cv:${category.id}:logo_svg_text`]
-    : undefined;
+  // The research slice a standalone page reads drops the SVG text itself, so
+  // whether a category has an original mark is whether its derivative is
+  // declared; logos.spec.ts and the image provenance spec hold that map to the
+  // vendored data.
+  const mark = categoryMarks[`cv:${category.id}:logo_svg_text`];
   if (mark)
     return (
       <span

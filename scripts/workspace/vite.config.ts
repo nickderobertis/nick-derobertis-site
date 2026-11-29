@@ -23,6 +23,7 @@ export default defineConfig({
       "scripts/workspace/module-boundaries.spec.ts",
       "scripts/workspace/project-manifest.spec.ts",
       "scripts/workspace/related-software.spec.ts",
+      "scripts/workspace/research-slice.spec.ts",
       "scripts/workspace/structure-contract.spec.ts",
       "scripts/workspace/subpath-resolution.spec.ts",
     ],

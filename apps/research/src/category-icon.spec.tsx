@@ -6,9 +6,7 @@ import { categoryMarks } from "./logos";
 
 describe("a research category's icon", () => {
   test("draws a category's original mark from its derivative, hidden beside its name", () => {
-    const { container } = render(
-      <CategoryIcon category={{ id: "options", logo_svg_text: "<svg/>" }} />,
-    );
+    const { container } = render(<CategoryIcon category={{ id: "options" }} />);
     const mark = container.querySelector(".category-mark");
     expect(mark).toHaveAttribute("aria-hidden", "true");
     expect(mark).toHaveAttribute("data-mark", "options");
@@ -30,10 +28,9 @@ describe("a research category's icon", () => {
     );
   });
 
-  test("draws nothing for a class the glyph table lacks or a mark with no derivative", () => {
+  test("draws nothing for a class the glyph table lacks, or for no icon at all", () => {
     for (const category of [
       { id: "fixture", logo_fa_icon_class_str: "fas fa-rocket" },
-      { id: "fixture", logo_svg_text: "<svg/>" },
       { id: "fixture" },
     ]) {
       const { container, unmount } = render(
