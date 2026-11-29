@@ -124,7 +124,10 @@ const schemaSchema = z.object({
   $defs: z
     .record(
       z.string(),
-      z.object({ properties: z.record(z.string(), z.unknown()).optional() }),
+      z.object({
+        properties: z.record(z.string(), z.unknown()).optional(),
+        required: z.array(z.string()).optional(),
+      }),
     )
     .optional(),
 });
@@ -187,6 +190,38 @@ function collection(cv: unknown, dotted: string): unknown[] {
     value = Reflect.get(value, key);
   }
   return Array.isArray(value) ? value : [];
+}
+
+/**
+ * Every `logoOwners` row whose collection path selects no record of its
+ * definition's kind in the CV data, each naming the path. A record is of that
+ * kind when it carries every property the vendored schema's definition
+ * requires and no property the definition does not declare. Without this, a
+ * path that drifted from the CV's shape would select nothing, and
+ * undeclaredCvLogoProblems would pass because it found no logo to check.
+ */
+export function unselectedOwnerCollectionProblems(
+  cv: unknown,
+  schema: unknown,
+  owners: readonly LogoOwner[] = logoOwners,
+): string[] {
+  const definitions = schemaSchema.parse(schema).$defs ?? {};
+  return owners.flatMap(({ kind, definition, collection: at }) => {
+    const declared = definitions[definition];
+    const isKind = (item: unknown): boolean => {
+      if (!declared || !item || typeof item !== "object") return false;
+      const keys = Object.keys(item);
+      const allowed = Object.keys(declared.properties ?? {});
+      return (
+        (declared.required ?? []).every((key) => keys.includes(key)) &&
+        keys.every((key) => allowed.includes(key))
+      );
+    };
+    if (collection(cv, at).some(isKind)) return [];
+    return [
+      `logoOwners routes the ${kind} logo through the collection path "${at}", which selects no ${definition} record in the vendored CV data. Point that row's collection at the path that holds the CV's ${definition} records, in scripts/workspace/cv-icons.ts.`,
+    ];
+  });
 }
 
 /**

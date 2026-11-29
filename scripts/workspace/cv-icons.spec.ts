@@ -8,6 +8,7 @@ import {
   uncoveredCvLogoFieldProblems,
   undeclaredCvLogoProblems,
   unmappedIconClassProblems,
+  unselectedOwnerCollectionProblems,
 } from "./cv-icons";
 
 // llmlint: ignore-block[boundary_inputs_validated] The vendored CV is read here only to be walked for the icon classes and logos it names; data-access-core's validators are what hold it to its schema, in bundled.spec.ts.
@@ -132,6 +133,28 @@ describe("the vendored CV's university, award and research-category logos", () =
         declaredSources(".", owner),
       ),
     ).toEqual([]);
+  });
+
+  test("each owner's collection path selects records of its kind", () => {
+    expect(unselectedOwnerCollectionProblems(vendored, vendoredSchema)).toEqual(
+      [],
+    );
+  });
+
+  test("a collection path that selects no record of its kind fails, naming the path", () => {
+    const owners = [
+      ...logoOwners,
+      { ...logoOwners[0], collection: "research.universities" },
+      { ...logoOwners[1], collection: "universities" },
+      { ...logoOwners[2], definition: "NoSuchDefinition" },
+    ];
+    expect(
+      unselectedOwnerCollectionProblems(vendored, vendoredSchema, owners),
+    ).toEqual([
+      "logoOwners routes the university logo through the collection path \"research.universities\", which selects no University record in the vendored CV data. Point that row's collection at the path that holds the CV's University records, in scripts/workspace/cv-icons.ts.",
+      "logoOwners routes the award logo through the collection path \"universities\", which selects no Award record in the vendored CV data. Point that row's collection at the path that holds the CV's Award records, in scripts/workspace/cv-icons.ts.",
+      "logoOwners routes the research category logo through the collection path \"research.categories\", which selects no NoSuchDefinition record in the vendored CV data. Point that row's collection at the path that holds the CV's NoSuchDefinition records, in scripts/workspace/cv-icons.ts.",
+    ]);
   });
 
   test("a fixture logo with no declared original fails, naming the entity and how to add it", () => {
