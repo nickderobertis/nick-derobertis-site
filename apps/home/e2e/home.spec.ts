@@ -67,6 +67,7 @@ for (const path of renderPaths)
     });
 
 for (const path of renderPaths) {
+  // llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `home:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
   test(`HOME action links navigate ${path.name}`, async ({ page }) => {
     const internalLinks = [
       ["View research", "/research"],
@@ -80,18 +81,21 @@ for (const path of renderPaths) {
       await expect(page).toHaveURL(new RegExp(`${destination}$`));
     }
     await page.goto(path.url);
+    // The site header and footer carry the same three channels, so the
+    // contact pane's own links are read from the pane's navigation.
+    const contact = page.getByRole("navigation", { name: "Contact options" });
     await expect(
-      page.getByRole("link", { name: "Email Nick" }),
+      contact.getByRole("link", { name: "Email Nick" }),
     ).toHaveAttribute("href", "mailto:derobertis.nick@gmail.com");
-    await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
-      "href",
-      "https://www.linkedin.com/in/nickderobertis/",
-    );
-    await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+    await expect(
+      contact.getByRole("link", { name: "LinkedIn" }),
+    ).toHaveAttribute("href", "https://www.linkedin.com/in/nickderobertis/");
+    await expect(contact.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/nickderobertis",
     );
   });
+  // llmlint: ignore-end[browser_journeys_run_against_the_built_app]
 }
 
 test("script entry points reject invalid inputs with recovery actions", async () => {

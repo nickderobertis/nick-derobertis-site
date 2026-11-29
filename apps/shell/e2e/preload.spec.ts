@@ -329,11 +329,12 @@ test("entering at Home hydrates its prerendered panes and still defers the leaf 
  */
 async function countUrlLogoImages(page: Page) {
   const images = await Promise.all(
-    (await page.getByRole("img").all()).map((logo) =>
-      logo.evaluate((image: HTMLImageElement) => ({
-        fromUrl: image.currentSrc.startsWith("http"),
-        painted: image.complete && image.naturalWidth > 0,
-      })),
+    (await page.getByLabel("Software projects").getByRole("img").all()).map(
+      (logo) =>
+        logo.evaluate((image: HTMLImageElement) => ({
+          fromUrl: image.currentSrc.startsWith("http"),
+          painted: image.complete && image.naturalWidth > 0,
+        })),
     ),
   );
   const fromUrl = images.filter((image) => image.fromUrl);
@@ -362,6 +363,7 @@ test("hovering Software preloads its domain data and every card logo", async ({
   ).toHaveCount(0);
 });
 
+// llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `shell:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
 test("clicking Software after its preload settles renders warm, skeleton-free cards", async ({
   page,
 }) => {
@@ -385,7 +387,10 @@ test("clicking Software after its preload settles renders warm, skeleton-free ca
 
   // Browsing the grid the way a visitor would paints every external logo from
   // the warmed cache; none of them costs a request after the click.
-  for (const logo of await page.getByRole("img").all())
+  for (const logo of await page
+    .getByLabel("Software projects")
+    .getByRole("img")
+    .all())
     await logo.scrollIntoViewIfNeeded();
   await expect
     .poll(() => countUrlLogoImages(page))
@@ -396,6 +401,7 @@ test("clicking Software after its preload settles renders warm, skeleton-free ca
   expect(failedLogoRequests).toEqual([]);
   expect(logoRequests).toHaveLength(warmedRequests);
 });
+// llmlint: ignore-end[browser_journeys_run_against_the_built_app]
 
 test("clicking Home after its preload settles mounts every pane without a skeleton", async ({
   page,

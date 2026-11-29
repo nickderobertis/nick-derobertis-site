@@ -13,7 +13,7 @@
 
 ## Architecture
 
-Use bun; never add backend or runtime API infrastructure. The shell owns routing and layout. It consumes five route remotes; Home is itself a host for seven feature remotes. Remotes expose only route pages and compose only declared child remotes. Libraries flow `shared -> layout -> shell`, enforced by Nx tags. See `docs/architecture.md`.
+Use bun; never add backend or runtime API infrastructure. Define a design token only as a custom property of `libs/design-system/src/theme.css`, and never assign one in a remote's CSS. The header and footer offer only Email, LinkedIn and GitHub; show no phone number or postal address on any page. The shell owns routing and layout. It consumes five route remotes; Home is itself a host for seven feature remotes. Remotes expose only route pages and compose only declared child remotes. Libraries flow `shared -> layout -> shell`, enforced by Nx tags. See `docs/architecture.md`.
 
 ## Visual regression
 

@@ -1,6 +1,7 @@
 import { createElement, type HTMLAttributes, type ReactNode } from "react";
 import { classNames } from "./class-names";
 import { elementProps } from "./element-props";
+import { primitiveClasses } from "./primitive-classes";
 
 export interface SectionHeadingProps
   extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -48,13 +49,17 @@ export function SectionHeading(props: SectionHeadingProps) {
   // items would each owe a key.
   return createElement(
     "header",
-    elementProps(props, own, classNames("section-heading", className)),
+    elementProps(
+      props,
+      own,
+      classNames(primitiveClasses.SectionHeading, className),
+    ),
     eyebrow === undefined
       ? null
       : createElement("p", { className: "eyebrow" }, eyebrow),
     createElement(
       `h${level}`,
-      { className: "section-title", id: titleId },
+      { className: primitiveClasses.SectionTitle, id: titleId },
       title,
     ),
     description === undefined

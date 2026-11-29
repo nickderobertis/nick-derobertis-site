@@ -3,7 +3,7 @@
   box-sizing: border-box;
 }
 .awards-pane {
-  background: #f5eded;
+  background: var(--blush);
   padding: 20px max(22px, calc((100vw - 1040px) / 2));
 }
 .award-grid {
@@ -14,8 +14,8 @@
 }
 .award-card {
   --card-border: 0;
-  --card-radius: 70px;
-  --card-shadow: 0 2px 2px #0004;
+  --card-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-soft);
   --card-padding: 30px 8px 20px;
 
   align-items: center;

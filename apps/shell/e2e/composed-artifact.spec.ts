@@ -111,9 +111,10 @@ function startArtifactServer(root: string) {
 }
 
 /**
- * The browser probes `/favicon.ico` on its own for every navigation. The shell
- * build publishes no favicon, so that probe is not a reference the artifact
- * owes and its 404 is not a broken asset.
+ * The browser probes `/favicon.ico` on its own for a document that declares no
+ * icon. The shell's documents declare the logo's SVG derivative, but each
+ * remote's standalone document declares none, so that probe is not a reference
+ * the artifact owes and its 404 is not a broken asset.
  */
 function isBrowserFaviconProbe(url: string) {
   return new URL(url).pathname === "/favicon.ico";

@@ -1,7 +1,24 @@
+import { primitiveClasses } from "@site/design-system/classes";
+import { type RemoteName, remoteContract } from "@site/e2e-harness";
 import type { VisualScenario, VisualSuite } from "@site/visual-harness";
 import { standardVisualScenarios } from "@site/visual-harness/scenarios";
+import { homeSkeletonClass } from "../src/skeleton-class.ts";
 
 const states: ReadonlyArray<string> = ["empty", "loading", "error"];
+// Under `loading` the carousel, cards, story and contact panes render their
+// own skeletons whether or not their page code has landed, Awards shows its own
+// while its held data is pending, and timeline and skills render content once
+// their code lands. Those two landing is the only race left, and it moved the
+// shot: the timeline's min-content widens Home's one grid column past a tablet
+// viewport, so the carousel skeleton was captured 768 or 788 CSS px wide from
+// run to run. The loading shot therefore waits for both panes' headings, each
+// named by the site contract the panes' own journeys hold them to: a heading
+// that is renamed or never lands times the wait out instead of the shot being
+// taken mid-race.
+const contentPaneRemotes: ReadonlyArray<RemoteName> = ["timeline", "skills"];
+const contentPanes = contentPaneRemotes.map(
+  (name) => remoteContract(name).name,
+);
 const scenarios = standardVisualScenarios({
   states,
   query: (state) => `?state=${state}`,
@@ -9,7 +26,7 @@ const scenarios = standardVisualScenarios({
     state === "happy"
       ? page.locator("body")
       : state === "loading"
-        ? page.getByRole("status").first()
+        ? page.getByRole("status", { name: "Loading featured work" })
         : page.locator(".pane-state").first(),
   // Home resolves its own page and then each pane's federated Page behind a
   // Suspense boundary of its own, so a pane that has not landed yet still
@@ -20,12 +37,22 @@ const scenarios = standardVisualScenarios({
   // `status` first-matches the host's own skeleton while the page it wraps is.
   // Waiting for the skeletons to go is what makes the shot the same however
   // the seven chunks arrive -- all of them in every state but `loading`, and
-  // in `loading` the host's own, because the panes' are the subject there.
+  // in `loading` the host's own and the two panes that render content, because
+  // the other panes' skeletons are the subject there.
   prepare: async (page, state) => {
     await page
-      .locator(state === "loading" ? ".skeleton-home" : ".remote-skeleton")
+      .locator(
+        state === "loading"
+          ? `.${homeSkeletonClass}`
+          : `.${primitiveClasses.Skeleton}`,
+      )
       .first()
       .waitFor({ state: "detached", timeout: 30_000 });
+    if (state === "loading")
+      for (const name of contentPanes)
+        await page
+          .getByRole("heading", { name, exact: true })
+          .waitFor({ state: "visible", timeout: 30_000 });
   },
 });
 

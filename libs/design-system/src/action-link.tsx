@@ -1,6 +1,7 @@
 import { type AnchorHTMLAttributes, createElement } from "react";
 import { classNames } from "./class-names";
 import { elementProps } from "./element-props";
+import { primitiveClasses } from "./primitive-classes";
 
 export interface ActionLinkProps
   extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -18,6 +19,10 @@ const own = ["className"];
 export function ActionLink(props: ActionLinkProps) {
   return createElement(
     "a",
-    elementProps(props, own, classNames("action", props.className)),
+    elementProps(
+      props,
+      own,
+      classNames(primitiveClasses.ActionLink, props.className),
+    ),
   );
 }

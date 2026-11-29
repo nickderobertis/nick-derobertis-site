@@ -6,6 +6,7 @@ export default defineWorkspaceTestConfig({
   thresholds: { lines: 95, functions: 95, branches: 95, statements: 95 },
   coverageInclude: [
     "libs/e2e-harness/src/config.ts",
+    "libs/e2e-harness/src/contact-privacy.ts",
     "libs/e2e-harness/src/site-contract.ts",
   ],
 });

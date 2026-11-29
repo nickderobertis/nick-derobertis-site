@@ -49,7 +49,15 @@ export default withDevelopmentOverrides(
         main: "apps/shell/src/main.tsx",
         index: "apps/shell/src/index.html",
         baseHref: base,
-        assets: [],
+        // The document's favicon is the header logo's optimized derivative,
+        // copied byte for byte to a stable URL index.html can name.
+        assets: [
+          {
+            input: "libs/layout/src/assets/optimized",
+            glob: "nick-derobertis-site.svg",
+            output: ".",
+          },
+        ],
         outputHashing: "all",
         optimization: true,
       }),

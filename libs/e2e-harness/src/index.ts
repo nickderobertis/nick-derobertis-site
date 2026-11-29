@@ -1,4 +1,12 @@
 export { defineAppE2eConfig } from "./config.ts";
+export {
+  type ContactSources,
+  type PageSnapshot,
+  privacyProblemsIn,
+  type RefusedValues,
+  readPageSnapshot,
+  refusedContactValues,
+} from "./contact-privacy.ts";
 export { homePaneJourneys, paneRenderPaths } from "./home-panes.ts";
 export {
   hoverUntilPreloading,
@@ -6,6 +14,15 @@ export {
   navLink,
 } from "./hydration.ts";
 export { remoteOwnershipTests } from "./ownership.ts";
+export {
+  type ContrastExclusion,
+  contrastViolations,
+  lookViewports,
+  offTokenStyles,
+  privacyProblems,
+  type StandaloneLookOptions,
+  standaloneLookTests,
+} from "./shared-look.ts";
 export {
   type AriaRole,
   type HomePaneContract,

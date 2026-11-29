@@ -1,6 +1,7 @@
 import { createElement, type HTMLAttributes } from "react";
 import { classNames } from "./class-names";
 import { elementProps } from "./element-props";
+import { primitiveClasses } from "./primitive-classes";
 
 export interface PageShellProps extends HTMLAttributes<HTMLElement> {
   /**
@@ -31,7 +32,11 @@ export function PageShell(props: PageShellProps) {
     elementProps(
       props,
       own,
-      classNames("pane", contained && "pane-contained", className),
+      classNames(
+        primitiveClasses.PageShell,
+        contained && "pane-contained",
+        className,
+      ),
     ),
   );
 }

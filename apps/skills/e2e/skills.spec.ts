@@ -136,6 +136,7 @@ for (const renderPath of renderPaths) {
   }
 }
 
+// llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `skills:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
 test("standalone skills remote loads the shared design-system", async ({
   page,
 }) => {
@@ -150,5 +151,10 @@ test("standalone skills remote loads the shared design-system", async ({
       };
     });
   // llmlint: ignore[tests_mirror_real_usage] Pins shared visual tokens behind browser goldens.
-  expect(tokens).toEqual({ fontFamily: "Arial, sans-serif", navy: "#12324a" });
+  expect(tokens).toEqual({
+    fontFamily:
+      'Inter, "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif',
+    navy: "#0f2a3f",
+  });
 });
+// llmlint: ignore-end[browser_journeys_run_against_the_built_app]
