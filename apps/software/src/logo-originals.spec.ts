@@ -37,13 +37,19 @@ describe("the vendored CV's software logos", () => {
     expect(unmapped).toEqual([]);
   });
 
-  test("the card map and the manifest record the same logo sources", () => {
-    const logoSources = declared
-      .filter(({ name }) => name.startsWith("logo-"))
-      .map(({ source }) => source);
-    expect([...Object.keys(softwareLogos)].sort()).toEqual(
-      [...logoSources].sort(),
+  test("the card map gives each manifest source the module generated for it", async () => {
+    const logos = declared.filter(({ name }) => name.startsWith("logo-"));
+    expect(Object.keys(softwareLogos).sort()).toEqual(
+      logos.map(({ source }) => source).sort(),
     );
+    for (const { name, source } of logos) {
+      const generated: unknown = await import(
+        new URL(`./assets/optimized/${name}.ts`, import.meta.url).href
+      );
+      expect(softwareLogos[source], source).toBe(
+        Reflect.get(Object(generated), "default"),
+      );
+    }
   });
 });
 

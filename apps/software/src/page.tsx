@@ -1,7 +1,7 @@
 import type { SoftwareProject } from "@site/data-access-core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
-import type { SoftwarePageProps } from "@site/route-state";
+import { type SoftwarePageProps, settledImport } from "@site/route-state";
 import { Suspense, use } from "react";
 import "./software.css";
 import Skeleton from "./skeleton";
@@ -13,16 +13,12 @@ import { useSoftwarePage } from "./use-software-page";
 // this page's module is: a hover that preloads the route therefore warms them
 // too, and a slow arrival shows the skeleton beneath the banner instead of
 // holding the whole route back.
-const content = import(
-  /* webpackChunkName: "software-content" */ "./software-content"
+const content = settledImport(
+  import(/* webpackChunkName: "software-content" */ "./software-content"),
 );
-let loaded: Awaited<typeof content> | undefined;
-void content.then((module) => {
-  loaded = module;
-});
 
 function Projects({ projects }: { projects?: readonly SoftwareProject[] }) {
-  const { default: SoftwareContent } = loaded ?? use(content);
+  const { default: SoftwareContent } = use(content);
   return <SoftwareContent projects={projects} />;
 }
 

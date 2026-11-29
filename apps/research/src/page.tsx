@@ -1,7 +1,7 @@
 import type { Research } from "@site/data-access-core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
-import type { ResearchPageProps } from "@site/route-state";
+import { type ResearchPageProps, settledImport } from "@site/route-state";
 import { Suspense, use } from "react";
 import { ResearchHero } from "./research-hero";
 import { ResearchState } from "./research-state";
@@ -13,16 +13,12 @@ import "./research.css";
 // moment this page's module is: a hover that preloads the route therefore
 // warms them too, and a slow arrival shows the skeleton beneath the banner
 // instead of holding the whole route back.
-const content = import(
-  /* webpackChunkName: "research-content" */ "./research-content"
+const content = settledImport(
+  import(/* webpackChunkName: "research-content" */ "./research-content"),
 );
-let loaded: Awaited<typeof content> | undefined;
-void content.then((module) => {
-  loaded = module;
-});
 
 function Projects({ research }: { research?: Research }) {
-  const { default: ResearchContent } = loaded ?? use(content);
+  const { default: ResearchContent } = use(content);
   return <ResearchContent research={research} />;
 }
 

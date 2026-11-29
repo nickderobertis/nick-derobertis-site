@@ -1,7 +1,7 @@
 import "./bio.css";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
-import type { BioPageProps } from "@site/route-state";
+import { type BioPageProps, settledImport } from "@site/route-state";
 import { Suspense, use } from "react";
 import { BioHero } from "./bio-hero";
 import { BioState } from "./bio-state";
@@ -11,14 +11,12 @@ import { useBioView } from "./use-bio-view";
 // The biography is its own chunk, requested the moment this page's module is:
 // a hover that preloads the route therefore warms it too, and a slow arrival
 // shows the skeleton beneath the cover instead of holding the route back.
-const content = import(/* webpackChunkName: "bio-content" */ "./biography");
-let loaded: Awaited<typeof content> | undefined;
-void content.then((module) => {
-  loaded = module;
-});
+const content = settledImport(
+  import(/* webpackChunkName: "bio-content" */ "./biography"),
+);
 
 function Story() {
-  const { default: Biography } = loaded ?? use(content);
+  const { default: Biography } = use(content);
   return <Biography />;
 }
 

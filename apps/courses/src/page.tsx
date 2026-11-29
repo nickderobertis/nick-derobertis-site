@@ -1,7 +1,7 @@
 import type { Course } from "@site/data-access-core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import { PageShell } from "@site/design-system";
-import type { CoursesPageProps } from "@site/route-state";
+import { type CoursesPageProps, settledImport } from "@site/route-state";
 import { Suspense, use } from "react";
 import "./courses.css";
 import { CoursesHero } from "./courses-hero";
@@ -13,16 +13,12 @@ import { useCoursesPage } from "./use-courses-page";
 // the moment this page's module is: a hover that preloads the route therefore
 // warms them too, and a slow arrival shows the skeleton beneath the banner
 // instead of holding the whole route back.
-const content = import(
-  /* webpackChunkName: "courses-content" */ "./course-collection"
+const content = settledImport(
+  import(/* webpackChunkName: "courses-content" */ "./course-collection"),
 );
-let loaded: Awaited<typeof content> | undefined;
-void content.then((module) => {
-  loaded = module;
-});
 
 function Courses({ courses }: { courses?: readonly Course[] }) {
-  const { default: CourseCollection } = loaded ?? use(content);
+  const { default: CourseCollection } = use(content);
   return <CourseCollection courses={courses} />;
 }
 
