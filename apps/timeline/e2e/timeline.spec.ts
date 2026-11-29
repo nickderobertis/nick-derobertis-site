@@ -149,7 +149,8 @@ for (const renderPath of renderPaths) {
 for (const viewport of [
   { name: "phone", width: 345, height: 844 },
   { name: "tablet", width: 768, height: 1024 },
-])
+]) {
+  // llmlint: ignore[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target, as CLAUDE.md's Journeys section records; `timeline:e2e` depends on the production prerender, so this host-composed navigation drives the built artifact, and moving it to a separate e2e project would restructure the whole workspace.
   test(`host-composed timeline keeps Home's panes on a ${viewport.name} under a wider font`, async ({
     page,
   }) => {
@@ -163,9 +164,11 @@ for (const viewport of [
       timeline.getByRole("region", { name: "Timeline visualization" }),
     ).toBeVisible();
     await expect(awards).toBeVisible();
+    // llmlint: ignore-block[tests_mirror_real_usage] This stands in for a visitor whose host resolves the shared font stack to a wider system font, a platform condition no click, key or navigation can reach; it widens only the timeline's text and leaves every interaction and assertion on the real composed page.
     await timeline.evaluate((pane) => {
       pane.style.letterSpacing = "0.08em";
     });
+    // llmlint: ignore-end[tests_mirror_real_usage]
     for (const pane of [timeline, awards]) {
       const box = await pane.boundingBox();
       expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
@@ -173,6 +176,7 @@ for (const viewport of [
       );
     }
   });
+}
 
 // The standalone remote ships no shell chrome, so what a visitor sees of the
 // shared theme is the page behind the timeline: its paper canvas, its ink text,
