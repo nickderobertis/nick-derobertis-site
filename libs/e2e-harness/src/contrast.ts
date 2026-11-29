@@ -76,11 +76,8 @@ export function relativeLuminance(color: Rgba): number {
 
 /** The WCAG contrast ratio of two opaque colours, from 1 to 21. */
 export function contrastRatio(first: Rgba, second: Rgba): number {
-  const [light, dark] = [
-    relativeLuminance(first),
-    relativeLuminance(second),
-  ].sort((a, b) => b - a) as [number, number];
-  return (light + 0.05) / (dark + 0.05);
+  const luminances = [relativeLuminance(first), relativeLuminance(second)];
+  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05);
 }
 
 /**
