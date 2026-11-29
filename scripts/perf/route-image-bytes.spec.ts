@@ -112,7 +112,17 @@ function budgetTree(content: string | undefined) {
 function check(root: string) {
   const result = spawnSync(
     "bun",
-    ["x", "onebudgetspec", "check", "scripts/perf/budgets.yaml", "--json"],
+    // Only this budget: the file's Lighthouse budgets read another result
+    // file, which lighthouse-budget.spec.ts drives.
+    [
+      "x",
+      "onebudgetspec",
+      "check",
+      "scripts/perf/budgets.yaml",
+      "--id",
+      budgetId,
+      "--json",
+    ],
     { cwd: root, encoding: "utf8" },
   );
   const [budget] = checkReport.parse(JSON.parse(result.stdout)).results;

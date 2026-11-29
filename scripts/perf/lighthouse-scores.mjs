@@ -1,0 +1,230 @@
+import { spawn } from "node:child_process";
+import { accessSync, constants, mkdirSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import os from "node:os";
+import path from "node:path";
+import process from "node:process";
+import { pathToFileURL } from "node:url";
+import { z } from "zod";
+import {
+  categories,
+  categoryScores,
+  median,
+  minimumRuns,
+  presets,
+  resultsSchema,
+} from "./lighthouse-results.mjs";
+import { routesToMeasure, siteRoutes } from "./lighthouse-routes.mjs";
+
+// llmlint: ignore-file[changed_behavior_has_e2e] This Node CLI has no browser interface of its own: it drives Lighthouse in the Chromium Playwright installs against the served artifact and writes a JSON result file. lighthouse-scores.spec.ts drives the result format and the budgets reading it as real subprocesses, and the tooling-perf:lighthouse target runs this exact command against the composed site on every gate that reaches a route.
+
+/**
+ * The Lighthouse category scores of each selected shell route, in Lighthouse's
+ * mobile preset (its default config) and its desktop preset, against the
+ * composed production artifact served by scripts/serve/serve-e2e.mjs, the
+ * server every browser journey drives. Each figure is the median of `runs`
+ * runs; every sample is kept beside it. The file also records the routes the
+ * range did not reach, and the command's own wall time, which the
+ * `lighthouse-wall-seconds` budget holds.
+ */
+
+const workspace = path.resolve(import.meta.dirname, "../..");
+const serverScript = path.join(workspace, "scripts/serve/serve-e2e.mjs");
+
+const revision = z
+  .string()
+  .min(1)
+  .refine((value) => !value.startsWith("-"), {
+    message: "must name a commit, not an option",
+  });
+const runsArgument = z.coerce.number().int().min(minimumRuns);
+
+function parseArgs(values) {
+  const options = { runs: minimumRuns };
+  for (let index = 0; index < values.length; index += 2) {
+    const [name, value] = [values[index], values[index + 1]];
+    if (value === undefined) throw new Error(`${name} requires a value`);
+    if (name === "--out") options.out = path.resolve(value);
+    else if (name === "--runs") options.runs = runsArgument.parse(value);
+    else if (name === "--raw-dir") options.rawDir = path.resolve(value);
+    else throw new Error(`unknown argument ${name}`);
+  }
+  if (!options.out) throw new Error("--out names the result file to write");
+  // The range comes from the gate's environment, as `just budgets` sets it on
+  // the affected tier; without one every route is measured.
+  const base = process.env.PERF_LIGHTHOUSE_BASE || undefined;
+  const head = process.env.PERF_LIGHTHOUSE_HEAD || undefined;
+  if (head !== undefined && base === undefined)
+    throw new Error("PERF_LIGHTHOUSE_HEAD is set without PERF_LIGHTHOUSE_BASE");
+  if (base !== undefined) {
+    options.base = revision.parse(base);
+    options.head = revision.parse(head ?? "HEAD");
+  }
+  return options;
+}
+
+async function freePort() {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
+
+/** The composed artifact, served the way every browser journey serves it. */
+async function startSite() {
+  const port = await freePort();
+  const child = spawn(
+    process.execPath,
+    ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", serverScript],
+    {
+      cwd: workspace,
+      env: { ...process.env, PORT: String(port) },
+      stdio: ["ignore", "ignore", "inherit"],
+    },
+  );
+  const url = `http://127.0.0.1:${port}/nick-derobertis-site/`;
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (child.exitCode !== null) break;
+    try {
+      if ((await fetch(url)).ok) return { url, child };
+    } catch {
+      // The server is still starting.
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  child.kill("SIGTERM");
+  throw new Error(
+    `the composed site did not serve at ${url}; build it with bun x nx run shell:prerender`,
+  );
+}
+
+async function measure({ out, runs, rawDir, base, head }) {
+  const started = process.hrtime.bigint();
+  const routes = routesToMeasure({ base, head });
+  const unmeasuredRoutes = siteRoutes()
+    .map(({ path: route }) => route)
+    .filter((route) => !routes.includes(route));
+  const samples = Object.fromEntries(
+    routes.map((route) => [
+      route,
+      Object.fromEntries(presets.map((preset) => [preset, []])),
+    ]),
+  );
+  let lighthouseVersion = "";
+  let userAgent = "";
+  const benchmarks = [];
+  if (routes.length > 0) {
+    const [{ chromium }, chromeLauncher, lighthouseModule] = await Promise.all([
+      import("@playwright/test"),
+      import("chrome-launcher"),
+      import("lighthouse"),
+    ]);
+    const chromePath = process.env.CHROME_PATH ?? chromium.executablePath();
+    try {
+      accessSync(chromePath, constants.X_OK);
+    } catch {
+      throw new Error(
+        `Chromium is missing or not executable at ${chromePath}; install it with just bootstrap`,
+      );
+    }
+    const site = await startSite();
+    const chrome = await chromeLauncher.launch({
+      chromePath,
+      chromeFlags: ["--headless", "--no-sandbox"],
+    });
+    try {
+      // Runs are interleaved, each pass over every route and preset, so drift
+      // in the host's load spreads across them rather than landing on one.
+      for (let run = 1; run <= runs; run += 1)
+        for (const route of routes)
+          for (const preset of presets) {
+            const url = new URL(route.replace(/^\//, ""), site.url).href;
+            const result = await lighthouseModule.default(
+              url,
+              {
+                port: chrome.port,
+                output: "json",
+                logLevel: "error",
+                onlyCategories: categories,
+              },
+              // Lighthouse's default config is its mobile preset.
+              preset === "desktop" ? lighthouseModule.desktopConfig : undefined,
+            );
+            if (!result?.lhr)
+              throw new Error(`Lighthouse returned no result for ${url}`);
+            if (result.lhr.configSettings.formFactor !== preset)
+              throw new Error(
+                `Lighthouse ran ${url} as ${result.lhr.configSettings.formFactor}, not ${preset}`,
+              );
+            lighthouseVersion = result.lhr.lighthouseVersion;
+            userAgent = result.lhr.userAgent;
+            benchmarks.push(result.lhr.environment.benchmarkIndex);
+            samples[route][preset].push(categoryScores(result.lhr));
+            if (rawDir) {
+              mkdirSync(rawDir, { recursive: true });
+              const slug = route === "/" ? "home" : route.slice(1);
+              writeFileSync(
+                path.join(rawDir, `${slug}-${preset}-${run}.json`),
+                JSON.stringify(result.lhr),
+              );
+            }
+          }
+    } finally {
+      await chrome.kill();
+      site.child.kill("SIGTERM");
+    }
+  }
+  const results = resultsSchema.parse({
+    schemaVersion: 1,
+    capturedAt: new Date().toISOString(),
+    lighthouse: lighthouseVersion || "not run",
+    environment: {
+      cpus: os.availableParallelism(),
+      memoryGiB: Math.round((os.totalmem() / 1024 ** 3) * 10) / 10,
+      node: process.version,
+      userAgent: userAgent || "not run",
+      benchmarkIndex: benchmarks.length ? median(benchmarks) : 0,
+    },
+    runs,
+    scope:
+      base === undefined ? { mode: "all" } : { mode: "affected", base, head },
+    routes: Object.fromEntries(
+      Object.entries(samples).map(([route, byPreset]) => [
+        route,
+        Object.fromEntries(
+          Object.entries(byPreset).map(([preset, list]) => [
+            preset,
+            {
+              median: Object.fromEntries(
+                categories.map((c) => [c, median(list.map((s) => s[c]))]),
+              ),
+              samples: list,
+            },
+          ]),
+        ),
+      ]),
+    ),
+    unmeasuredRoutes,
+    wallSeconds:
+      Math.round(Number(process.hrtime.bigint() - started) / 1e7) / 100,
+  });
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, `${JSON.stringify(results, null, 2)}\n`);
+  return results;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  try {
+    const results = await measure(parseArgs(process.argv.slice(2)));
+    const measured = Object.keys(results.routes);
+    process.stdout.write(
+      `Lighthouse measured ${measured.length} of ${measured.length + results.unmeasuredRoutes.length} routes in ${results.wallSeconds}s${measured.length ? `: ${measured.join(", ")}` : "; the range reached none"}\n`,
+    );
+  } catch (error) {
+    process.stderr.write(
+      `lighthouse-scores: ${error instanceof Error ? error.message : String(error)}; fix the cause above and rerun bun x nx run tooling-perf:lighthouse\n`,
+    );
+    process.exitCode = 1;
+  }
+}

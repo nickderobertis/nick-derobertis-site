@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-11-29T21:43:57.180Z",
+  "lighthouse": "13.6.0",
+  "environment": {
+    "cpus": 2,
+    "memoryGiB": 29.3,
+    "node": "v26.5.0",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "benchmarkIndex": 1675
+  },
+  "runs": 5,
+  "scope": {
+    "mode": "all"
+  },
+  "routes": {
+    "/": {
+      "mobile": {
+        "median": {
+          "performance": 45,
+          "accessibility": 97,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 44,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 49,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 44,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 51,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 45,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      },
+      "desktop": {
+        "median": {
+          "performance": 96,
+          "accessibility": 97,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 96,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 77,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 98,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 93,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 99,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      }
+    },
+    "/bio": {
+      "mobile": {
+        "median": {
+          "performance": 59,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 53,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 59,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 57,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 63,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 60,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      },
+      "desktop": {
+        "median": {
+          "performance": 95,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 94,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 98,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 95,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 95,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      }
+    },
+    "/research": {
+      "mobile": {
+        "median": {
+          "performance": 46,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 44,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 46,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 45,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 55,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 66,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      },
+      "desktop": {
+        "median": {
+          "performance": 94,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 81,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 97,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 92,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 94,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 100,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      }
+    },
+    "/software": {
+      "mobile": {
+        "median": {
+          "performance": 35,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 30,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 31,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 35,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 37,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 36,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      },
+      "desktop": {
+        "median": {
+          "performance": 96,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 87,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      }
+    },
+    "/courses": {
+      "mobile": {
+        "median": {
+          "performance": 50,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 42,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 48,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 50,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 50,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 53,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      },
+      "desktop": {
+        "median": {
+          "performance": 93,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "samples": [
+          {
+            "performance": 87,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 86,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 97,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 94,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          {
+            "performance": 93,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        ]
+      }
+    }
+  },
+  "unmeasuredRoutes": [],
+  "wallSeconds": 450.03
+}

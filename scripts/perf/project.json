@@ -33,20 +33,44 @@
       "metadata": {
         "description": "llmlint: ignore[changed_behavior_has_e2e] This declares an Nx task dependency and has no browser interface of its own; the audit it orders is itself the real-browser suite, and performance-audit.browser.spec.ts drives it against the served artifact this dependency guarantees."
       },
-      "dependsOn": [{ "target": "prerender", "projects": ["shell"] }],
+      "dependsOn": [
+        {
+          "target": "prerender",
+          "projects": ["shell"]
+        }
+      ],
       "outputs": ["{options.telemetryDir}"],
       "options": {
         "telemetryDir": "dist/telemetry/tooling-perf",
         "command": "PERF_TELEMETRY_DIR={args.telemetryDir} scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
       }
     },
+    "lighthouse": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "parallelism": false,
+      "metadata": {
+        "description": "llmlint: ignore[changed_behavior_has_e2e] This measures the composed artifact's Lighthouse category scores and has no browser interface of its own; lighthouse-routes.spec.ts drives its route selection over the real project graph and lighthouse-budget.spec.ts drives the budgets judging what it writes. It runs alone, because a concurrent browser suite on the same host would lower the scores it measures."
+      },
+      "dependsOn": [
+        {
+          "target": "prerender",
+          "projects": ["shell"]
+        }
+      ],
+      "outputs": ["{options.resultsFile}"],
+      "options": {
+        "resultsFile": "dist/telemetry/tooling-perf/lighthouse-scores.json",
+        "command": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/perf/lighthouse-scores.mjs --runs 5 --out {args.resultsFile}"
+      }
+    },
     "budgets": {
       "executor": "nx:run-commands",
-      "dependsOn": ["e2e"],
+      "dependsOn": ["e2e", "lighthouse"],
       "outputs": ["{options.resultsFile}"],
       "options": {
         "resultsFile": "dist/budget-results/tooling-perf.json",
-        "command": "onebudgetspec check scripts/perf/budgets.yaml --exclude-label host --save-results {args.resultsFile}"
+        "command": "exclusions=$(node scripts/perf/lighthouse-budget.mjs exclusions dist/telemetry/tooling-perf/lighthouse-scores.json) && onebudgetspec check scripts/perf/budgets.yaml --exclude-label host $exclusions --save-results {args.resultsFile}"
       }
     }
   }
