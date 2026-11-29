@@ -170,7 +170,7 @@
         "state": "loading",
         "viewport": "desktop"
       },
-      "hash": "f868fa78c7f4d136946a9207573df5887b79a5621e4ddcadea8076570381a3a9"
+      "hash": "b294940e072b80373f9b3bec843891f15d28807942cd8b5f0bd3bb42da723045"
     },
     {
       "name": "home-cards",
@@ -179,7 +179,7 @@
         "state": "loading",
         "viewport": "mobile"
       },
-      "hash": "da105777179d8b77adb74fc36ecaf4a03a958696715db040dfac38f9b2baf85b"
+      "hash": "2c3fd2c0d728684fb2f0688e5c0bea122976382a43ae11eeb11b9d1b725bf399"
     },
     {
       "name": "home-cards",
@@ -188,7 +188,7 @@
         "state": "loading",
         "viewport": "tablet"
       },
-      "hash": "3f1264202e886fc62167fa5ba2cd247488e21c7cf97a2396c28b203098f46a06"
+      "hash": "c09c5cae699e9b63def0b311d8b812f1fe30496f31dd0130b88cbd4187047f94"
     }
   ]
 }

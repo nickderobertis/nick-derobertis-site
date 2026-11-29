@@ -48,6 +48,22 @@ const scenarios = standardVisualScenarios({
       )
       .first()
       .waitFor({ state: "detached", timeout: 30_000 });
+    // A tall page's below-the-fold images are lazy, and the full-page shot
+    // only sometimes scrolls them into loading before it paints -- the story
+    // portrait was captured blank on one mobile run and painted on the next.
+    // Loading each image now and waiting for every one to decode takes that
+    // race out of the shot.
+    await page.evaluate(() => {
+      for (const image of document.images) image.loading = "eager";
+    });
+    await page.waitForFunction(
+      () =>
+        Array.from(document.images).every(
+          (image) => image.complete && image.naturalWidth > 0,
+        ),
+      undefined,
+      { timeout: 30_000 },
+    );
     if (state === "loading")
       for (const name of contentPanes)
         await page

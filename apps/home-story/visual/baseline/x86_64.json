@@ -62,7 +62,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "2e088c104e9853d5bf830b2357486ba3f455a312b7bf60cdd0325be582afb0ab"
+      "hash": "1dceaae17b675ebeb1814dc63c6e229551cc400b7e095b6e442b62d2c35b4b90"
     },
     {
       "name": "home-story",
@@ -170,7 +170,7 @@
         "state": "loading",
         "viewport": "desktop"
       },
-      "hash": "1199b92b524336cd92c3c20240ab9428c1f754614aee3cf1e4d71c1689d1a83a"
+      "hash": "bb84bfc679af4937134fcf0e27b70c5ca1a100e17dddce301cfd673c1239e8e6"
     },
     {
       "name": "home-story",
@@ -179,7 +179,7 @@
         "state": "loading",
         "viewport": "mobile"
       },
-      "hash": "aa9fc115edb99cf2a47158cdd63fc533ad9ba21aa7e03be0386312e7e57ca9c3"
+      "hash": "e37095d4923b1922e40ee19a66f8191258fbe6fb1d915eeaf7af477bd1da590f"
     },
     {
       "name": "home-story",
@@ -188,7 +188,7 @@
         "state": "loading",
         "viewport": "tablet"
       },
-      "hash": "80432d5308e12d86e05deffa6b39df198f55aef00ea83b117cb633a49339eb4b"
+      "hash": "079288671995b9f7f4a76fa83e9a8b26f0046b92d88ee62cf34e1529402d5a95"
     }
   ]
 }
