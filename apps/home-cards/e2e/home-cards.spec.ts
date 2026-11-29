@@ -94,23 +94,24 @@ for (const renderPath of paneRenderPaths(pane)) {
       // The hero icon's slot leads the card at the live site's large size,
       // up to 80x80 CSS px, and is decoration the heading already names.
       // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The card is located by its accessible name, but the slot is aria-hidden decoration with no role or text to select it by, so its size and place are read from layout rather than from the accessibility tree.
-      const slot = await article.evaluate((element) => {
+      const heading = await article
+        .getByRole("heading", { level: 2, name: card.title })
+        .boundingBox();
+      const { bottom, ...slot } = await article.evaluate((element) => {
         const icon = element.firstElementChild;
         const box = icon?.getBoundingClientRect();
-        const heading = element.querySelector("h2")?.getBoundingClientRect();
         return {
           width: box?.width,
           height: box?.height,
           hidden: icon?.getAttribute("aria-hidden"),
-          above: Boolean(box && heading && box.bottom <= heading.top),
+          bottom: box?.bottom,
         };
       });
-      expect(slot).toEqual({
-        width: 80,
-        height: 80,
-        hidden: "true",
-        above: true,
-      });
+      expect(slot).toEqual({ width: 80, height: 80, hidden: "true" });
+      // The slot sits above the card's heading.
+      expect(bottom).toBeLessThanOrEqual(
+        heading?.y ?? Number.NEGATIVE_INFINITY,
+      );
     }
   });
 

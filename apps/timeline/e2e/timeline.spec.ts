@@ -146,7 +146,7 @@ for (const renderPath of renderPaths) {
     await expect(filters).toHaveText(
       /^\s*Filters:\s*Employment\s*Education\s*$/,
     );
-    // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The legend is located by its accessible name; a glyph drawn by CSS generated content is in no text node, so only the legend's pseudo-elements can show whether one is there.
+    // llmlint: ignore-block[tests_mirror_real_usage, e2e_uses_accessible_selectors] The legend is located by its accessible name. A stray glyph drawn by CSS generated content is in no text node and on no element with a role, so the sweep has to visit every element inside the legend and read its ::before and ::after content, which no accessible locator expresses.
     const generated = await filters.evaluate((fieldset) =>
       [...fieldset.querySelectorAll("*")].flatMap((element) =>
         ["::before", "::after"]
@@ -154,6 +154,7 @@ for (const renderPath of renderPaths) {
           .filter((content) => content !== "none" && content !== "normal"),
       ),
     );
+    // llmlint: ignore-end[tests_mirror_real_usage, e2e_uses_accessible_selectors]
     expect(generated).toEqual([]);
   });
 

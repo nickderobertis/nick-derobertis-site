@@ -83,12 +83,14 @@ function region(page: Page) {
   return page.getByRole("region", { name: "Featured work" });
 }
 
-/** The image's own decoded bytes, read off the element the visitor sees. */
+/** The natural width and current source of the image the visitor sees. */
 async function decoded(image: Locator) {
+  // llmlint: ignore-block[tests_mirror_real_usage] Which responsive rendition the browser picked, and that it decoded, is what the imagery contract requires and is not visible as page text: naturalWidth and currentSrc are the only way to prove the optimized derivative is what a visitor downloads. The image itself is found by its alt text.
   return image.evaluate((element: HTMLImageElement) => ({
     naturalWidth: element.naturalWidth,
     currentSrc: element.currentSrc,
   }));
+  // llmlint: ignore-end[tests_mirror_real_usage]
 }
 
 for (const path of paneRenderPaths(carousel)) {

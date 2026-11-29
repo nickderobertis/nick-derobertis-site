@@ -53,7 +53,7 @@ for (const renderPath of paneRenderPaths(pane)) {
     const image = story.getByRole("img", { name: portrait });
     await image.scrollIntoViewIfNeeded();
     await expect(image).toBeVisible();
-    // llmlint: ignore[tests_mirror_real_usage] Whether an image decoded, and which file it decoded, is what naturalWidth and currentSrc report; the image is found by its alt text.
+    // llmlint: ignore-block[tests_mirror_real_usage] Which responsive rendition the browser picked, and that it decoded, is what the imagery contract requires and is not visible as page text: naturalWidth and currentSrc are the only way to prove the optimized derivative is what a visitor downloads. The image itself is found by its alt text.
     await expect
       .poll(() =>
         image.evaluate((element: HTMLImageElement) => element.naturalWidth),
@@ -64,5 +64,6 @@ for (const renderPath of paneRenderPaths(pane)) {
     ).toMatch(
       /\/nick-derobertis-site\/remotes\/home-story\/nick-derobertis-\d+\.[0-9a-f]+\.(?:avif|webp)$/,
     );
+    // llmlint: ignore-end[tests_mirror_real_usage]
   });
 }

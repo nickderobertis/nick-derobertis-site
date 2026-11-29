@@ -89,7 +89,7 @@ for (const renderPath of renderPaths) {
         const laurel = card.getByRole("img", { name: "Laurel wreath" });
         await laurel.scrollIntoViewIfNeeded();
         await expect(laurel).toBeVisible();
-        // llmlint: ignore[tests_mirror_real_usage] Whether an image decoded, and which file it decoded, is what naturalWidth and currentSrc report; the image is found by its alt text.
+        // llmlint: ignore-block[tests_mirror_real_usage] Which responsive rendition the browser picked, and that it decoded, is what the imagery contract requires and is not visible as page text: naturalWidth and currentSrc are the only way to prove the optimized derivative is what a visitor downloads. The image itself is found by its alt text.
         await expect
           .poll(() =>
             laurel.evaluate(
@@ -104,6 +104,7 @@ for (const renderPath of renderPaths) {
         ).toMatch(
           /\/nick-derobertis-site\/remotes\/awards\/laurel\.[0-9a-f]+\.svg$/,
         );
+        // llmlint: ignore-end[tests_mirror_real_usage]
       }
       // The live site's pane, award by award: its title, then its details.
       await expect(pane.getByRole("heading", { level: 3 })).toHaveText([
