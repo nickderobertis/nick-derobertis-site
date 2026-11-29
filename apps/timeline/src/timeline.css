@@ -49,7 +49,12 @@ body:has(.timeline-pane) {
   width: max-content;
 }
 .timeline-filters legend {
+  --icon-size: 1rem;
+
+  align-items: center;
+  display: flex;
   float: left;
+  gap: 0.4rem;
   padding: 0;
 }
 .timeline-filters label {
@@ -101,9 +106,14 @@ body:has(.timeline-pane) {
   padding: 0.4rem 0.8rem;
 }
 .timeline-icon {
+  --icon-size: 1.5rem;
+
+  display: grid;
   flex: none;
   height: 32px;
+  place-items: center;
   width: 32px;
+  color: var(--navy);
 }
 .timeline-organization-name {
   flex: 1;

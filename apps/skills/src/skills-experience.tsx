@@ -1,7 +1,11 @@
 import type { SkillTree } from "@site/data-access-skills";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
-import { Card, PageShell, SectionHeading } from "@site/design-system";
+import { Card, Icon, PageShell, SectionHeading } from "@site/design-system";
 import { useState } from "react";
+
+/** What the live site's info marker said about the skill levels. */
+const skillsInfo =
+  "The bars represent a self-evaluation of skill level from 1 to 5. For more information, such as relevant project experience, please contact me.";
 import { Chart } from "./chart";
 import { Dropdowns } from "./dropdowns";
 
@@ -47,6 +51,11 @@ export function SkillsExperience({ tree }: { tree: SkillTree }) {
           <button type="button" onClick={() => setView("dropdowns")}>
             View Dropdowns
           </button>
+          {/* The live site's info marker, with the note its tooltip carried:
+              named for a screen reader, and a hover title for a pointer. */}
+          <span className="skills-info" title={skillsInfo}>
+            <Icon name="fas fa-info-circle" label={skillsInfo} />
+          </span>
         </Card>
       </div>
       {view === "chart" ? <Chart tree={tree} /> : <Dropdowns tree={tree} />}

@@ -59,7 +59,7 @@ export const carouselStories = [
 
 export const areaCards = [
   {
-    icon: "⚙",
+    icon: "fas fa-cogs" as const,
     title: "Engineering",
     description:
       "Whether it is building an application, solving a data science problem, or finding the best way to teach a topic, I optimize my approach and usually build open-source tools along the way.",
@@ -67,7 +67,7 @@ export const areaCards = [
     linkLabel: "View Software",
   },
   {
-    icon: "◆",
+    icon: "fas fa-graduation-cap" as const,
     title: "Teaching",
     description:
       "I've taught multiple courses at multiple universities. Most recently, I taught Financial Modeling using Python and Excel at the University of Florida.",
@@ -75,7 +75,7 @@ export const areaCards = [
     linkLabel: "View Courses",
   },
   {
-    icon: "▥",
+    icon: "fas fa-chart-bar" as const,
     title: "Research",
     description:
       "I am an empirical researcher working in the finance field. My latest work focuses on central bank intervention in markets and cryptocurrency valuation.",

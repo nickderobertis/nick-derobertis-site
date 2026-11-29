@@ -1,8 +1,11 @@
-import { Marker } from "./marker";
+// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
+import { Icon } from "@site/design-system";
 
 /**
- * The biography itself, as the live site's story page told it. It is the
- * route's content, so it arrives in its own chunk beneath the cover.
+ * The biography itself, as the live site's story page told it, with its four
+ * headings marked by the live site's icons — decoration, so each stays out of
+ * the heading's accessible name. It is the route's content, so it arrives in
+ * its own chunk beneath the cover.
  */
 export default function Biography() {
   return (
@@ -21,7 +24,7 @@ export default function Biography() {
         <h2 id="philosophy">Philosophy</h2>
         <h3>
           Continuous Learning, Innovation, and Open Collaboration{" "}
-          <Marker>💡</Marker>
+          <Icon name="far fa-lightbulb" />
         </h3>
         <p>
           When taking on a project, I always try to learn something new and
@@ -37,7 +40,7 @@ export default function Biography() {
         </p>
 
         <h3>
-          Reproducible Research <Marker>♻</Marker>
+          Reproducible Research <Icon name="fas fa-recycle" />
         </h3>
         <p>
           Another reason for my focus on software and automation is because I
@@ -46,7 +49,7 @@ export default function Biography() {
         </p>
 
         <h4 className="bio-problem">
-          The Problem <Marker>▲</Marker>
+          The Problem <Icon name="fas fa-exclamation-triangle" />
         </h4>
         <p>
           Our studies often require complex manipulations of data for cleaning,
@@ -61,7 +64,7 @@ export default function Biography() {
         </p>
 
         <h4 className="bio-solution">
-          The Solution <Marker>✓</Marker>
+          The Solution <Icon name="far fa-check-circle" />
         </h4>
         <p>
           Automation, open source software, and version control are the keys to

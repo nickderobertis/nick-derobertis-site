@@ -45,3 +45,12 @@ test("reports a filter a visitor turns back on", () => {
 
   expect(props.onEducationChange).toHaveBeenCalledWith(true);
 });
+
+test("heads the filters with the live site's filter mark", () => {
+  renderFilters();
+
+  const legend = screen.getByText("Filters:");
+  expect(legend.querySelector("svg")).toHaveAttribute("data-icon", "filter");
+  expect(legend.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getByRole("group", { name: "Filters:" })).toBeInTheDocument();
+});

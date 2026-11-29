@@ -1,13 +1,15 @@
 import type { TimelineEntry } from "@site/data-access-timeline";
 import { timelineOrganization } from "@site/data-access-timeline";
+// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
+import { Icon } from "@site/design-system";
 import { TimelinePeriod } from "./timeline-period";
 
 /**
  * One organisation's row, carrying every spell served there. The name is
  * written twice — in full and abbreviated — so the phone layout can swap to the
- * short form in CSS without the row losing what it says. The empty 32x32 slot
- * beside it is held for an icon of the organisation's kind, so adding one later
- * does not narrow the name.
+ * short form in CSS without the row losing what it says. Beside it sits the
+ * live site's mark for the row's kind: a graduation cap for education and a
+ * building for employment, in a 32x32 slot.
  */
 export function TimelineRow({
   entries,
@@ -22,7 +24,15 @@ export function TimelineRow({
   return (
     <div className="timeline-row">
       <span className="timeline-organization">
-        <span className="timeline-icon" aria-hidden="true" />
+        <span className="timeline-icon" aria-hidden="true">
+          <Icon
+            name={
+              first.kind === "education"
+                ? "fas fa-graduation-cap"
+                : "far fa-building"
+            }
+          />
+        </span>
         <span className="timeline-organization-name timeline-wide">
           {timelineOrganization(first)}
         </span>

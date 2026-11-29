@@ -41,16 +41,22 @@ test("sends a reader to the open-source work the story credits", () => {
 test("announces the philosophy sub-headings without their decorative glyphs", () => {
   render(<Biography />);
 
-  // Every one of these carries a Marker, so an accessible name that still reads
-  // cleanly is what proves the glyphs stayed out of the accessibility tree.
+  // Every one of these carries the live site's icon, so an accessible name
+  // that still reads cleanly is what proves the icons stayed out of the
+  // accessibility tree.
+  const marked = [
+    ...screen.getAllByRole("heading", { level: 3 }),
+    ...screen.getAllByRole("heading", { level: 4 }),
+  ];
   expect(
-    screen
-      .getAllByRole("heading", { level: 3 })
-      .map((heading) => heading.textContent?.trim()),
-  ).toEqual([
-    "Continuous Learning, Innovation, and Open Collaboration 💡",
-    "Reproducible Research ♻",
-  ]);
+    marked.map((heading) => heading.querySelector("svg")?.dataset.icon),
+  ).toEqual(["lightbulb", "recycle", "circle-exclamation", "circle-check"]);
+  for (const heading of marked)
+    expect(heading.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  // The live site's warning triangle is the one glyph no view may draw.
+  expect(
+    document.querySelector('[data-icon="triangle-exclamation"]'),
+  ).toBeNull();
   expect(
     screen.getByRole("heading", {
       level: 3,
