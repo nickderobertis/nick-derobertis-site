@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -17,6 +17,16 @@ import { childEnvironment, nxVariables } from "./child-environment.mjs";
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
+// The command writes only inside the workspace, so its scratch output does too.
+const scratchRoot = path.join(workspace, "dist/telemetry/tooling-perf");
+
+function scratchFile() {
+  mkdirSync(scratchRoot, { recursive: true });
+  return path.join(
+    mkdtempSync(path.join(scratchRoot, "lighthouse-scores-")),
+    "scores.json",
+  );
+}
 const script = path.join(workspace, "scripts/perf/lighthouse-scores.mjs");
 const resultSchema = z.object({
   scope: z.object({ mode: z.string(), base: z.string(), head: z.string() }),
@@ -43,10 +53,7 @@ function measure(args: string[], env: Record<string, string> = {}) {
 
 describe("lighthouse-scores", () => {
   it("measures nothing for a range no route's build reaches, recording every route as unmeasured", () => {
-    const out = path.join(
-      mkdtempSync(path.join(tmpdir(), "lighthouse-scores-")),
-      "scores.json",
-    );
+    const out = scratchFile();
     const result = measure(["--out", out], {
       PERF_LIGHTHOUSE_BASE: "HEAD",
       PERF_LIGHTHOUSE_HEAD: "HEAD",
@@ -66,10 +73,7 @@ describe("lighthouse-scores", () => {
   });
 
   it("refuses fewer than three runs, writing nothing", () => {
-    const out = path.join(
-      mkdtempSync(path.join(tmpdir(), "lighthouse-scores-")),
-      "scores.json",
-    );
+    const out = scratchFile();
     const result = measure(["--out", out, "--runs", "2"]);
 
     expect(result.status).toBe(1);
@@ -91,5 +95,32 @@ describe("lighthouse-scores", () => {
     const noOut = measure([]);
     expect(noOut.status).toBe(1);
     expect(noOut.stderr).toContain("--out names the result file to write");
+  });
+
+  it("refuses an empty result or raw path, and one outside the workspace, writing nothing", () => {
+    const emptyOut = measure(["--out", ""]);
+    expect(emptyOut.status).toBe(1);
+    expect(emptyOut.stderr).toContain("--out must name a path");
+
+    const outside = path.join(
+      mkdtempSync(path.join(tmpdir(), "lighthouse-scores-")),
+      "scores.json",
+    );
+    const escaped = measure(["--out", outside]);
+    expect(escaped.status).toBe(1);
+    expect(escaped.stderr).toContain(
+      `--out must name a path inside the workspace ${workspace}`,
+    );
+    expect(existsSync(outside)).toBe(false);
+
+    const emptyRaw = measure(["--out", scratchFile(), "--raw-dir", " "]);
+    expect(emptyRaw.status).toBe(1);
+    expect(emptyRaw.stderr).toContain("--raw-dir must name a path");
+
+    const rawOutside = measure(["--out", scratchFile(), "--raw-dir", "../raw"]);
+    expect(rawOutside.status).toBe(1);
+    expect(rawOutside.stderr).toContain(
+      "--raw-dir must name a path inside the workspace",
+    );
   });
 });

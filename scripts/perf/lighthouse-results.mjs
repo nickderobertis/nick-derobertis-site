@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { siteRoutes } from "./lighthouse-routes.mjs";
 
 /**
  * The result file tooling-perf:lighthouse writes and its budgets read: each
@@ -16,6 +17,10 @@ export const categories = [
 ];
 export const presets = ["mobile", "desktop"];
 export const minimumRuns = 3;
+
+// Each unmeasured route becomes an `--exclude-label` argument, so only the
+// shell's own route paths are accepted.
+const shellRoute = z.enum(siteRoutes().map(({ path: route }) => route));
 
 /** The label every budget of one route carries, so its exclusion skips them. */
 export function routeLabel(route) {
@@ -53,7 +58,7 @@ export const resultsSchema = z
       z.string(),
       z.object(Object.fromEntries(presets.map((p) => [p, presetResult]))),
     ),
-    unmeasuredRoutes: z.array(z.string()),
+    unmeasuredRoutes: z.array(shellRoute),
     wallSeconds: z.number().nonnegative(),
   })
   .superRefine((results, context) => {

@@ -256,6 +256,18 @@ describe("lighthouse category budgets", () => {
     );
   });
 
+  it("refuses an unmeasured route the shell does not declare", () => {
+    const { status, stderr } = check(
+      budgetTree({
+        ...results(["/research"]),
+        unmeasuredRoutes: ["--exclude-label host"],
+      }),
+    );
+
+    expect(status).not.toBe(0);
+    expect(stderr).toContain(`${resultsPath} is missing or invalid`);
+  });
+
   it("fails with the next step when no result file was written", () => {
     const { status, stderr } = check(budgetTree(undefined));
 

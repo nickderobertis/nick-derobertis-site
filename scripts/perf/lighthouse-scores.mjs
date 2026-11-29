@@ -40,14 +40,31 @@ const revision = z
   });
 const runsArgument = z.coerce.number().int().min(minimumRuns);
 
+/** A path the command writes to: named, and inside the workspace. */
+function workspacePath(name, value) {
+  if (value.trim() === "") throw new Error(`${name} must name a path`);
+  const resolved = path.resolve(value);
+  const relative = path.relative(workspace, resolved);
+  if (
+    relative === "" ||
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  )
+    throw new Error(
+      `${name} must name a path inside the workspace ${workspace}, not ${resolved}`,
+    );
+  return resolved;
+}
+
 function parseArgs(values) {
   const options = { runs: minimumRuns };
   for (let index = 0; index < values.length; index += 2) {
     const [name, value] = [values[index], values[index + 1]];
     if (value === undefined) throw new Error(`${name} requires a value`);
-    if (name === "--out") options.out = path.resolve(value);
+    if (name === "--out") options.out = workspacePath(name, value);
     else if (name === "--runs") options.runs = runsArgument.parse(value);
-    else if (name === "--raw-dir") options.rawDir = path.resolve(value);
+    else if (name === "--raw-dir") options.rawDir = workspacePath(name, value);
     else throw new Error(`unknown argument ${name}`);
   }
   if (!options.out) throw new Error("--out names the result file to write");
@@ -97,7 +114,7 @@ async function startSite() {
   }
   child.kill("SIGTERM");
   throw new Error(
-    `the composed site did not serve at ${url}; build it with bun x nx run shell:prerender`,
+    `the composed site did not serve at ${url}; build it with just prerender`,
   );
 }
 
