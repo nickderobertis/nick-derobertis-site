@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunkawards=self.rspackChunkawards||[]).push([[768],{4707(a,s,e){e.r(s);var r=e(7462),n=e(1745);e.d(s,{},{default:function(){return(0,r.jsx)(n.Skeleton,{"aria-busy":"true",className:"skeleton-awards",label:"Loading awards",children:(0,r.jsx)("div",{className:"skeleton-grid",children:[1,2,3].map(function(a){return(0,r.jsx)("i",{},a)})})})}})}}]);
