@@ -112,12 +112,23 @@ const telemetryDir = z
       "PERF_TELEMETRY_DIR is unset; run the audit through just e2e-project tooling-perf",
   })
   .min(1)
+  .transform((value) => path.resolve(workspace, value))
+  .refine(
+    (directory) => {
+      const relative = path.relative(workspace, directory);
+      return (
+        relative !== "" &&
+        !relative.startsWith("..") &&
+        !path.isAbsolute(relative)
+      );
+    },
+    {
+      message:
+        "PERF_TELEMETRY_DIR must resolve to a directory inside the workspace",
+    },
+  )
   .parse(process.env.PERF_TELEMETRY_DIR);
-const imageTelemetry = path.join(
-  workspace,
-  telemetryDir,
-  "route-image-bytes.json",
-);
+const imageTelemetry = path.join(telemetryDir, "route-image-bytes.json");
 const lighthouseImagesSchema = z.object({
   audits: z.object({
     "resource-summary": z.object({
@@ -134,7 +145,14 @@ const lighthouseImagesSchema = z.object({
     "network-requests": z.object({
       details: z.object({
         items: z.array(
-          z.object({ url: z.string(), resourceType: z.string().optional() }),
+          z.object({
+            // Parsed here, so only a URL that resolves reaches the filter and
+            // the telemetry; a data: URI parses too, and is filtered below.
+            url: z.string().refine((value) => URL.canParse(value), {
+              message: "Lighthouse listed a request whose url does not parse",
+            }),
+            resourceType: z.string().optional(),
+          }),
         ),
       }),
     }),
@@ -509,6 +527,7 @@ describe("performance audit real-browser e2e CLI", () => {
     expect(malformed.stderr).toContain("fixture new-home-1.json is invalid");
   }, 1_200_000);
 
+  // llmlint: ignore[budgets_reuse_gate_telemetry] The budget's measure is Lighthouse's image resource-summary rows under its desktop preset (1350x940, DPR 1), summed over a navigation and a timespan step; the shell's image-provenance journey runs in Playwright at its own viewports without Lighthouse, so it cannot produce that figure, and this audit's suite is the gate that already runs Lighthouse over the composed site.
   it("measures every image each route shows through a Lighthouse user flow", async () => {
     const url = await startLocalSite();
     await writeImageTelemetry(url);
