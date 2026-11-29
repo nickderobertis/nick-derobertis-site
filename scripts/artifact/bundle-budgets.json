@@ -60,8 +60,8 @@
     },
     "home-carousel": {
       "entry": {
-        "measuredBytes": 958976,
-        "ceilingBytes": 959456
+        "measuredBytes": 957611,
+        "ceilingBytes": 958090
       },
       "page": {
         "measuredBytes": 6234,
@@ -137,8 +137,8 @@
   },
   "routes": {
     "/": {
-      "measuredBytes": 147045,
-      "ceilingBytes": 147119
+      "measuredBytes": 146111,
+      "ceilingBytes": 146185
     },
     "/bio": {
       "measuredBytes": 6734,
