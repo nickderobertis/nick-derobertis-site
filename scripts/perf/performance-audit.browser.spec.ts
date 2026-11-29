@@ -106,7 +106,7 @@ const findingsSchema = z.object({
 // against a threshold here: the budget owns that. The directory is the e2e
 // target's `telemetryDir` option, which the target also declares as its Nx
 // output, passed in as PERF_TELEMETRY_DIR so the two cannot drift apart.
-const telemetryDir = z
+const telemetryDirSchema = z
   .string({
     message:
       "PERF_TELEMETRY_DIR is unset; run the audit through just e2e-project tooling-perf",
@@ -126,8 +126,8 @@ const telemetryDir = z
       message:
         "PERF_TELEMETRY_DIR must resolve to a directory inside the workspace",
     },
-  )
-  .parse(process.env.PERF_TELEMETRY_DIR);
+  );
+const telemetryDir = telemetryDirSchema.parse(process.env.PERF_TELEMETRY_DIR);
 const imageTelemetry = path.join(telemetryDir, "route-image-bytes.json");
 const lighthouseImagesSchema = z.object({
   audits: z.object({
@@ -332,9 +332,17 @@ async function measureRouteImages(page: Page, url: string, home: boolean) {
   await readToTheEnd(page);
   await flow.endTimespan();
   const { steps } = await flow.createFlowResult();
-  return steps.reduce<RouteImages>(
-    (total, step) => {
-      const { audits } = lighthouseImagesSchema.parse(step.lhr);
+  return steps.map((step) => step.lhr);
+}
+
+/**
+ * One route's image totals over its flow's step reports, each parsed at the
+ * schema boundary, so a malformed report is refused rather than recorded.
+ */
+function routeImages(reports: readonly unknown[]) {
+  return reports.reduce<RouteImages>(
+    (total, report) => {
+      const { audits } = lighthouseImagesSchema.parse(report);
       const images = audits["resource-summary"].details.items.find(
         (item) => item.resourceType === "image",
       );
@@ -358,12 +366,33 @@ async function measureRouteImages(page: Page, url: string, home: boolean) {
   );
 }
 
+/**
+ * Writes each route's image totals to `file`, parsing every report first, so
+ * a refused report leaves no telemetry behind.
+ */
+function saveImageTelemetry(
+  file: string,
+  reportsByRoute: Readonly<Record<string, readonly unknown[]>>,
+) {
+  const routes = Object.fromEntries(
+    Object.entries(reportsByRoute).map(([route, reports]) => [
+      route,
+      routeImages(reports),
+    ]),
+  );
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(
+    file,
+    `${JSON.stringify({ schemaVersion: 1, routes }, null, 2)}\n`,
+  );
+}
+
 async function writeImageTelemetry(baseUrl: string) {
   const browser = await puppeteer.launch({
     executablePath: chromium.executablePath(),
     args: ["--no-sandbox"],
   });
-  const measured: Record<string, RouteImages> = {};
+  const measured: Record<string, unknown[]> = {};
   try {
     // llmlint: ignore[changed_behavior_has_e2e] The budget holds the image bytes a visitor downloads, and visitors only load the host-composed routes in their content state: standalone remote documents are development entry points no visitor receives, and the loading, empty and error states download a subset of the content state's images, so the happy host-composed route is the upper bound the budget must hold.
     for (const route of shellRoutePaths) {
@@ -378,11 +407,7 @@ async function writeImageTelemetry(baseUrl: string) {
   } finally {
     await browser.close();
   }
-  mkdirSync(path.dirname(imageTelemetry), { recursive: true });
-  writeFileSync(
-    imageTelemetry,
-    `${JSON.stringify({ schemaVersion: 1, routes: measured }, null, 2)}\n`,
-  );
+  saveImageTelemetry(imageTelemetry, measured);
 }
 
 async function startLocalSite() {
@@ -567,6 +592,65 @@ describe("performance audit real-browser e2e CLI", () => {
     expect(unrecordedImages(fixture)).toEqual([
       `/software recorded no derivative of apps/software's ${dropped.name}`,
     ]);
+  });
+
+  it("keeps image telemetry inside the workspace, refusing a directory that escapes it", () => {
+    expect(telemetryDirSchema.parse("dist/telemetry/tooling-perf")).toBe(
+      path.join(workspace, "dist/telemetry/tooling-perf"),
+    );
+    for (const escaping of ["../outside", path.join(tmpdir(), "perf"), "."]) {
+      const result = telemetryDirSchema.safeParse(escaping);
+      expect(result.success, escaping).toBe(false);
+      expect(result.error?.issues.map(({ message }) => message)).toEqual([
+        "PERF_TELEMETRY_DIR must resolve to a directory inside the workspace",
+      ]);
+    }
+  });
+
+  it("records only Lighthouse requests whose url parses, writing nothing otherwise", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "perf-telemetry."));
+    directories.push(directory);
+    const banner = "http://127.0.0.1:4000/nick-derobertis-site/banner.avif";
+    const report = (url: string) => ({
+      audits: {
+        "resource-summary": {
+          details: {
+            items: [
+              { resourceType: "image", transferSize: 512, requestCount: 1 },
+            ],
+          },
+        },
+        "network-requests": {
+          details: {
+            items: [
+              { url, resourceType: "Image" },
+              {
+                url: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+                resourceType: "Image",
+              },
+              { url: "http://127.0.0.1:4000/app.js", resourceType: "Script" },
+            ],
+          },
+        },
+      },
+    });
+
+    const accepted = path.join(directory, "accepted/route-image-bytes.json");
+    saveImageTelemetry(accepted, { "/": [report(banner), report(banner)] });
+    expect(
+      imageTelemetrySchema.parse(JSON.parse(readFileSync(accepted, "utf8"))),
+    ).toEqual({
+      schemaVersion: 1,
+      routes: {
+        "/": { transferBytes: 1024, requestCount: 2, urls: [banner, banner] },
+      },
+    });
+
+    const refused = path.join(directory, "refused/route-image-bytes.json");
+    expect(() =>
+      saveImageTelemetry(refused, { "/": [report("not a url")] }),
+    ).toThrow("Lighthouse listed a request whose url does not parse");
+    expect(existsSync(refused)).toBe(false);
   });
 
   it("reports actionable browser startup failure through the real CLI", async () => {
