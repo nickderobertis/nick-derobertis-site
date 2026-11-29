@@ -6,7 +6,6 @@ export {
   type RefusedValues,
   readPageSnapshot,
   refusedContactValues,
-  siteContactSources,
 } from "./contact-privacy.ts";
 export { homePaneJourneys, paneRenderPaths } from "./home-panes.ts";
 export {
@@ -16,10 +15,12 @@ export {
 } from "./hydration.ts";
 export { remoteOwnershipTests } from "./ownership.ts";
 export {
+  type ContrastExclusion,
   contrastViolations,
   lookViewports,
   offTokenStyles,
   privacyProblems,
+  type StandaloneLookOptions,
   standaloneLookTests,
 } from "./shared-look.ts";
 export {

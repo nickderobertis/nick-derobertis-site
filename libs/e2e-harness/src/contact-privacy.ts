@@ -16,22 +16,17 @@ export interface RefusedValues {
   phones: readonly string[];
 }
 
-/** Where the site's contact details could be recorded. */
+/**
+ * Where the site's contact details could be recorded. Each caller names the
+ * directories of the project data it renders, so the harness holds no table
+ * of another project's paths.
+ */
 export interface ContactSources {
   /** Directories whose JSON files hold the vendored CV data. */
   cvData: readonly string[];
   /** Directories whose TypeScript files hold the site's own content. */
   siteContent: readonly string[];
 }
-
-export const siteContactSources: ContactSources = {
-  cvData: ["libs/data-access-core/vendor/codegen"],
-  siteContent: [
-    "libs/data-access-home/src",
-    "libs/data-access-core/src",
-    "libs/layout/src",
-  ],
-};
 
 // A field names a phone or an address line by its key. An email address is a
 // contact link the site offers, and a course's office location is a room on a

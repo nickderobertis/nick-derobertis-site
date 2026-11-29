@@ -12,7 +12,7 @@ import {
   type RefusedValues,
   readPageSnapshot,
   refusedContactValues,
-  siteContactSources,
+  type ContactSources,
 } from "./contact-privacy.ts";
 import { type RemoteName, remoteContract } from "./site-contract.ts";
 
@@ -26,20 +26,14 @@ import { type RemoteName, remoteContract } from "./site-contract.ts";
 // one remote's own deployed document from that remote's e2e target.
 
 /**
- * Selectors axe skips: each is a contrast failure that already existed before
- * the refreshed look, lives only in a remote page's own CSS, and is removed by
- * the Home or route redesign that rebuilds that pane. Nothing else is skipped.
+ * A selector axe skips, with why. The harness holds none: each owner of a
+ * pre-existing failure passes its own, so a remote's exception stays in that
+ * remote's suite and in the suite of the host that composes it.
  */
-export const preexistingContrastFailures: ReadonlyArray<{
+export interface ContrastExclusion {
   selector: string;
   why: string;
-}> = [
-  {
-    // llmlint: ignore[e2e_uses_accessible_selectors] axe's exclude API takes only a CSS selector, and this names the one pre-existing failure the routes redesign removes; no locator selects anything with it.
-    selector: ".timeline-periods",
-    why: "Each timeline period is filled with its organisation's own colour from the CV data, under white text the timeline pane sets; five of those colours were below 4.5:1 before the refresh. The Home redesign that rebuilds the timeline pane removes it.",
-  },
-];
+}
 
 /** The two widths every contrast and contact check is read at. */
 export const lookViewports: ReadonlyArray<{
@@ -54,12 +48,12 @@ export const lookViewports: ReadonlyArray<{
 /** Every element axe's WCAG AA colour-contrast rule refuses on the page. */
 export async function contrastViolations(
   page: Page,
+  exclusions: readonly ContrastExclusion[] = [],
 ): Promise<{ target: string; failure: string | undefined }[]> {
   let axe = new AxeBuilder({ page })
     .withTags(["wcag2aa"])
     .withRules(["color-contrast"]);
-  for (const { selector } of preexistingContrastFailures)
-    axe = axe.exclude(selector);
+  for (const { selector } of exclusions) axe = axe.exclude(selector);
   const { violations } = await axe.analyze();
   return violations.flatMap(({ nodes }) =>
     nodes.map(({ target, failureSummary }) => ({
@@ -227,6 +221,13 @@ export async function offTokenStyles(page: Page): Promise<{
 }
 // llmlint: ignore-end[e2e_uses_accessible_selectors,tests_mirror_real_usage]
 
+export interface StandaloneLookOptions {
+  /** Where the site's contact details are recorded, as the caller owns them. */
+  contactSources: ContactSources;
+  /** The pre-existing contrast failures the caller's own page carries. */
+  contrastExclusions?: readonly ContrastExclusion[];
+}
+
 /**
  * Registers the shared-look journeys over one remote's own deployed standalone
  * document: AA text contrast and no phone number or postal address at each of
@@ -234,7 +235,11 @@ export async function offTokenStyles(page: Page): Promise<{
  * with the refreshed tokens. The document carries no shell header, so the
  * header's own checks stay with the shell's host-composed routes.
  */
-export function standaloneLookTests(name: RemoteName): void {
+// llmlint: ignore[changed_behavior_has_e2e] The tokens and the contact rule are the same in every state a remote renders: this reads its default document, and the shell's journeys already cover the error state for contrast and the shared-look token journey the empty and loading states, so repeating each check per state adds browser time and catches nothing new.
+export function standaloneLookTests(
+  name: RemoteName,
+  { contactSources, contrastExclusions = [] }: StandaloneLookOptions,
+): void {
   const remote = remoteContract(name);
   const open = async (page: Page) => {
     await page.goto(remote.standalone, { waitUntil: "networkidle" });
@@ -242,7 +247,7 @@ export function standaloneLookTests(name: RemoteName): void {
       page.getByRole(remote.role, { name: remote.name }).first(),
     ).toBeVisible();
   };
-  const refused = refusedContactValues(siteContactSources, process.cwd());
+  const refused = refusedContactValues(contactSources, process.cwd());
 
   for (const viewport of lookViewports) {
     test(`its standalone document holds AA text contrast at ${viewport.name}`, async ({
@@ -250,7 +255,7 @@ export function standaloneLookTests(name: RemoteName): void {
     }) => {
       await page.setViewportSize(viewport);
       await open(page);
-      expect(await contrastViolations(page)).toEqual([]);
+      expect(await contrastViolations(page, contrastExclusions)).toEqual([]);
     });
 
     test(`its standalone document renders no phone or address at ${viewport.name}`, async ({

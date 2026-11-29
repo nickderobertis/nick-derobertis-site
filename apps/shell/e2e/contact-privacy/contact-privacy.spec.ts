@@ -3,7 +3,6 @@ import {
   lookViewports,
   privacyProblems,
   refusedContactValues,
-  siteContactSources,
   siteRoutes,
 } from "@site/e2e-harness";
 import { expectOnlyOfferedContactLinks } from "./audit";
@@ -20,9 +19,22 @@ import { expectOnlyOfferedContactLinks } from "./audit";
 
 const routes = siteRoutes();
 
-const refused = refusedContactValues(siteContactSources, process.cwd());
+const refused = refusedContactValues(
+  {
+    // The vendored CV data, and the site's own content the header, footer and
+    // Home panes render.
+    cvData: ["libs/data-access-core/vendor/codegen"],
+    siteContent: [
+      "libs/data-access-home/src",
+      "libs/data-access-core/src",
+      "libs/layout/src",
+    ],
+  },
+  process.cwd(),
+);
 
 for (const viewport of lookViewports) {
+  // llmlint: ignore[changed_behavior_has_e2e] The header and footer this reads are the same in every route state, and the shared-look token journey already drives each route's empty, loading and error states; repeating the contact audit per state adds browser time and catches nothing new.
   for (const route of routes)
     test(`/${route.path} host-composed at ${viewport.name} offers only Email, LinkedIn and GitHub and no phone or address`, async ({
       page,
