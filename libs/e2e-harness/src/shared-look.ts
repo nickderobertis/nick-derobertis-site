@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { primitiveClasses } from "@site/design-system/classes";
 import {
   designTokens,
   onDarkTokens,
@@ -75,17 +76,32 @@ export async function privacyProblems(
   return privacyProblemsIn(await page.evaluate(readPageSnapshot), refused);
 }
 
-/** The elements a primitive or the header renders, by the class it publishes. */
+const {
+  PageShell,
+  SectionHeading,
+  SectionTitle,
+  Card,
+  ActionLink,
+  Skeleton,
+  PaneState,
+} = primitiveClasses;
+
+/**
+ * The elements a primitive or the header renders, by the class it publishes.
+ * Each primitive's class is the one @site/design-system renders it with; the
+ * header's are the layout's, which this shared library cannot import, so the
+ * shell's journey asserts the header and its links are found on every route.
+ */
 const painted: Readonly<Record<string, string>> = {
   header: ".site-header",
   "header link": ".site-header :is(.nav-link, .contact-link)",
-  PageShell: ".pane",
-  SectionHeading: ".section-heading",
-  "SectionHeading title": ".section-heading > .section-title",
-  Card: ".card",
-  ActionLink: ".action",
-  Skeleton: ".remote-skeleton",
-  PaneState: ".pane-state",
+  PageShell: `.${PageShell}`,
+  SectionHeading: `.${SectionHeading}`,
+  "SectionHeading title": `.${SectionHeading} > .${SectionTitle}`,
+  Card: `.${Card}`,
+  ActionLink: `.${ActionLink}`,
+  Skeleton: `.${Skeleton}`,
+  PaneState: `.${PaneState}`,
 };
 
 const colourTokens = [
@@ -105,9 +121,38 @@ export async function offTokenStyles(page: Page): Promise<{
   tokens: Record<string, { page: string; refreshed: string }>;
   findings: Finding[];
   counts: Record<string, number>;
+  unstyled: string[];
 }> {
   return page.evaluate(
-    ({ painted, names, colourTokens, fontTokens, sizeTokens, radii }) => {
+    ({
+      painted,
+      names,
+      colourTokens,
+      fontTokens,
+      sizeTokens,
+      radii,
+      classes,
+    }) => {
+      // Every class the primitives render with is one the page's stylesheets
+      // style, so a class renamed on one side only is reported here instead of
+      // its primitive going unfound and so unchecked.
+      const selectors: string[] = [];
+      const collect = (rules: CSSRuleList) => {
+        for (const rule of rules) {
+          if (rule instanceof CSSStyleRule) selectors.push(rule.selectorText);
+          if ("cssRules" in rule) collect((rule as CSSGroupingRule).cssRules);
+        }
+      };
+      for (const sheet of document.styleSheets) collect(sheet.cssRules);
+      const unstyled = Object.entries(classes)
+        .filter(
+          ([, name]) =>
+            !selectors.some((selector) =>
+              new RegExp(`\\.${name}(?![\\w-])`).test(selector),
+            ),
+        )
+        .map(([primitive, name]) => `${primitive} (.${name})`);
+
       // Each token's resolved value, read off a probe the way an element using
       // it would compute it.
       const probe = document.createElement("div");
@@ -207,10 +252,11 @@ export async function offTokenStyles(page: Page): Promise<{
             off("corner radius", style.borderTopLeftRadius);
         }
       }
-      return { tokens, findings, counts };
+      return { tokens, findings, counts, unstyled };
     },
     {
       painted,
+      classes: primitiveClasses,
       names: designTokens,
       colourTokens,
       fontTokens,
@@ -274,10 +320,11 @@ export function standaloneLookTests(
     page,
   }) => {
     await open(page);
-    const { tokens, findings } = await offTokenStyles(page);
+    const { tokens, findings, unstyled } = await offTokenStyles(page);
     for (const [token, { page: resolved, refreshed }] of Object.entries(tokens))
       expect(resolved, token).toBe(refreshed);
     expect(Object.keys(tokens)).toEqual(Object.keys(designTokens));
+    expect(unstyled).toEqual([]);
     expect(findings.map(({ problem }) => problem)).toEqual([]);
   });
 }

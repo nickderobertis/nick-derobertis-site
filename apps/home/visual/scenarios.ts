@@ -1,5 +1,8 @@
+import { primitiveClasses } from "@site/design-system/classes";
+import { remoteContract } from "@site/e2e-harness";
 import type { VisualScenario, VisualSuite } from "@site/visual-harness";
 import { standardVisualScenarios } from "@site/visual-harness/scenarios";
+import { homeSkeletonClass } from "../src/skeleton-class.ts";
 
 const states: ReadonlyArray<string> = ["empty", "loading", "error"];
 // Under `loading` the carousel, cards, story and contact panes render their
@@ -8,8 +11,13 @@ const states: ReadonlyArray<string> = ["empty", "loading", "error"];
 // their code lands. Those two landing is the only race left, and it moved the
 // shot: the timeline's min-content widens Home's one grid column past a tablet
 // viewport, so the carousel skeleton was captured 768 or 788 CSS px wide from
-// run to run. The loading shot therefore waits for both skeletons to go.
-const contentPaneSkeletons = ".skeleton-timeline, .skeleton-skills";
+// run to run. The loading shot therefore waits for both panes' headings, each
+// named by the site contract the panes' own journeys hold them to: a heading
+// that is renamed or never lands times the wait out instead of the shot being
+// taken mid-race.
+const contentPanes = (["timeline", "skills"] as const).map(
+  (name) => remoteContract(name).name,
+);
 const scenarios = standardVisualScenarios({
   states,
   query: (state) => `?state=${state}`,
@@ -32,14 +40,18 @@ const scenarios = standardVisualScenarios({
   // the other panes' skeletons are the subject there.
   prepare: async (page, state) => {
     await page
-      .locator(state === "loading" ? ".skeleton-home" : ".remote-skeleton")
+      .locator(
+        state === "loading"
+          ? `.${homeSkeletonClass}`
+          : `.${primitiveClasses.Skeleton}`,
+      )
       .first()
       .waitFor({ state: "detached", timeout: 30_000 });
     if (state === "loading")
-      await page
-        .locator(contentPaneSkeletons)
-        .first()
-        .waitFor({ state: "detached", timeout: 30_000 });
+      for (const name of contentPanes)
+        await page
+          .getByRole("heading", { name, exact: true })
+          .waitFor({ state: "visible", timeout: 30_000 });
   },
 });
 

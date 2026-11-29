@@ -1,6 +1,7 @@
 import { createElement, type HTMLAttributes } from "react";
 import { classNames } from "./class-names";
 import { elementProps } from "./element-props";
+import { primitiveClasses } from "./primitive-classes";
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
   /**
@@ -22,6 +23,6 @@ export function Card(props: CardProps) {
   const { as = "article", className } = props;
   return createElement(
     as,
-    elementProps(props, own, classNames("card", className)),
+    elementProps(props, own, classNames(primitiveClasses.Card, className)),
   );
 }

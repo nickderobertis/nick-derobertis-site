@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
-    "./tokens": "./src/tokens.ts"
+    "./tokens": "./src/tokens.ts",
+    "./classes": "./src/primitive-classes.ts"
   },
   "dependencies": {
     "@site/testing": "workspace:*"

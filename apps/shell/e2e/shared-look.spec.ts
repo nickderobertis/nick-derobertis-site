@@ -50,12 +50,13 @@ for (const route of routes)
         await expect(
           page.getByText(routeErrorViews[route.path].text).first(),
         ).toBeVisible();
-      const { tokens, findings, counts } = await offTokenStyles(page);
+      const { tokens, findings, counts, unstyled } = await offTokenStyles(page);
       for (const [token, { page: resolved, refreshed }] of Object.entries(
         tokens,
       ))
         expect(resolved, token).toBe(refreshed);
       expect(Object.keys(tokens)).toEqual(Object.keys(designTokens));
+      expect(unstyled).toEqual([]);
       expect(counts.header).toBe(1);
       expect(counts["header link"]).toBeGreaterThan(0);
       if (state.name === "happy") expect(counts.PageShell).toBeGreaterThan(0);

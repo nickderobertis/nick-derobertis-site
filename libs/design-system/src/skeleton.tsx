@@ -1,6 +1,7 @@
 import { createElement, type HTMLAttributes } from "react";
 import { classNames } from "./class-names";
 import { elementProps } from "./element-props";
+import { primitiveClasses } from "./primitive-classes";
 
 export interface SkeletonProps extends HTMLAttributes<HTMLElement> {
   /** The element the skeleton renders, matching the pane it stands in for. */
@@ -22,7 +23,7 @@ export function Skeleton(props: SkeletonProps) {
   const attributes = elementProps(
     props,
     own,
-    classNames("remote-skeleton", className),
+    classNames(primitiveClasses.Skeleton, className),
   );
   attributes.role = "status";
   attributes["aria-label"] = label;

@@ -1,6 +1,7 @@
 import { createElement, type HTMLAttributes } from "react";
 import { classNames } from "./class-names";
 import { elementProps } from "./element-props";
+import { primitiveClasses } from "./primitive-classes";
 
 export type PaneStateProps = HTMLAttributes<HTMLElement>;
 
@@ -15,6 +16,10 @@ const own = ["className"];
 export function PaneState(props: PaneStateProps) {
   return createElement(
     "output",
-    elementProps(props, own, classNames("pane-state", props.className)),
+    elementProps(
+      props,
+      own,
+      classNames(primitiveClasses.PaneState, props.className),
+    ),
   );
 }
