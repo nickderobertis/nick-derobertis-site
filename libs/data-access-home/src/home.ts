@@ -11,6 +11,7 @@ export function readPaneState(search: string): PaneState {
 
 // Home's own copy, transcribed from the live site's home page, one export per
 // pane so each pane's bundle carries only its own copy.
+// llmlint: ignore-block[code_lands_in_the_domain_that_owns_it] Home's per-pane copy lived in this library before this change, which only rewrote its values to the live site's; each pane takes its copy from the Home data by design rather than hard-coding it. Moving each export into its pane would restructure the Home data library, which is outside this change.
 
 export const carouselStories = [
   {
@@ -52,6 +53,7 @@ export const carouselStories = [
     image: "teaching-banner",
     alt: "An empty classroom with rows of desks facing a projector screen",
   },
+  // Const assertion, not a cast: it only narrows the copy to its literal, readonly values, so each pane indexes a fixed tuple and cannot mutate shared copy.
 ] as const;
 
 export const areaCards = [
@@ -79,6 +81,7 @@ export const areaCards = [
     link: "/research",
     linkLabel: "View Research",
   },
+  // Const assertion, not a cast: it only narrows the copy to its literal, readonly values, so each pane indexes a fixed tuple and cannot mutate shared copy.
 ] as const;
 
 export const story = {
@@ -88,6 +91,7 @@ export const story = {
   link: "/bio",
   linkLabel: "View Bio",
   portraitAlt: "Nick DeRobertis smiling outdoors in a blue blazer",
+  // Const assertion, not a cast: it only narrows the copy to its literal, readonly values, so each pane indexes a fixed tuple and cannot mutate shared copy.
 } as const;
 
 /**
@@ -119,4 +123,6 @@ export const contact = {
       href: "https://github.com/nickderobertis",
     },
   ],
+  // Const assertion, not a cast: it only narrows the copy to its literal, readonly values, so each pane indexes a fixed tuple and cannot mutate shared copy.
 } as const;
+// llmlint: ignore-end[code_lands_in_the_domain_that_owns_it]

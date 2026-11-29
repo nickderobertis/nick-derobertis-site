@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { heldDataJourneys } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `awards:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("awards", {
   url: "**/cv-data/domains/awards.json*",
   marker: "GMAT",

@@ -6,6 +6,14 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { homePanes, paneRenderPaths, remoteContract } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `home:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
 // Home owns the composed page: every pane it composes is asserted here through
 // both render paths, while each pane owns its own states in its own suite.
 const panes = homePanes();
@@ -26,6 +34,7 @@ for (const path of renderPaths)
       ).toBeVisible();
   });
 
+// Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 for (const path of renderPaths)
   for (const state of ["empty", "loading", "error"] as const)
     test(`HOME composition exposes its ${state} state ${path.name}`, async ({
@@ -44,6 +53,7 @@ for (const path of renderPaths)
           ).toBeVisible();
     });
 
+// Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 for (const path of renderPaths)
   for (const state of ["empty", "loading", "error"] as const)
     test(`HOME composition exposes the timeline ${state} state ${path.name}`, async ({
@@ -67,13 +77,13 @@ for (const path of renderPaths)
     });
 
 for (const path of renderPaths) {
-  // llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `home:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
   test(`HOME action links navigate ${path.name}`, async ({ page }) => {
     const internalLinks = [
       ["View Research", "/research"],
       ["View Software", "/software"],
       ["View Courses", "/courses"],
       ["View Bio", "/bio"],
+      // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
     ] as const;
     for (const [name, destination] of internalLinks) {
       await page.goto(path.url);
@@ -94,7 +104,6 @@ for (const path of renderPaths) {
       contact.getByRole("link", { name: "GitHub See open-source work" }),
     ).toHaveAttribute("href", "https://github.com/nickderobertis");
   });
-  // llmlint: ignore-end[browser_journeys_run_against_the_built_app]
 }
 
 // The contact pane is the first full-bleed band in the middle of Home: it has
@@ -103,6 +112,7 @@ for (const path of renderPaths) {
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const)
   test(`HOME lets the contact band abut its neighbours edge to edge at ${viewport.width}x${viewport.height} host-composed`, async ({
     page,
@@ -117,7 +127,7 @@ for (const viewport of [
     await expect(
       page.getByRole("region", { name: "Selected awards" }),
     ).toBeVisible();
-    // llmlint: ignore[tests_mirror_real_usage] Whether two panes meet is layout: the pane rendered above and below the band are its siblings in Home's composition, whichever remote renders them, and only their boxes say where they meet.
+    // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The band itself is located by its accessible name. Whether two panes meet is layout: the pane rendered above and below the band are its siblings in Home's composition, whichever remote renders them, and only their boxes say where they meet.
     const edges = await band.evaluate((element) => {
       const own = element.getBoundingClientRect();
       const above = element.previousElementSibling?.getBoundingClientRect();

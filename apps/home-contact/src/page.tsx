@@ -33,7 +33,8 @@ export default function HomeContactPage() {
             href={channel.href}
             key={channel.kind}
           >
-            {/* Filled by the site's icon set; sized here so it never reflows. */}
+            {/* An empty, fixed-size slot held for the channel's icon, so adding one
+                later does not reflow the card. */}
             <span className="contact-icon" aria-hidden="true" />
             <span className="contact-action-text">
               <strong>{channel.label}</strong> <span>{channel.line}</span>

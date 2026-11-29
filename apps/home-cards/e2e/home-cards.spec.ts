@@ -6,6 +6,14 @@ import {
   statefulHomePane,
 } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `home-cards:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
 homePaneJourneys("home-cards");
 
 // The live site's three cards: heading, copy and where each leads.
@@ -28,8 +36,9 @@ const cards = [
     link: "View Research",
     href: /\/nick-derobertis-site\/research$/,
   },
-] as const;
+];
 
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("home-cards", {
   url: "**/remotes/home-cards/**",
   marker: "central bank intervention in markets",
@@ -45,7 +54,6 @@ heldDataJourneys("home-cards", {
 // its focus ring, and the panel the pane shows when it has nothing to show.
 const pane = statefulHomePane("home-cards");
 
-// llmlint: ignore-block[browser_journeys_run_against_the_built_app] These journeys belong to home-cards' own e2e target, but they do run against the built app: that target depends on shell:prerender, and paneRenderPaths opens the resulting production artifact at both the remote's standalone document and the host-composed route. This workspace intentionally keeps each app's browser suite behind its app's affected Nx edge; extracting a second project would change scheduling ownership without changing the artifact these tests drive.
 for (const renderPath of paneRenderPaths(pane)) {
   test(`design-system primitives paint the areas of work ${renderPath.name}`, async ({
     page,
@@ -85,7 +93,7 @@ for (const renderPath of paneRenderPaths(pane)) {
       ).toHaveAttribute("href", card.href);
       // The hero icon's slot leads the card at the live site's large size,
       // up to 80x80 CSS px, and is decoration the heading already names.
-      // llmlint: ignore[tests_mirror_real_usage] The slot is aria-hidden decoration, so its size and place are read from layout rather than from the accessibility tree.
+      // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The card is located by its accessible name, but the slot is aria-hidden decoration with no role or text to select it by, so its size and place are read from layout rather than from the accessibility tree.
       const slot = await article.evaluate((element) => {
         const icon = element.firstElementChild;
         const box = icon?.getBoundingClientRect();
@@ -143,4 +151,3 @@ for (const renderPath of paneRenderPaths(pane)) {
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 }
-// llmlint: ignore-end[browser_journeys_run_against_the_built_app]

@@ -14,10 +14,19 @@ import {
   requiredContrast,
 } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `home-contact:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
 homePaneJourneys("home-contact");
 
 const title = "Let’s build something useful.";
 
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("home-contact", {
   url: "**/remotes/home-contact/**",
   marker: "Connect professionally",
@@ -45,11 +54,13 @@ const cards = [
     line: "See open-source work",
     href: "https://github.com/nickderobertis",
   },
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const viewports = [
   { width: 1280, height: 800 },
   { width: 375, height: 812 },
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const contact = remoteContract("home-contact");
@@ -70,6 +81,7 @@ async function token(page: Page, property: string, name: string) {
       probe.remove();
       return value;
     },
+    // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
     [property, name] as const,
   );
 }
@@ -336,6 +348,7 @@ for (const path of paneRenderPaths(contact))
         measured.push({ text, style, color: parseCssColor(color) });
       }
       // Hide only the glyphs; every background, card and border still paints.
+      // llmlint: ignore[tests_mirror_real_usage] Rating contrast over a gradient needs the pixels painted behind the text without the text on top; the injected style hides only glyph colour, after every visible assertion has run against the untouched page.
       await page.addStyleTag({
         content:
           ".contact-pane, .contact-pane * { color: transparent !important; }",

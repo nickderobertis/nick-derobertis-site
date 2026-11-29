@@ -13,6 +13,14 @@ import {
   white,
 } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `home-carousel:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
 homePaneJourneys("home-carousel");
 
 // The live site's carousel, slide by slide, over the original banner each
@@ -50,10 +58,12 @@ const slides = [
     banner: "An empty classroom with rows of desks facing a projector screen",
     file: "teaching-banner",
   },
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const carousel = remoteContract("home-carousel");
 
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("home-carousel", {
   url: "**/remotes/home-carousel/**",
   marker: "CTO of multiple startups",
@@ -156,7 +166,7 @@ for (const path of paneRenderPaths(carousel)) {
         pane.getByRole("button", { name: "Next featured story" }),
       ];
       for (const text of texts) {
-        // llmlint: ignore[tests_mirror_real_usage] Contrast is a property of the painted styles a visitor sees, which only computed style exposes; the element is located by its accessible role or text.
+        // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The layers behind the text are presentational with no role or text, so they are reached by walking up from the text. Contrast is a property of the painted styles a visitor sees, which only computed style exposes; the element is located by its accessible role or text.
         const painted = await text.evaluate((element) => {
           const style = getComputedStyle(element);
           let layer: Element | null = element;

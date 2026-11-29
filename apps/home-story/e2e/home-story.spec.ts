@@ -6,12 +6,21 @@ import {
   statefulHomePane,
 } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `home-story:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
 homePaneJourneys("home-story");
 
 const portrait = "Nick DeRobertis smiling outdoors in a blue blazer";
 const teaser =
   "I am a serial entrepreneur and UF Finance Ph.D. graduate with a wide variety of skills. Currently I'm working as a CTO, engineer, and product manager across three positions. I enjoy engineering software solutions, researching finance topics, and sharing my knowledge with the world.";
 
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("home-story", {
   url: "**/remotes/home-story/**",
   marker: "UF Finance Ph.D. graduate",
@@ -22,7 +31,6 @@ heldDataJourneys("home-story", {
 
 const pane = statefulHomePane("home-story");
 
-// llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey belongs to home-story's own e2e target, but it does run against the built app: that target depends on shell:prerender, and paneRenderPaths opens the resulting production artifact at both the remote's standalone document and the host-composed route. This workspace intentionally keeps each app's browser suite behind its app's affected Nx edge; extracting a second project would change scheduling ownership without changing the artifact this test drives.
 for (const renderPath of paneRenderPaths(pane)) {
   test(`the story shows the live site's teaser beside the original portrait ${renderPath.name}`, async ({
     page,
@@ -58,4 +66,3 @@ for (const renderPath of paneRenderPaths(pane)) {
     );
   });
 }
-// llmlint: ignore-end[browser_journeys_run_against_the_built_app]

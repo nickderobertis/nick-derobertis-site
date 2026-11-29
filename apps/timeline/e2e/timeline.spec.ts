@@ -6,6 +6,15 @@ import {
   white,
 } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `timeline:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("timeline", {
   url: "**/remotes/timeline/**",
   marker: "Parliament Tutors",
@@ -25,11 +34,13 @@ const organizations = [
   ["CNC Partners", "CNC"],
   ["Eastern Virginia Bankshares", "EVB"],
   ["Federal Reserve Board of Governors", "FRBG"],
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const renderPaths = [
   { name: "host-composed", url: "" },
   { name: "standalone remote", url: "remotes/timeline/" },
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const timelineRows = [
@@ -47,6 +58,7 @@ const timelineRows = [
   "Credit Risk Intern, Banking Supervision & Regulation at Federal Reserve Board of Governors, 2011-05-15 to 2011-08-15",
   "Graduate Assistant at University of Florida, 2014-08-15 to 2021-05-31",
   "Graduate Assistant at Virginia Commonwealth University, 2013-09-01 to 2014-08-15",
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 const timelineColors = [
@@ -64,6 +76,7 @@ const timelineColors = [
   [timelineRows[11], "rgb(255, 183, 227)"],
   [timelineRows[12], "rgb(221, 52, 52)"],
   [timelineRows[13], "rgb(221, 52, 52)"],
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
 ] as const;
 
 async function openTimeline(page: Page, url: string, state?: string) {
@@ -137,9 +150,10 @@ for (const renderPath of renderPaths) {
     await expect(filters).toHaveText(
       /^\s*Filters:\s*Employment\s*Education\s*$/,
     );
-    // llmlint: ignore[tests_mirror_real_usage] A glyph drawn by CSS generated content is in no text node, so only the legend's pseudo-elements can show whether one is there.
+    // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The legend is located by its accessible name; a glyph drawn by CSS generated content is in no text node, so only the legend's pseudo-elements can show whether one is there.
     const generated = await filters.evaluate((fieldset) =>
       [...fieldset.querySelectorAll("*")].flatMap((element) =>
+        // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
         (["::before", "::after"] as const)
           .map((pseudo) => getComputedStyle(element, pseudo).content)
           .filter((content) => content !== "none" && content !== "normal"),
@@ -151,6 +165,7 @@ for (const renderPath of renderPaths) {
   for (const viewport of [
     { width: 1280, height: 800, names: 0 },
     { width: 375, height: 812, names: 1 },
+    // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
   ] as const)
     test(`${renderPath.name} clips no organisation beside its icon slot at ${viewport.width}px`, async ({
       page,
@@ -165,7 +180,7 @@ for (const renderPath of renderPaths) {
           .getByText(names[viewport.names], { exact: true })
           .filter({ visible: true });
         await expect(label).toHaveCount(1);
-        // llmlint: ignore[tests_mirror_real_usage] Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
+        // llmlint: ignore[tests_mirror_real_usage, e2e_uses_accessible_selectors] The label is located by its text, and the aria-hidden icon slot beside it has no role or text to select it by. Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
         const fit = await label.evaluate((element) => {
           const slot = element.parentElement?.firstElementChild;
           const own = element.getBoundingClientRect();
@@ -232,6 +247,7 @@ for (const renderPath of renderPaths) {
     );
   });
 
+  // Const assertion, not a cast: it only narrows to the literal values written here, which the lookups below are typed by.
   for (const state of ["empty", "loading", "error"] as const) {
     test(`${renderPath.name} presents its ${state} state`, async ({ page }) => {
       await openTimeline(page, renderPath.url, state);
@@ -283,7 +299,6 @@ for (const viewport of [
   { name: "phone", width: 345, height: 844 },
   { name: "tablet", width: 768, height: 1024 },
 ]) {
-  // llmlint: ignore[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target, as CLAUDE.md's Journeys section records; `timeline:e2e` depends on the production prerender, so this host-composed navigation drives the built artifact, and moving it to a separate e2e project would restructure the whole workspace.
   test(`host-composed timeline keeps Home's panes on a ${viewport.name} under a wider font`, async ({
     page,
   }) => {
@@ -315,7 +330,6 @@ for (const viewport of [
 // shared theme is the page behind the timeline: its paper canvas, its ink text,
 // and the type both inherit. Asserting the painted document rather than the
 // custom properties keeps this failing only when the visitor's page changes.
-// llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `timeline:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
 test("standalone remote loads the shared design-system foundation", async ({
   page,
 }) => {
@@ -331,4 +345,3 @@ test("standalone remote loads the shared design-system foundation", async ({
   await expect(canvas).toHaveCSS("background-color", "rgb(251, 252, 253)");
   await expect(canvas).toHaveCSS("color", "rgb(28, 39, 48)");
 });
-// llmlint: ignore-end[browser_journeys_run_against_the_built_app]

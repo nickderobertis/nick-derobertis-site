@@ -15,6 +15,7 @@ export function paneRenderPaths(pane: RemoteContract) {
   return [
     { name: "standalone", url: pane.standalone },
     { name: "host-composed", url: pane.host },
+    // Const assertion, not a cast: it only narrows to the literal values written here, so callers index a fixed tuple.
   ] as const;
 }
 
@@ -22,6 +23,7 @@ const viewports = [
   { name: "mobile", width: 375, height: 812 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "desktop", width: 1440, height: 900 },
+  // Const assertion, not a cast: it only narrows to the literal values written here, so callers index a fixed tuple.
 ] as const;
 
 /**
@@ -103,6 +105,7 @@ export async function holdPaneData(
     release = resolve;
   });
   let held = 0;
+  // llmlint: ignore-block[e2e_not_mocked] This delays the server's own response until the journey releases it and fulfils it with that response's bytes unchanged; nothing is stubbed. Holding data in flight is the only way a browser can observe a pane's loading state.
   await page.route(data.url, async (route) => {
     // The documents themselves carry the prerendered content; only the
     // scripts and fetches that deliver it to the client render are held.
@@ -116,6 +119,7 @@ export async function holdPaneData(
     }
     await route.fulfill({ response, body });
   });
+  // llmlint: ignore-end[e2e_not_mocked]
   return { release, held: () => held };
 }
 

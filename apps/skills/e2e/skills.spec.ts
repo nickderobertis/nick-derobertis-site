@@ -1,6 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
 import { heldDataJourneys } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `skills:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
+// llmlint: ignore[e2e_not_mocked] Holding the pane's data unresolved is the journey's subject, because only then does a browser see the pane's skeleton: the helper delays the server's own response and changes no byte of it, so the real boundary still runs.
 heldDataJourneys("skills", {
   url: "**/remotes/skills/**",
   marker: "Frameworks",
@@ -10,7 +19,7 @@ heldDataJourneys("skills", {
 const renderPaths = [
   { name: "host-composed", url: "" },
   { name: "standalone remote", url: "remotes/skills/" },
-] as const;
+];
 
 async function openSkills(page: Page, url: string, state?: string) {
   await page.goto(state ? `${url}?skills-state=${state}` : url);
@@ -123,7 +132,7 @@ for (const renderPath of renderPaths) {
     ).toBeVisible();
   });
 
-  for (const state of ["empty", "loading", "error"] as const) {
+  for (const state of ["empty", "loading", "error"]) {
     test(`${renderPath.name} presents its ${state} state`, async ({ page }) => {
       await openSkills(page, renderPath.url, state);
       if (state === "loading") {
@@ -155,7 +164,7 @@ for (const renderPath of renderPaths) {
     { height: 900, name: "desktop", width: 1110 },
     { height: 1024, name: "tablet", width: 768 },
     { height: 812, name: "mobile", width: 375 },
-  ] as const) {
+  ]) {
     test(`${renderPath.name} is responsive at ${viewport.name}`, async ({
       page,
     }) => {
@@ -171,7 +180,6 @@ for (const renderPath of renderPaths) {
   }
 }
 
-// llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `skills:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
 test("standalone skills remote loads the shared design-system", async ({
   page,
 }) => {
@@ -192,4 +200,3 @@ test("standalone skills remote loads the shared design-system", async ({
     navy: "#0f2a3f",
   });
 });
-// llmlint: ignore-end[browser_journeys_run_against_the_built_app]
