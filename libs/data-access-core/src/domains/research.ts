@@ -12,6 +12,7 @@ import artifact from "../../vendor/codegen/domains/research.json" with {
  *
  * The value is `unknown` because nothing here has checked it. The
  * `data-access-research` library is what validates it, through
- * `validateCvDomain`, before exporting the slice a feature reads.
+ * `validateCvDomain`, before exporting the slice a feature reads, and the research icon journey
+ * validates it the same way to learn which categories carry an original mark.
  */
 export const researchArtifact: unknown = artifact;

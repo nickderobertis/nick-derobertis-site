@@ -12,7 +12,8 @@ import artifact from "../../vendor/codegen/domains/awards.json" with {
  *
  * The value is `unknown` because nothing here has checked it. Awards is the
  * one domain no browser bundle reads from here — the awards pane fetches the
- * published slice and validates the response — so `bundled.ts` and the
- * integrity check beside it are this module's only consumers.
+ * published slice and validates the response — so `bundled.ts`, the
+ * integrity check beside it and the awards browser journeys, which validate it
+ * themselves, are this module's only consumers.
  */
 export const awardsArtifact: unknown = artifact;

@@ -1,6 +1,7 @@
 import { expect, type Locator, test } from "@playwright/test";
 import { buildAwardCards } from "@site/data-access-awards";
-import { cvDataClient } from "@site/data-access-core/bundled";
+import { awardsArtifact } from "@site/data-access-core/domains/awards";
+import { validateCvDomain } from "@site/data-access-core/validators";
 import { iconGlyph } from "@site/design-system/icon-glyphs";
 import {
   computedColour,
@@ -10,6 +11,10 @@ import {
   heldDataJourneys,
   sameColour,
 } from "@site/e2e-harness";
+
+// Only the awards domain module, validated here, so a change to another CV
+// domain never selects this suite.
+const awardsDomain = validateCvDomain("awards", awardsArtifact);
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -142,7 +147,7 @@ for (const renderPath of renderPaths) {
       );
       await page.goto(`${renderPath.path}?awards-view=all`);
       const pane = page.getByRole("region", { name: "Awards & honors" });
-      const cards = buildAwardCards(cvDataClient.domain("awards"));
+      const cards = buildAwardCards(awardsDomain);
       await expect(pane.getByRole("article")).toHaveCount(cards.length);
       for (const award of cards) {
         const card = pane.getByRole("article", { name: award.title });
@@ -194,7 +199,7 @@ for (const renderPath of renderPaths) {
       }) => {
         await page.goto(`${renderPath.path}?awards-view=all`);
         const pane = page.getByRole("region", { name: "Awards & honors" });
-        const marked = buildAwardCards(cvDataClient.domain("awards")).filter(
+        const marked = buildAwardCards(awardsDomain).filter(
           (award) => award.logoSource,
         );
         expect(marked.length).toBeGreaterThan(0);
@@ -203,11 +208,12 @@ for (const renderPath of renderPaths) {
           const mark = card.getByRole("img", { name: `${award.title} logo` });
           const { markColour } = await expectSolidMark(mark, award.id);
           // The glyph beside any mark is painted in that same mark colour.
-          // llmlint: ignore[e2e_uses_accessible_selectors] The emblem's marks share one decorative container with no role; its colour is what a glyph beside the mark is painted in.
+          // llmlint: ignore-block[e2e_uses_accessible_selectors] The emblem's marks share one decorative container with no role; its colour is what a glyph beside the mark is painted in.
           const glyphColour = await computedColour(
             card.locator(".award-marks"),
             "color",
           );
+          // llmlint: ignore-end[e2e_uses_accessible_selectors]
           expect(sameColour(glyphColour, markColour), award.id).toBe(true);
         }
       });
@@ -216,9 +222,9 @@ for (const renderPath of renderPaths) {
       test("refuses a translucent or pale award mark", async ({ page }) => {
         await page.goto(`${renderPath.path}?awards-view=all`);
         const pane = page.getByRole("region", { name: "Awards & honors" });
-        for (const award of buildAwardCards(
-          cvDataClient.domain("awards"),
-        ).filter((candidate) => candidate.logoSource))
+        for (const award of buildAwardCards(awardsDomain).filter(
+          (candidate) => candidate.logoSource,
+        ))
           await expectSolidMarkFixturesRefused(
             pane
               .getByRole("article", { name: award.title })

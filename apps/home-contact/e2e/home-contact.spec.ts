@@ -425,8 +425,9 @@ for (const path of paneRenderPaths(contact))
       expect(icon.width).toBeGreaterThan(20);
       expect(icon.width).toBeLessThanOrEqual(32);
     }
-    // llmlint: ignore[e2e_uses_accessible_selectors] Icons have no role of their own; this reads the attribute Icon writes to prove no other glyph is drawn here.
+    // llmlint: ignore-block[e2e_uses_accessible_selectors] Icons have no role of their own; this reads the attribute Icon writes to prove no other glyph is drawn here.
     await expect(
       actions.locator('svg[data-icon="phone"], svg[data-icon="location-dot"]'),
     ).toHaveCount(0);
+    // llmlint: ignore-end[e2e_uses_accessible_selectors]
   });

@@ -59,7 +59,7 @@ const regularToSolid =
  * There is no fallback row: a class missing here is a type error where site
  * code names it, and `icon-glyphs.spec.ts` fails where the CV data names it.
  */
-// llmlint: ignore[code_lands_in_the_domain_that_owns_it] The design system owns icon rendering, and one table of the glyphs actually used keeps the shipped icon set to exactly those glyphs.
+// llmlint: ignore-block[code_lands_in_the_domain_that_owns_it] The design system owns icon rendering, and one table of the glyphs actually used keeps the shipped icon set to exactly those glyphs.
 export const iconGlyphs = {
   // Named by the site's own code: the header, footer and contact pane.
   "fas fa-envelope": { glyph: faEnvelope },
@@ -152,6 +152,7 @@ export const iconGlyphs = {
     substitute: "Font Awesome 6 renamed fa-exchange-alt to right-left",
   },
 } satisfies Readonly<Record<string, IconGlyph>>;
+// llmlint: ignore-end[code_lands_in_the_domain_that_owns_it]
 
 /** A class string the table maps: the only thing `Icon` accepts. */
 export type IconClass = keyof typeof iconGlyphs;

@@ -146,8 +146,9 @@ for (const renderPath of renderPaths)
       );
       expect(icon.fill, name).toBe(colour);
     }
-    // llmlint: ignore[e2e_uses_accessible_selectors] The warning triangle would be decoration with no role; the attribute Icon writes is the only way to prove it is absent.
+    // llmlint: ignore-block[e2e_uses_accessible_selectors] The warning triangle would be decoration with no role; the attribute Icon writes is the only way to prove it is absent.
     await expect(
       page.locator('svg[data-icon="triangle-exclamation"]'),
     ).toHaveCount(0);
+    // llmlint: ignore-end[e2e_uses_accessible_selectors]
   });

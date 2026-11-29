@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { cvDataClient } from "@site/data-access-core/bundled";
+import { researchArtifact } from "@site/data-access-core/domains/research";
+import { validateCvDomain } from "@site/data-access-core/validators";
 import { iconGlyph } from "@site/design-system/icon-glyphs";
 import { onDarkTokens, paletteTokens } from "@site/design-system/tokens";
 import {
@@ -26,7 +27,8 @@ const renderPaths: ReadonlyArray<{ label: string; path: string }> = [
 
 // The full vendored domain: the page itself reads a slice without the SVG
 // text, so which categories carry an original mark is read from here.
-const categories = cvDataClient.domain("research").categories ?? [];
+const categories =
+  validateCvDomain("research", researchArtifact).categories ?? [];
 
 // The mark colour of each surface, read from the tokens the design system
 // records: the category text's navy on a light card, the on-dark mark token

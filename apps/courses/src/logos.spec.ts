@@ -8,7 +8,14 @@ import { logoMaskImage, universityLogo, universityLogos } from "./logos";
 // wherever it is optimized; this reads only the names and sources compared.
 const declared = z
   .object({
-    images: z.array(z.object({ name: z.string(), source: z.string() })),
+    images: z.array(
+      z.object({
+        // The name becomes an import path below, so only a plain file-name
+        // stem is accepted: no separators, dots or traversal.
+        name: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+        source: z.string(),
+      }),
+    ),
   })
   .parse(
     JSON.parse(

@@ -51,35 +51,32 @@ for (const renderPath of renderPaths) {
     // Every icon in the grid is a mapped glyph within 32px, filled in one
     // opaque colour that reads at 3:1 against its surface.
     await expectIconsAudited(page, grid(page));
-    // llmlint: ignore[e2e_uses_accessible_selectors] Icons are decoration with no role of their own, so each card's are read by the attribute Icon writes; the cards and links holding them are named by role.
-    const rendered = await grid(page)
-      .getByRole("article")
-      .evaluateAll((cards) =>
-        cards.map((card) => ({
-          title: card.querySelector("h2")?.textContent ?? "",
-          chip: card.querySelectorAll(
-            '.software-card-heading svg[data-icon="microchip"]',
-          ).length,
-          links: [...card.querySelectorAll(".software-links a")].map(
+    let chipped = 0;
+    for (const project of softwareProjects) {
+      const title = project.display_name ?? project.name;
+      // The card is found by its heading's name, and its links by role.
+      const shown = card(page, title);
+      await expect(shown.getByRole("heading", { name: title })).toHaveCount(1);
+      // llmlint: ignore-block[e2e_uses_accessible_selectors] Icons are aria-hidden decoration with no role or name, so each one is read by the data-icon attribute Icon writes, inside a card and link found by role.
+      const chips = await shown.locator('svg[data-icon="microchip"]').count();
+      const links = await shown
+        .getByRole("link")
+        .evaluateAll((anchors) =>
+          anchors.map(
             (link) =>
               `${link.textContent?.trim()}:${link.querySelector("svg")?.getAttribute("data-icon")}`,
           ),
-        })),
-      );
-    for (const project of softwareProjects) {
-      const title = project.display_name ?? project.name;
-      const shown = rendered.find((card) => card.title === title);
-      expect(shown, title).toBeDefined();
+        );
+      // llmlint: ignore-end[e2e_uses_accessible_selectors]
       // The microchip stands in only where the CV names no logo.
-      expect(shown?.chip, title).toBe(
-        projectsWithLogos.includes(title) ? 0 : 1,
-      );
-      expect(shown?.links, title).toEqual([
+      expect(chips, title).toBe(projectsWithLogos.includes(title) ? 0 : 1);
+      chipped += chips;
+      expect(links, title).toEqual([
         ...(project.repository_url ? ["Github:github"] : []),
         ...(project.docs_url ? ["Docs:book"] : []),
       ]);
     }
-    expect(rendered.some(({ chip }) => chip === 1)).toBe(true);
+    expect(chipped).toBeGreaterThan(0);
   });
 
   test(`${renderPath.name} shows the live banner and every project card`, async ({
