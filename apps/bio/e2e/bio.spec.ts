@@ -3,10 +3,10 @@ import { routeJourneys } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: bio:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
 
-const renderPaths = [
+const renderPaths: ReadonlyArray<{ name: string; path: string }> = [
   { name: "host-composed", path: "bio" },
   { name: "standalone", path: "remotes/bio/" },
-] as const;
+];
 
 const chapters = (page: Page) =>
   page.getByRole("region", { name: /^(Early Days|Philosophy|Day to Day)$/ });

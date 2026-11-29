@@ -16,6 +16,17 @@ export type RelatedSoftware = Pick<
   | "docs_url"
 >;
 
+/** The fields a pane shows beyond the project's id and name. */
+const shownFields: ReadonlyArray<
+  Exclude<keyof RelatedSoftware, "id" | "name">
+> = [
+  "display_name",
+  "package_name",
+  "description",
+  "repository_url",
+  "docs_url",
+];
+
 /**
  * The software projects any course names, in the order courses first name
  * them, cut down to the fields a course pane shows. A name no project in the
@@ -33,13 +44,7 @@ export function deriveRelatedSoftware(
     const project = byId.get(id);
     if (!project) return [];
     const related: RelatedSoftware = { id: project.id, name: project.name };
-    for (const field of [
-      "display_name",
-      "package_name",
-      "description",
-      "repository_url",
-      "docs_url",
-    ] as const) {
+    for (const field of shownFields) {
       const value = project[field];
       if (value) related[field] = value;
     }
