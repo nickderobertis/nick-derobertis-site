@@ -111,7 +111,14 @@ export function SiteLayout({
         data-interactive={interactive ? "" : undefined}
       >
         <div className="header-inner">
-          <Link className="brand" to="/" onClick={close}>
+          {/* Named for the site alone, so the logo's own alt text does not
+              double the link's name; the logo keeps that alt for itself. */}
+          <Link
+            className="brand"
+            to="/"
+            aria-label="Nick DeRobertis"
+            onClick={close}
+          >
             <ResponsiveImage
               image={logo}
               alt="Nick DeRobertis logo"

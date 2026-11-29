@@ -50,7 +50,7 @@ describe("SiteLayout", () => {
 
   it("shows the site's logo beside its name, linking home", async () => {
     await renderLayout();
-    const brand = screen.getByRole("link", { name: /Nick DeRobertis logo/ });
+    const brand = screen.getByRole("link", { name: "Nick DeRobertis" });
     expect(brand.getAttribute("href")).toBe("/");
     const image = within(brand).getByRole("img", {
       name: "Nick DeRobertis logo",
