@@ -7,7 +7,7 @@ import { z } from "zod";
 
 /**
  * The `route-image-transfer-bytes` budget's measurement: the image bytes the
- * heaviest of the five host-composed routes loads, read from the telemetry
+ * heaviest host-composed route loads, read from the telemetry
  * performance-audit.browser.spec.ts writes. Every route's bytes, request
  * count and image URLs, and the route that set the maximum, are the detail.
  */

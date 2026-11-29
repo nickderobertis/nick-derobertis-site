@@ -136,8 +136,10 @@ const lighthouseImagesSchema = z.object({
         items: z.array(
           z.object({
             resourceType: z.string(),
-            transferSize: z.number().finite(),
-            requestCount: z.number().int(),
+            // Refused here, before they are summed, so a negative or
+            // fractional figure can never lower or corrupt a route's total.
+            transferSize: z.number().int().nonnegative(),
+            requestCount: z.number().int().nonnegative(),
           }),
         ),
       }),
@@ -324,7 +326,7 @@ async function readToTheEnd(page: Page) {
  * then a timespan in which the visitor reads to the end and, on Home, shows
  * every carousel banner, so below-the-fold and later-banner images count.
  */
-async function measureRouteImages(page: Page, url: string, home: boolean) {
+async function lighthouseFlowReports(page: Page, url: string, home: boolean) {
   const flow = await startFlow(page, { config: desktopConfig });
   await flow.navigate(url);
   await flow.startTimespan();
@@ -387,7 +389,7 @@ function saveImageTelemetry(
   );
 }
 
-async function writeImageTelemetry(baseUrl: string) {
+async function measureAndWriteImageTelemetry(baseUrl: string) {
   const browser = await puppeteer.launch({
     executablePath: chromium.executablePath(),
     args: ["--no-sandbox"],
@@ -397,7 +399,7 @@ async function writeImageTelemetry(baseUrl: string) {
     // llmlint: ignore[changed_behavior_has_e2e] The budget holds the image bytes a visitor downloads, and visitors only load the host-composed routes in their content state: standalone remote documents are development entry points no visitor receives, and the loading, empty and error states download a subset of the content state's images, so the happy host-composed route is the upper bound the budget must hold.
     for (const route of shellRoutePaths) {
       const page = await browser.newPage();
-      measured[route] = await measureRouteImages(
+      measured[route] = await lighthouseFlowReports(
         page,
         new URL(route.replace(/^\//, ""), baseUrl).href,
         route === "/",
@@ -555,7 +557,7 @@ describe("performance audit real-browser e2e CLI", () => {
   // llmlint: ignore[budgets_reuse_gate_telemetry] The budget's measure is Lighthouse's image resource-summary rows under its desktop preset (1350x940, DPR 1), summed over a navigation and a timespan step; the shell's image-provenance journey runs in Playwright at its own viewports without Lighthouse, so it cannot produce that figure, and this audit's suite is the gate that already runs Lighthouse over the composed site.
   it("measures every image each route shows through a Lighthouse user flow", async () => {
     const url = await startLocalSite();
-    await writeImageTelemetry(url);
+    await measureAndWriteImageTelemetry(url);
 
     const telemetry = imageTelemetrySchema.parse(
       JSON.parse(readFileSync(imageTelemetry, "utf8")),
@@ -607,17 +609,15 @@ describe("performance audit real-browser e2e CLI", () => {
     }
   });
 
-  it("records only Lighthouse requests whose url parses, writing nothing otherwise", async () => {
+  it("records only Lighthouse figures and requests that validate, writing nothing otherwise", async () => {
     const directory = await mkdtemp(path.join(tmpdir(), "perf-telemetry."));
     directories.push(directory);
     const banner = "http://127.0.0.1:4000/nick-derobertis-site/banner.avif";
-    const report = (url: string) => ({
+    const report = (url: string, transferSize = 512, requestCount = 1) => ({
       audits: {
         "resource-summary": {
           details: {
-            items: [
-              { resourceType: "image", transferSize: 512, requestCount: 1 },
-            ],
+            items: [{ resourceType: "image", transferSize, requestCount }],
           },
         },
         "network-requests": {
@@ -650,6 +650,17 @@ describe("performance audit real-browser e2e CLI", () => {
     expect(() =>
       saveImageTelemetry(refused, { "/": [report("not a url")] }),
     ).toThrow("Lighthouse listed a request whose url does not parse");
+    for (const [transferSize, requestCount] of [
+      [-512, 1],
+      [512.5, 1],
+      [512, -1],
+      [512, 1.5],
+    ])
+      expect(() =>
+        saveImageTelemetry(refused, {
+          "/": [report(banner), report(banner, transferSize, requestCount)],
+        }),
+      ).toThrow();
     expect(existsSync(refused)).toBe(false);
   });
 

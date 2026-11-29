@@ -4,7 +4,7 @@ schema_version: 1
 budgets:
   - id: route-image-transfer-bytes
     description: >-
-      Image bytes the heaviest of the five host-composed routes transfers on a
+      Image bytes the heaviest host-composed route transfers on a
       first visit read to its end, with every Home carousel banner shown; it
       keeps the site's original imagery from making a visit heavier.
     measure: reported
