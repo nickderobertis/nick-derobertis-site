@@ -7,8 +7,8 @@ import logoPortfolioAnalysis_svg from "./logo-portfolio-analysis.svg";
 
 // `as const` keeps each source's `type` the literal OptimizedImage (@site/design-system) declares; the type is not imported because not every owner (libs/layout) depends on the design system.
 export default {
-  width: 624,
-  height: 626,
+  width: 832,
+  height: 835,
   src: logoPortfolioAnalysis_svg,
   sources: [],
 } as const;
