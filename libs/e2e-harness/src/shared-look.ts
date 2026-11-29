@@ -8,11 +8,11 @@ import {
   typeTokens,
 } from "@site/design-system/tokens";
 import {
+  type ContactSources,
   privacyProblemsIn,
   type RefusedValues,
   readPageSnapshot,
   refusedContactValues,
-  type ContactSources,
 } from "./contact-privacy.ts";
 import { type RemoteName, remoteContract } from "./site-contract.ts";
 
