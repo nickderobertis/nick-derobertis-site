@@ -141,19 +141,6 @@
   background-color: var(--mark-color);
   mask: var(--mark-image) center / contain no-repeat;
 }
-/*
- * The recovered insider-trading mark draws its own rectangular frame, which
- * reads as a boxed icon beside the frameless glyphs. It is cropped away here,
- * at render time, without touching the declared original: the mark is scaled
- * so its frame's top and bottom fall outside the box, and intersected with a
- * rectangle exactly as wide as the frame's interior.
- */
-.category-mark[data-mark="insider-trading"] {
-  mask:
-    var(--mark-image) center / auto 107.4% no-repeat,
-    linear-gradient(#000 0 0) center / 44% 100% no-repeat;
-  mask-composite: intersect;
-}
 .project-resources {
   padding-top: 1rem;
   border-top: 1px solid currentcolor;
