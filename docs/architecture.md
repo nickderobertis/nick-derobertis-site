@@ -99,7 +99,7 @@ hooks may read the staged same-origin JSON, but they validate it through
 
 ## Imagery
 
-<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: image-manifest.spec.ts holds every manifest refusal; optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; and the shell's image-provenance journey and its checker spec hold the rendered refusals and the pending lists. -->
+<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: image-manifest.spec.ts holds every manifest refusal; optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; the shell's image-provenance journey and its checker spec hold the rendered refusals; and performance-audit.browser.spec.ts holds the user flow and the per-route image inventory it records against. -->
 Every image the site shows is an original the live site had, recovered once
 and byte-for-byte into the project that displays it, under
 `<owner>/src/assets/originals/`. Each owner's `src/assets/images.json` declares
@@ -143,11 +143,15 @@ image-provenance journey loads all five host-composed routes at 1280x800 and
 background or pseudo-element layer, icon link or image response — that is a
 `data:` or `blob:` URL, comes from another origin, or is not a committed
 derivative's bytes, and any `<canvas>`, illustrative inline `<svg>` or gradient
-outside the permanent exemptions. The stand-ins the redesign still has to
-replace are listed per route in `apps/shell/e2e/image-provenance/pending/`,
-and an entry nothing matches fails, so each list only shrinks. `tooling-perf`'s
-audit records each route's image transfer bytes, request count and image URLs
-in `dist/telemetry/tooling-perf/route-image-bytes.json`.
+outside the permanent exemptions; it admits no stand-in. `tooling-perf`'s
+audit measures each route over a Lighthouse user flow — the first-visit
+navigation, then a timespan that reads the page to its end and, on Home, steps
+the carousel through every banner — and records the image transfer bytes,
+request count and image URLs in
+`dist/telemetry/tooling-perf/route-image-bytes.json`, failing when a route's
+URLs lack a derivative of any image its owners declare. The
+`route-image-transfer-bytes` budget in `scripts/perf/budgets.yaml` holds the
+heaviest route's figure.
 
 <!-- llmlint: ignore-end[contracts_have_one_source_or_a_drift_gate] -->
 

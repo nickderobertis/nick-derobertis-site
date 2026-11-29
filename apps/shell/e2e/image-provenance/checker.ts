@@ -3,8 +3,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ElementHandle, Page, Response } from "@playwright/test";
 import { parseImageManifest } from "@site/image-manifest";
-import { JSDOM } from "jsdom";
-import { z } from "zod";
 
 // llmlint: ignore-file[code_lands_in_the_domain_that_owns_it] Image
 // provenance is a property of the composed page, judged where the shell
@@ -19,46 +17,8 @@ import { z } from "zod";
  * The image-provenance checker: what a page renders as imagery, collected in
  * the browser, and the verdict on it. Every rendered image must be the bytes
  * of a derivative `just optimize-images` generated from a declared original;
- * the only decorations admitted besides are the permanent exemptions below and
- * the stand-ins a route's pending list still names.
+ * the only decorations admitted besides are the permanent exemptions below.
  */
-
-// A pending selector reaches `element.matches` in the page, so it is parsed
-// as a CSS selector here, where the list is loaded, rather than failing there.
-const selectorDocument = new JSDOM("").window.document;
-function isSelector(selector: string) {
-  try {
-    selectorDocument.documentElement.matches(selector);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const pendingSchema = z.array(
-  z.strictObject({
-    selector: z
-      .string()
-      .min(1)
-      .refine(isSelector, {
-        error: (issue) =>
-          `${JSON.stringify(issue.input)} is not a CSS selector`,
-      }),
-    kind: z.enum(["gradient", "inline-svg", "external", "data-uri"]),
-    resolution: z.string().min(1),
-  }),
-);
-export type PendingEntry = z.infer<typeof pendingSchema>[number];
-export type PendingKind = PendingEntry["kind"];
-
-/** Reads one route's pending stand-ins, validated at the boundary. */
-export function readPending(path: string): PendingEntry[] {
-  if (!existsSync(path)) return [];
-  const read = pendingSchema.safeParse(JSON.parse(readFileSync(path, "utf8")));
-  if (!read.success)
-    throw new Error(`${path} is invalid:\n${z.prettifyError(read.error)}`);
-  return read.data;
-}
 
 function sha256(bytes: Buffer) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -110,7 +70,6 @@ export type Rendered =
       element: string;
       via: string;
       url: string;
-      pending: string[];
     }
   | {
       kind: "gradient";
@@ -122,9 +81,8 @@ export type Rendered =
       admittedAs?: string;
       /** On the `home-contact` root itself: decided by `glowsAdmitted` in checkRendered. */
       contactRoot: boolean;
-      pending: string[];
     }
-  | { kind: "canvas"; element: string; pending: string[] }
+  | { kind: "canvas"; element: string }
   | {
       kind: "inline-svg";
       element: string;
@@ -132,7 +90,6 @@ export type Rendered =
       height: number;
       chart: boolean;
       cardHero: boolean;
-      pending: string[];
     };
 
 export type PaneRoots = Partial<
@@ -144,15 +101,15 @@ export type PaneRoots = Partial<
  * `currentSrc` and `srcset`, each `<picture>` source's `srcset`, every layer
  * of each element's and its `::before`/`::after`'s computed `background-image`
  * and `content`, each icon link, every `<canvas>` and every outermost inline
- * `<svg>`. `pending` lists the selectors of the pending entries each matches.
+ * `<svg>`.
  */
-// llmlint: ignore-block[e2e_uses_accessible_selectors] This checker is a page audit that must inspect every painted element, pending selector and inline SVG for its image source, which no accessible locator can enumerate.
+// llmlint: ignore-block[e2e_uses_accessible_selectors] This checker is a page audit that must inspect every painted element and inline SVG for its image source, which no accessible locator can enumerate.
 export async function collectRendered(
   page: Page,
-  options: { pending: readonly PendingEntry[]; roots: PaneRoots },
+  options: { roots: PaneRoots },
 ): Promise<Rendered[]> {
   return page.evaluate(
-    ({ selectors, roots }) => {
+    ({ roots }) => {
       const found: Rendered[] = [];
       const describe = (element: Element) => {
         const parts: string[] = [];
@@ -170,8 +127,6 @@ export async function collectRendered(
         }
         return parts.join(" > ");
       };
-      const pendingFor = (element: Element) =>
-        selectors.filter((selector) => element.matches(selector));
       const absolute = (url: string) => new URL(url, document.baseURI).href;
       const srcsetUrls = (srcset: string) =>
         srcset
@@ -216,7 +171,6 @@ export async function collectRendered(
       const cardsRoot = roots["home-cards"];
 
       for (const element of document.querySelectorAll("*")) {
-        const pending = pendingFor(element);
         const name = describe(element);
         if (element instanceof HTMLImageElement) {
           const urls = new Set(
@@ -228,7 +182,6 @@ export async function collectRendered(
               element: name,
               via: "img",
               url,
-              pending,
             });
         }
         if (
@@ -241,7 +194,6 @@ export async function collectRendered(
               element: name,
               via: "picture source",
               url,
-              pending,
             });
         if (
           element instanceof HTMLLinkElement &&
@@ -252,10 +204,9 @@ export async function collectRendered(
             element: name,
             via: "icon link",
             url: element.href,
-            pending,
           });
         if (element instanceof HTMLCanvasElement)
-          found.push({ kind: "canvas", element: name, pending });
+          found.push({ kind: "canvas", element: name });
         if (
           element instanceof SVGSVGElement &&
           !element.parentElement?.closest("svg")
@@ -282,7 +233,6 @@ export async function collectRendered(
             cardHero:
               element.dataset.iconRole === "card-hero" &&
               Boolean(cardsRoot?.contains(element)),
-            pending,
           });
         }
         const pseudos: ReadonlyArray<null | "::before" | "::after"> = [
@@ -302,7 +252,7 @@ export async function collectRendered(
               : [];
           });
           for (const url of urls)
-            found.push({ kind: "url", element: name, via, url, pending });
+            found.push({ kind: "url", element: name, via, url });
           const box = element.getBoundingClientRect();
           const width = pseudo ? Number.parseFloat(style.width) : box.width;
           const height = pseudo ? Number.parseFloat(style.height) : box.height;
@@ -323,7 +273,6 @@ export async function collectRendered(
                   ? "rule at most 8 CSS px"
                   : undefined,
               contactRoot: !pseudo && element === contactRoot,
-              pending,
             });
           // `content` replaces an ordinary element's rendering as well as
           // generating a pseudo-element's, and may list several images and
@@ -334,16 +283,12 @@ export async function collectRendered(
               element: name,
               via: pseudo ? `${pseudo} content` : "content",
               url,
-              pending,
             });
         }
       }
       return found;
     },
-    {
-      selectors: options.pending.map(({ selector }) => selector),
-      roots: options.roots,
-    },
+    { roots: options.roots },
   );
 }
 // llmlint: ignore-end[e2e_uses_accessible_selectors]
@@ -364,7 +309,7 @@ export function recordImageResponses(page: Page) {
 
 /**
  * The verdict on what a route rendered: every refusal, naming the route, the
- * element and the URL, and every pending entry that no stand-in matched.
+ * element and the URL.
  */
 export async function checkRendered(options: {
   page: Page;
@@ -372,14 +317,12 @@ export async function checkRendered(options: {
   rendered: readonly Rendered[];
   responses: readonly Response[];
   derivatives: ReadonlySet<string>;
-  pending: readonly PendingEntry[];
   /** The route whose `home-cards` and `home-contact` roots the exemptions name. */
   homeRoute: boolean;
 }): Promise<string[]> {
-  const { page, route, rendered, responses, derivatives, pending } = options;
+  const { page, route, rendered, responses, derivatives } = options;
   const origin = new URL(page.url()).origin;
   const failures: string[] = [];
-  const used = new Set<string>();
   const bytesOf = new Map<string, Promise<string>>();
   const hashOf = (url: string) => {
     let hash = bytesOf.get(url);
@@ -394,36 +337,24 @@ export async function checkRendered(options: {
   };
   const isDerivative = async (url: string) =>
     new URL(url).origin === origin && derivatives.has(await hashOf(url));
-  const standIn = (item: Rendered, kind: PendingKind) => {
-    const entry = pending.find(
-      (candidate) =>
-        candidate.kind === kind && item.pending.includes(candidate.selector),
-    );
-    if (entry) used.add(`${entry.kind} ${entry.selector}`);
-    return Boolean(entry);
-  };
   const refuse = (element: string, what: string) =>
     failures.push(`${route}: ${element}: ${what}`);
-  const externalStandIns = new Set<string>();
 
   for (const item of rendered) {
     if (item.kind === "url") {
       const url = new URL(item.url);
       if (url.protocol === "data:") {
-        if (!standIn(item, "data-uri"))
-          refuse(
-            item.element,
-            `${item.via} is a data: URL ${item.url.slice(0, 80)}`,
-          );
+        refuse(
+          item.element,
+          `${item.via} is a data: URL ${item.url.slice(0, 80)}`,
+        );
       } else if (url.protocol === "blob:") {
         refuse(item.element, `${item.via} is a blob: URL ${item.url}`);
       } else if (url.origin !== origin) {
-        if (standIn(item, "external")) externalStandIns.add(item.url);
-        else
-          refuse(
-            item.element,
-            `${item.via} comes from another origin: ${item.url}`,
-          );
+        refuse(
+          item.element,
+          `${item.via} comes from another origin: ${item.url}`,
+        );
       } else if (!(await isDerivative(item.url)))
         refuse(
           item.element,
@@ -435,11 +366,10 @@ export async function checkRendered(options: {
       const icon = item.width <= 32 && item.height <= 32;
       if (item.chart || icon) continue;
       if (item.cardHero && item.width <= 80 && item.height <= 80) continue;
-      if (!standIn(item, "inline-svg"))
-        refuse(
-          item.element,
-          `renders an inline <svg> illustration (${Math.round(item.width)}x${Math.round(item.height)} CSS px)`,
-        );
+      refuse(
+        item.element,
+        `renders an inline <svg> illustration (${Math.round(item.width)}x${Math.round(item.height)} CSS px)`,
+      );
     }
   }
 
@@ -453,11 +383,10 @@ export async function checkRendered(options: {
       !(item.width <= 32 && item.height <= 32),
   );
   for (const item of cardHeroes.slice(options.homeRoute ? 3 : 0))
-    if (!standIn(item, "inline-svg"))
-      refuse(
-        item.element,
-        "is a card-hero icon beyond the three Home admits, or off Home",
-      );
+    refuse(
+      item.element,
+      "is a card-hero icon beyond the three Home admits, or off Home",
+    );
 
   // The contact pane's decorative glows: at most two radial-gradient() layers
   // on the home-contact root itself, on Home, and no other gradient there.
@@ -486,11 +415,10 @@ export async function checkRendered(options: {
     if (item.contactRoot && glowsAdmitted) continue;
     const scrim = await Promise.all(item.urls.map(isDerivative));
     if (scrim.some(Boolean)) continue;
-    if (!standIn(item, "gradient"))
-      refuse(
-        item.element,
-        `${item.via} has a gradient layer ${item.layer.slice(0, 80)}`,
-      );
+    refuse(
+      item.element,
+      `${item.via} has a gradient layer ${item.layer.slice(0, 80)}`,
+    );
   }
 
   for (const response of responses) {
@@ -502,14 +430,9 @@ export async function checkRendered(options: {
           "image response",
           `${response.url()} serves bytes that are not a committed derivative of a declared original`,
         );
-    } else if (!externalStandIns.has(response.url()))
+    } else
       refuse("image response", `${response.url()} comes from another origin`);
   }
 
-  for (const entry of pending)
-    if (!used.has(`${entry.kind} ${entry.selector}`))
-      failures.push(
-        `${route}: pending ${entry.kind} entry ${entry.selector} matches no stand-in; delete it from the route's pending list`,
-      );
   return failures;
 }
