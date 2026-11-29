@@ -83,8 +83,8 @@ shipped, so the look depends on which fonts the visitor has installed.
 
 ![Home cards, desktop: heading and body type on the three intro cards](visual-differences-from-live-site/cards-home-desktop.webp)
 
-- **Keep:** no work. Consider self-hosting the chosen fonts so every platform
-  sees the same faces.
+- **Keep:** no work. Headings and body text keep rendering in whichever of
+  the stack's fonts each visitor has installed.
 - **Adjust:** set `--font-sans` to Roboto, served as a self-hosted web font,
   and keep the serif only for page titles, or drop it. This is a token change
   plus one font asset.
@@ -188,8 +188,8 @@ buttons (see pattern 10).
 
 ![Software, desktop: project cards](visual-differences-from-live-site/cards-software-desktop.webp)
 
-- **Keep:** no work. Restyling the Skills pane's buttons would make it match
-  the rest.
+- **Keep:** no work. The Skills pane keeps its square uppercase buttons
+  beside the rounded ones elsewhere.
 - **Adjust:** reduce the radius and shadow tokens, or switch the action
   primitive to uppercase. These are token and primitive changes.
 - **Revert:** square uppercase buttons, cards with no frame on Home, and
@@ -229,9 +229,10 @@ Software and Courses.
 
 ![Research, phone: banner band with navy space above and below the photo on the redesign](visual-differences-from-live-site/imagery-research-phone.webp)
 
-- **Keep:** fix the phone gap so the photo covers its band. This is a CSS fix
-  in the four route heroes.
-- **Adjust:** lighten the scrim, make the bands taller, or put Bio's text back
+- **Keep:** no work. The banners stay cropped bands behind a scrim, and at
+  phone width the photos keep leaving navy space above and below.
+- **Adjust:** make the photo cover its band on phones (CSS in the four route
+  heroes), lighten the scrim, make the bands taller, or put Bio's text back
   on a dimmed backdrop. Each is CSS in one remote, checked against contrast.
 - **Revert:** full-height banners with lighter overlays, and Bio's text over
   the backdrop. Larger banners may push the heaviest route past the 600 KiB
@@ -406,8 +407,8 @@ not a decision.
 
 ![Home, phone: timeline with clipped bar labels on the redesign](visual-differences-from-live-site/dataviz-timeline-phone.webp)
 
-- **Keep:** no work. Restyling the Skills pane's buttons and fixing the
-  clipped phone labels would tidy it.
+- **Keep:** no work. The sunburst stays unlabelled with its category
+  buttons, and short timeline bars keep clipping their labels on phones.
 - **Adjust:** add segment labels to the inner rings only, and put short-bar
   labels outside the bar on phones. These are changes inside the `skills` and
   `timeline` remotes.
@@ -438,7 +439,8 @@ journeys guard against overflow at 375, 768 and 1280px (#134).
 
 ![Research, phone: topic chips above the paper on the redesign](visual-differences-from-live-site/imagery-research-phone.webp)
 
-- **Keep:** no work. The banner gap from pattern 5 is worth fixing either way.
+- **Keep:** no work. Phones keep the current stacking order, and the banner
+  gap described in pattern 5 stays as it is.
 - **Adjust:** reorder the stacked columns on phones (CSS `order`) so the text
   comes before the topic chips and the photo follows "Who am I?". This is CSS
   in `research` and `home-story`.
