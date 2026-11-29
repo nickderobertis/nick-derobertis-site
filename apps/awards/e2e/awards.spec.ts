@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { cvDataClient } from "@site/data-access-core/bundled";
 import { buildAwardCards } from "@site/data-access-awards";
+import { cvDataClient } from "@site/data-access-core/bundled";
 import { iconGlyph } from "@site/design-system/icon-glyphs";
 import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
 

@@ -6,6 +6,7 @@ import { useState } from "react";
 /** What the live site's info marker said about the skill levels. */
 const skillsInfo =
   "The bars represent a self-evaluation of skill level from 1 to 5. For more information, such as relevant project experience, please contact me.";
+
 import { Chart } from "./chart";
 import { Dropdowns } from "./dropdowns";
 

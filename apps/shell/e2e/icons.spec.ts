@@ -98,6 +98,7 @@ for (const route of siteRoutes()) {
   }
 }
 
+// llmlint: ignore[tests_mirror_real_usage] Proving the audit fails needs glyphs the site never draws, so they are injected into a real page and read through the same collector the journeys above use.
 test("the audit refuses a warning triangle, a phone glyph and an unmapped glyph on a real page", async ({
   page,
 }) => {

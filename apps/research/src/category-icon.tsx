@@ -28,6 +28,8 @@ export function CategoryIcon({
         aria-hidden="true"
         className="category-mark"
         data-mark={category.id}
+        // React types `style` without custom properties; this one is the
+        // only knob the mask reads, so the object is widened to name it.
         style={{ "--mark-image": `url("${mark.src}")` } as CSSProperties}
       />
     );

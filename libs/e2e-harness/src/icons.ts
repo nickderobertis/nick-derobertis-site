@@ -237,7 +237,7 @@ function outside(paintedAt: Uint8Array, width: number, height: number) {
  * on its 512 grid) paints 39.7%. The research journey attaches its measured
  * table on every run.
  */
-export const minimumGlyphFill = 0.6;
+export const minimumGlyphSolidity = 0.6;
 
 /** Whether a Font Awesome glyph paints a filled shape and reads against its surface. */
 export function filledGlyphProblems(
@@ -247,9 +247,9 @@ export function filledGlyphProblems(
 ): string[] {
   const problems: string[] = [];
   if (stats.painted === 0) return [`${where}: paints nothing`];
-  if (stats.solidity < minimumGlyphFill)
+  if (stats.solidity < minimumGlyphSolidity)
     problems.push(
-      `${where}: paints ${(stats.solidity * 100).toFixed(0)}% of its silhouette, an outline rather than a filled glyph (at least ${minimumGlyphFill * 100}%)`,
+      `${where}: paints ${(stats.solidity * 100).toFixed(0)}% of its silhouette, an outline rather than a filled glyph (at least ${minimumGlyphSolidity * 100}%)`,
     );
   return [...problems, ...contrastProblems(where, stats, background)];
 }

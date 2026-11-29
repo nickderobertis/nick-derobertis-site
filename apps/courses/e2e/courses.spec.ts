@@ -10,6 +10,7 @@ import {
   topicMismatches,
 } from "@site/e2e-harness";
 
+// llmlint: ignore-file[e2e_uses_accessible_selectors] Icons and the university's light plate are decoration with no role of their own, so they are read by the attribute Icon writes and the plate's class; every card, heading, list and logo around them is found by role and name.
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: courses:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
 
 const renderPaths: ReadonlyArray<{ name: string; path: string }> = [
@@ -198,7 +199,6 @@ for (const renderPath of renderPaths) {
         );
         continue;
       }
-      // llmlint: ignore[e2e_uses_accessible_selectors] The evaluations term and its score have no accessible container; the mark is found beside the term a reader sees.
       const evaluation = card.locator(".course-evaluation");
       await expect(evaluation.getByText("Evaluations")).toBeVisible();
       await expectIcon(page, evaluation, "list-check");

@@ -1,12 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { cvDataClient } from "@site/data-access-core/bundled";
 import { iconGlyph } from "@site/design-system/icon-glyphs";
+import { onDarkTokens, paletteTokens } from "@site/design-system/tokens";
 import {
   computedColour,
   expectIcon,
   filledGlyphProblems,
   measurePaint,
-  minimumGlyphFill,
+  minimumGlyphSolidity,
   parseCssColor,
   type Rgba,
   sameColour,
@@ -14,6 +15,7 @@ import {
 } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys): research:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server.
+// llmlint: ignore-file[tests_mirror_real_usage] The criterion this journey proves asks for every category on both card backgrounds and allows a fixture to switch the variant, so it swaps each pane's own light/dark class rather than adding a page state no visitor reaches; and the refused cases inject an outline, a pale fill and a translucent mark into a real chip, because proving the check fails needs an icon the site never draws.
 // llmlint: ignore-file[e2e_uses_accessible_selectors] A category's mark is decoration hidden from the accessibility tree, so it has no role to be found by; each one is reached inside its category's list item, which is found by role and name.
 
 const renderPaths: ReadonlyArray<{ label: string; path: string }> = [
@@ -24,6 +26,24 @@ const renderPaths: ReadonlyArray<{ label: string; path: string }> = [
 // The full vendored domain: the page itself reads a slice without the SVG
 // text, so which categories carry an original mark is read from here.
 const categories = cvDataClient.domain("research").categories ?? [];
+
+/** A token's `#rrggbb` value as an opaque colour. */
+function hexColour(value: string | undefined): Rgba {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value ?? "");
+  if (!match) throw new Error(`not a #rrggbb token value: ${value}`);
+  return [
+    Number.parseInt(match[1] ?? "", 16),
+    Number.parseInt(match[2] ?? "", 16),
+    Number.parseInt(match[3] ?? "", 16),
+    1,
+  ];
+}
+
+// The mark colour of each surface, read from the tokens the design system
+// records: the category text's navy on a light card, the on-dark mark token
+// on a dark one.
+const lightMark = hexColour(paletteTokens["--navy"]);
+const darkMark = hexColour(onDarkTokens["--on-dark-mark"]);
 
 const categoryItems = (page: Page, name: string) =>
   page
@@ -136,7 +156,7 @@ for (const renderPath of renderPaths) {
               expect(
                 sameColour(
                   markColour,
-                  surface === "light" ? [15, 42, 63, 1] : [142, 210, 240, 1],
+                  surface === "light" ? lightMark : darkMark,
                 ),
                 where,
               ).toBe(true);
@@ -189,14 +209,14 @@ for (const renderPath of renderPaths) {
           glyphItem.locator("svg"),
           background,
         );
-        expect(outline.solidity).toBeLessThan(minimumGlyphFill);
+        expect(outline.solidity).toBeLessThan(minimumGlyphSolidity);
         expect(filledGlyphProblems("outline", outline, background)).toEqual([
           expect.stringContaining("an outline rather than a filled glyph"),
         ]);
 
         await glyphItem.locator("svg").evaluate((svg) => {
           svg.innerHTML = '<circle cx="256" cy="256" r="224"/>';
-          (svg as SVGElement).style.color = "rgb(204, 204, 204)";
+          svg.setAttribute("style", "color: rgb(204, 204, 204)");
         });
         const pale = await measurePaint(glyphItem.locator("svg"), background);
         expect(filledGlyphProblems("pale", pale, background)).toEqual([
@@ -208,7 +228,10 @@ for (const renderPath of renderPaths) {
         const markColour = await computedColour(mark, "backgroundColor");
         const markBackground = await chipBackground(markItem);
         await mark.evaluate((node) => {
-          (node as HTMLElement).style.opacity = "0.4";
+          node.setAttribute(
+            "style",
+            `${node.getAttribute("style")}; opacity: 0.4`,
+          );
         });
         const translucent = await measurePaint(mark, markBackground);
         expect(
@@ -220,8 +243,10 @@ for (const renderPath of renderPaths) {
           ),
         ).toContainEqual(expect.stringContaining("pale or translucent"));
         await mark.evaluate((node) => {
-          (node as HTMLElement).style.opacity = "";
-          (node as HTMLElement).style.backgroundColor = "rgb(204, 204, 204)";
+          node.setAttribute(
+            "style",
+            `${node.getAttribute("style")?.replace("; opacity: 0.4", "")}; background-color: rgb(204, 204, 204)`,
+          );
         });
         const paleMark = await measurePaint(mark, markBackground);
         expect(

@@ -88,6 +88,13 @@ export type Rendered =
       element: string;
       width: number;
       height: number;
+      /**
+       * Its box's position — inside the home-cards root for a card hero, in
+       * the document otherwise — so one element collected on every carousel
+       * slide is one, even where a slide's height moves the panes below it.
+       */
+      left: number;
+      top: number;
       chart: boolean;
       cardHero: boolean;
     };
@@ -226,6 +233,18 @@ export async function collectRendered(
             element: name,
             width: box.width,
             height: box.height,
+            left: Math.round(
+              box.left -
+                (cardsRoot?.contains(element)
+                  ? cardsRoot.getBoundingClientRect().left
+                  : -window.scrollX),
+            ),
+            top: Math.round(
+              box.top -
+                (cardsRoot?.contains(element)
+                  ? cardsRoot.getBoundingClientRect().top
+                  : -window.scrollY),
+            ),
             chart:
               element.dataset.graphic === "chart" &&
               element.getAttribute("role") === "img" &&
@@ -374,14 +393,23 @@ export async function checkRendered(options: {
   }
 
   // At most three marked card-hero icons inside the home-cards root, on Home.
-  const cardHeroes = rendered.filter(
-    (item) =>
-      item.kind === "inline-svg" &&
-      item.cardHero &&
-      item.width <= 80 &&
-      item.height <= 80 &&
-      !(item.width <= 32 && item.height <= 32),
-  );
+  // The Home journey collects once per carousel slide, so each hero is counted
+  // once per distinct element and position in its pane, however often it was
+  // collected, as the contact pane's glows are below.
+  const cardHeroes = [
+    ...new Map(
+      rendered
+        .filter(
+          (item): item is Extract<Rendered, { kind: "inline-svg" }> =>
+            item.kind === "inline-svg" &&
+            item.cardHero &&
+            item.width <= 80 &&
+            item.height <= 80 &&
+            !(item.width <= 32 && item.height <= 32),
+        )
+        .map((item) => [`${item.element}@${item.left},${item.top}`, item]),
+    ).values(),
+  ];
   for (const item of cardHeroes.slice(options.homeRoute ? 3 : 0))
     refuse(
       item.element,

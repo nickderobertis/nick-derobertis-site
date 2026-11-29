@@ -8,11 +8,11 @@ import {
   paneRenderPaths,
   parseCssColor,
   privacyProblems,
+  type Rgba,
   refusedContactValues,
   relativeLuminance,
   remoteContract,
   requiredContrast,
-  type Rgba,
 } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This

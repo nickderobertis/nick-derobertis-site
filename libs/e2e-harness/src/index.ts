@@ -25,6 +25,11 @@ export {
   paneRenderPaths,
 } from "./home-panes.ts";
 export {
+  hoverUntilPreloading,
+  hoverUntilRemoteRequested,
+  navLink,
+} from "./hydration.ts";
+export {
   collectIcons,
   computedColour,
   expectIcon,
@@ -38,7 +43,7 @@ export {
   iconGlyphProblems,
   iconSizeLimit,
   iconSizeProblems,
-  minimumGlyphFill,
+  minimumGlyphSolidity,
   type PaintStats,
   paintStats,
   type RenderedIcon,
@@ -49,11 +54,6 @@ export {
   topicMismatches,
   warningTriangle,
 } from "./icons.ts";
-export {
-  hoverUntilPreloading,
-  hoverUntilRemoteRequested,
-  navLink,
-} from "./hydration.ts";
 export { remoteOwnershipTests } from "./ownership.ts";
 export { type RouteJourneyOptions, routeJourneys } from "./route-journeys.ts";
 export {
