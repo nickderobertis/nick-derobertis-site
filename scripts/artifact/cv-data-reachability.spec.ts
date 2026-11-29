@@ -54,6 +54,21 @@ function domainFile(domain: string) {
 }
 
 /**
+ * The vendored CV files each feature's graph reaches: its own domain file,
+ * except for research, which reads a committed slice of its domain without
+ * the categories' SVG text (libs/data-access-research/src/research-slice.json,
+ * which scripts/workspace/research-slice.spec.ts holds to the vendored data)
+ * and so reaches no vendored CV file at all.
+ */
+const ownSlices: Partial<Record<keyof typeof featureDomains, string>> = {
+  research: "libs/data-access-research/src/research-slice.json",
+};
+
+function expectedPayload(app: keyof typeof featureDomains) {
+  return ownSlices[app] ? [] : [domainFile(featureDomains[app])];
+}
+
+/**
  * The module rspack is configured to build an app from, taken from that app's
  * own rspack configuration rather than restated here, so the walk below is
  * anchored to the entry the real build compiles. Nx's app plugin reads the app
@@ -89,7 +104,9 @@ describe("what CV data each feature's build graph can reach", () => {
     (app) => {
       const reached = cvDataReachableFrom(appSourceModules(app));
 
-      expect(reached.payloadFiles).toEqual([domainFile(featureDomains[app])]);
+      expect(reached.payloadFiles).toEqual(expectedPayload(app));
+      const slice = ownSlices[app];
+      if (slice) expect(reached.files).toContain(slice);
     },
   );
 
@@ -111,7 +128,7 @@ describe("what CV data each feature's build graph can reach", () => {
     ).toEqual([]);
   });
 
-  it("still finds all seven files where they really are", () => {
+  it("still finds all eight files where they really are", () => {
     // The bundled client is what the five features used to read, and it imports
     // the aggregate and every domain. Finding all of them is what says an empty
     // result above is a graph that holds no CV data rather than a walk that
@@ -121,7 +138,7 @@ describe("what CV data each feature's build graph can reach", () => {
     ]);
 
     expect(reached.payloadFiles).toEqual(cvPayloadFiles());
-    expect(reached.payloadFiles).toHaveLength(7);
+    expect(reached.payloadFiles).toHaveLength(8);
   });
 
   it.each(features)(
@@ -131,7 +148,7 @@ describe("what CV data each feature's build graph can reach", () => {
         `libs/${featureLibraries[app]}/src/index.ts`,
       ]);
 
-      expect(reached.payloadFiles).toEqual([domainFile(featureDomains[app])]);
+      expect(reached.payloadFiles).toEqual(expectedPayload(app));
     },
   );
 });
