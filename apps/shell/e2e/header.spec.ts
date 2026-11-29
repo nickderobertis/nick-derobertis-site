@@ -107,29 +107,54 @@ test("at 375px the header folds every link behind one menu a keyboard opens and 
   await expect(nav.first()).toBeHidden();
   await expect(contacts.first()).toBeHidden();
 
-  await menu.focus();
+  // From the page's start, Tab reaches the home link and then the menu.
+  const home = page
+    .getByRole("banner")
+    .getByRole("link", { name: "Nick DeRobertis", exact: true });
+  await page.keyboard.press("Tab");
+  await expect(home).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(menu).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(menu).toHaveAttribute("aria-expanded", "true");
-  for (const label of routes.map(({ link }) => link))
-    await expect(nav.getByText(label, { exact: true })).toBeVisible();
   await expect(nav).toHaveCount(routes.length);
   await expect(contacts).toHaveCount(3);
-  for (const link of await contacts.all()) await expect(link).toBeVisible();
+  // Open, Tab walks every nav link in order and then every contact link.
+  for (const [index, label] of routes.map(({ link }) => link).entries()) {
+    await page.keyboard.press("Tab");
+    await expect(nav.nth(index)).toBeFocused();
+    await expect(nav.nth(index)).toHaveText(label);
+    await expect(nav.nth(index)).toBeVisible();
+  }
+  for (const link of await contacts.all()) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await expect(link).toBeVisible();
+  }
 
-  // Escape closes it from inside, and the toggle opens and closes it again.
-  await nav.first().focus();
+  // Shift+Tab walks back to the first nav link, where Escape closes the menu.
+  for (let step = 0; step < routes.length + 3 - 1; step++)
+    await page.keyboard.press("Shift+Tab");
+  await expect(nav.first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await expect(nav.first()).toBeHidden();
-  await menu.focus();
+  // With the links folded away, Shift+Tab lands back on the menu toggle,
+  // which Space opens and Enter closes again.
+  await page.keyboard.press("Shift+Tab");
+  await expect(menu).toBeFocused();
   await page.keyboard.press("Space");
   await expect(menu).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Enter");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
 
-  // A link reached through the menu navigates and folds it away again.
+  // A link reached through the menu by Tab navigates and folds it away again.
   await page.keyboard.press("Enter");
-  await nav.getByText("Bio", { exact: true }).focus();
+  const bio = nav.getByText("Bio", { exact: true });
+  const bioIndex = routes.findIndex(({ link }) => link === "Bio");
+  expect(bioIndex, "Bio is a nav route").toBeGreaterThanOrEqual(0);
+  for (let step = 0; step <= bioIndex; step++) await page.keyboard.press("Tab");
+  await expect(bio).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/bio$/);
   await expect(menu).toHaveAttribute("aria-expanded", "false");
