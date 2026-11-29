@@ -4,6 +4,7 @@ import type {
   ResearchProject,
 } from "@site/data-access-core";
 import { joinNames, resourceLabel } from "@site/data-access-research";
+import { CategoryIcon } from "./category-icon";
 
 /**
  * One research project as the live site's pane showed it: its title, its
@@ -43,8 +44,11 @@ export function ResearchProjectPane({
       <div className="project-aside">
         {categories.length > 0 && (
           <ul className="project-categories" aria-label="Research categories">
-            {categories.map(({ id, name }) => (
-              <li key={id}>{name}</li>
+            {categories.map((category) => (
+              <li key={category.id}>
+                <CategoryIcon category={category} />
+                {category.name}
+              </li>
             ))}
           </ul>
         )}

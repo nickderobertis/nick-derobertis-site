@@ -98,7 +98,19 @@
   gap: 0.75rem;
   list-style: none;
 }
+/*
+ * A category's mark sits above its name, as the live site's did, at the
+ * 32px cap. Glyphs and original marks share one colour per surface: the
+ * category text's navy on a light pane, the on-dark mark token on a dark one.
+ */
 .project-categories li {
+  --icon-size: 2rem;
+  --mark-color: var(--navy);
+  --icon-color: var(--mark-color);
+
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
   padding: 0.85rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -111,9 +123,23 @@
   font-weight: 800;
 }
 .research-project-dark .project-categories li {
+  --mark-color: var(--on-dark-mark);
+
   border-color: rgb(from var(--on-dark-text) r g b / 25%);
   background: transparent;
   color: var(--on-dark-heading);
+}
+/*
+ * An original mark is the remote's derivative drawn as a mask over the mark
+ * colour: its own fills are hard-coded black, so a mask is how it takes the
+ * surface's colour while keeping its geometry exactly.
+ */
+.category-mark {
+  display: block;
+  inline-size: 2rem;
+  block-size: 2rem;
+  background-color: var(--mark-color);
+  mask: var(--mark-image) center / contain no-repeat;
 }
 .project-resources {
   padding-top: 1rem;

@@ -61,7 +61,7 @@ test("draws an inline logo from its derivative rather than as data", () => {
   ).toEqual(["image/avif", "image/webp"]);
 });
 
-test("falls back to a code glyph and the repository name when the CV names neither", () => {
+test("falls back to the live site's microchip and the repository name when the CV names neither", () => {
   render(<ProjectCard project={projectById("pypi-sphinx-quickstart")} />);
 
   expect(
@@ -69,10 +69,21 @@ test("falls back to a code glyph and the repository name when the CV names neith
   ).toBeInTheDocument();
   expect(within(card()).getAllByText("pypi-sphinx-quickstart")).toHaveLength(2);
   expect(within(card()).queryByRole("img")).not.toBeInTheDocument();
-  expect(within(card()).getByText("</>")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
+  const chip = card().querySelector(".software-logo-fallback svg");
+  expect(chip).toHaveAttribute("data-icon", "microchip");
+  expect(chip).toHaveAttribute("aria-hidden", "true");
+});
+
+test("marks its code and documentation links with the live card's icons", () => {
+  render(<ProjectCard project={projectById("py-ex-latex")} />);
+
+  expect(
+    within(card()).getByRole("link", { name: "Github" }).querySelector("svg"),
+  ).toHaveAttribute("data-icon", "github");
+  expect(
+    within(card()).getByRole("link", { name: "Docs" }).querySelector("svg"),
+  ).toHaveAttribute("data-icon", "book");
+  expect(card().querySelector(".software-logo-fallback")).toBeNull();
 });
 
 test("links its code and its documentation the way the live card did", () => {

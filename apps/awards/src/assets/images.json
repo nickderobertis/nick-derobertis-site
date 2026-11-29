@@ -5,6 +5,18 @@
       "original": "originals/laurel.svg",
       "widths": [],
       "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/laurel.svg"
+    },
+    {
+      "name": "logo-gmat",
+      "original": "originals/logo-gmat.svg",
+      "widths": [],
+      "source": "cv:graduate-management-admission-test-gmat-score:logo_svg_text"
+    },
+    {
+      "name": "logo-cfa",
+      "original": "originals/logo-cfa.svg",
+      "widths": [],
+      "source": "cv:cfa-global-investment-research-challenge-global-semi-finalist:logo_svg_text"
     }
   ]
 }

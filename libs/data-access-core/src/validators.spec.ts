@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import vendoredCv from "../vendor/codegen/cv.json" with { type: "json" };
 import rootSchema from "../vendor/codegen/cv.schema.json" with { type: "json" };
 import {
   CvDataValidationError,
@@ -58,6 +59,29 @@ describe("CV validators", () => {
     expect(() =>
       validateCvDomain("research", { projects: [{ id: 42 }] }),
     ).toThrow(CvDomainValidationError);
+  });
+
+  it("accepts the vendored data and refuses a course whose topics are flattened to titles", () => {
+    const vendored = structuredClone(vendoredCv);
+    expect(validateCvData(vendored).schema_version).toBe(4);
+    const [course] = vendored.courses ?? [];
+    if (!course?.topics?.length)
+      throw new Error("the vendored CV no longer carries a course with topics");
+    expect(validateCvDomain("courses", vendored.courses)).toEqual(
+      vendoredCv.courses,
+    );
+
+    // The schema-version-3 shape: each topic only its title.
+    const flattened = {
+      ...vendored,
+      courses: [{ ...course, topics: course.topics.map(({ title }) => title) }],
+    };
+    expect(() => validateCvData(flattened)).toThrow(
+      /\/courses\/0\/topics\/0 must be object/,
+    );
+    expect(() => validateCvDomain("courses", flattened.courses)).toThrow(
+      /CV courses domain failed schema validation: data\/0\/topics\/0 must be object/,
+    );
   });
 
   it("reports which domain refused a response and why", () => {

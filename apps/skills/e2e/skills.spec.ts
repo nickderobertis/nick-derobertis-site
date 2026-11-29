@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { heldDataJourneys } from "@site/e2e-harness";
+import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -200,3 +200,18 @@ test("standalone skills remote loads the shared design-system", async ({
     navy: "#0f2a3f",
   });
 });
+
+for (const renderPath of renderPaths)
+  test(`${renderPath.name} keeps the live site's skills info marker, named by its note`, async ({
+    page,
+  }) => {
+    await openSkills(page, renderPath.url);
+    const options = page
+      .getByRole("region", { name: "Skilled in…" })
+      .getByRole("region", { name: "Skills options" });
+    const info = options.getByRole("img", {
+      name: /The bars represent a self-evaluation of skill level from 1 to 5/,
+    });
+    await expect(info).toBeVisible();
+    await expectIcon(page, options, "circle-info");
+  });

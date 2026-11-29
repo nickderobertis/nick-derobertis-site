@@ -68,6 +68,20 @@ test("names both browsers from the pane's own options panel", () => {
   ).toEqual(["View Chart", "View Dropdowns"]);
 });
 
+test("keeps the live site's info marker, named by the note it carried", () => {
+  render(<SkillsExperience tree={tree} />);
+
+  const options = screen.getByRole("region", { name: "Skills options" });
+  const info = within(options).getByRole("img", {
+    name: /The bars represent a self-evaluation of skill level from 1 to 5\./,
+  });
+  expect(info).toHaveAttribute("data-icon", "circle-info");
+  expect(info.parentElement).toHaveAttribute(
+    "title",
+    expect.stringContaining("please contact me"),
+  );
+});
+
 test("tells a visitor how to use whichever browser is showing", () => {
   render(<SkillsExperience tree={tree} />);
   expect(

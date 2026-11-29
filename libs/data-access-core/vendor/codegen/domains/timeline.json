@@ -196,7 +196,10 @@
     "title_short": "Intern"
   },
   {
-    "course_ids": ["FIN-4934", "FIN-4243"],
+    "course_ids": [
+      "FIN-4934",
+      "FIN-4243"
+    ],
     "end": "2021-05-31",
     "highlights": [
       "Conduct full research projects, including project development, data collection, and analysis",
@@ -216,7 +219,9 @@
     "title_short": "GA"
   },
   {
-    "course_ids": ["FIRE-311"],
+    "course_ids": [
+      "FIRE-311"
+    ],
     "end": "2014-08-15",
     "highlights": [
       "Perform multivariate linear and non-linear analyses on collected data to answer research questions",

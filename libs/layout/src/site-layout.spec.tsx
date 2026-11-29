@@ -80,6 +80,28 @@ describe("SiteLayout", () => {
     ]);
   });
 
+  it("marks each contact link with the live site's glyph", async () => {
+    await renderLayout();
+    for (const list of [
+      screen.getByRole("list", { name: "Contact" }),
+      screen.getByRole("list", { name: "Contact links" }),
+    ])
+      expect(
+        [...list.querySelectorAll(".contact-icon svg")].map((svg) =>
+          svg.getAttribute("data-icon"),
+        ),
+      ).toEqual(["envelope", "linkedin", "github"]);
+  });
+
+  it("renders no icon slot for a contact link given no icon", async () => {
+    await renderLayout({
+      contacts: [
+        { kind: "email", label: "Email", href: "mailto:someone@example.com" },
+      ],
+    });
+    expect(document.querySelector(".contact-icon")).toBeNull();
+  });
+
   it("renders a contact link's icon in its own hidden slot", async () => {
     await renderLayout({
       contacts: [

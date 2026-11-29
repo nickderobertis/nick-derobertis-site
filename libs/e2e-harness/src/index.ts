@@ -11,6 +11,7 @@ export {
   black,
   composite,
   contrastRatio,
+  hexColour,
   parseCssColor,
   type Rgba,
   relativeLuminance,
@@ -29,6 +30,31 @@ export {
   hoverUntilRemoteRequested,
   navLink,
 } from "./hydration.ts";
+export {
+  collectIcons,
+  computedColour,
+  expectIcon,
+  expectIconsAudited,
+  expectSolidMark,
+  expectSolidMarkFixturesRefused,
+  measurePaint,
+  opaqueBackground,
+} from "./icon-browser.ts";
+export {
+  filledGlyphProblems,
+  iconFillProblems,
+  iconGlyphProblems,
+  iconSizeLimit,
+  iconSizeProblems,
+  minimumGlyphSolidity,
+  type PaintStats,
+  paintStats,
+  type RenderedIcon,
+  refusedContactGlyphs,
+  sameColour,
+  solidMarkProblems,
+  warningTriangle,
+} from "./icons.ts";
 export { remoteOwnershipTests } from "./ownership.ts";
 export { type RouteJourneyOptions, routeJourneys } from "./route-journeys.ts";
 export {

@@ -62,7 +62,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "e3734c901229da39b1c3b23f36579e580021a4d8e6a1f650cf8496820a650951"
+      "hash": "6236f3f8cbb6172294dbb6ea1fe75047c385daf0fb624c171c432e54e0d245fe"
     },
     {
       "name": "software",
@@ -71,7 +71,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "5b69521edcc106ab98316c479ed16b347f3278d520300266a8bc2bd92c56bb28"
+      "hash": "c30edf952d65edc318fa341242997854407c9a72fc5fae29a326000316899a32"
     },
     {
       "name": "software",
@@ -80,7 +80,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "446956800b5116cc017380c2d34d3ee18d4b2a5a4bb3f9fbc8411c89f7b36734"
+      "hash": "f27b1355556e2f213e7aaaac0c1b25be1c916729ae911474b4e842c448f96bcd"
     },
     {
       "name": "software",
@@ -143,7 +143,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "c461e0b5540d4e6c442f20dd41dc084e73e799ffc1e8f07c804380cfdc95d772"
+      "hash": "db8b4812e378c9db64d30d8736585e182b28ba4413b4aaced225392c759c27ba"
     },
     {
       "name": "software",
@@ -152,7 +152,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "d4342e5c2fd1cfa9bea03a70713b4230d0785368420504dd45ce85438081f91f"
+      "hash": "b235d86810a2db20d6094ad92a4c6dc87bac8d05486dcb989a83cb82ba657b1b"
     },
     {
       "name": "software",
@@ -161,7 +161,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "4989aeffe820c6fe0af8c2a923709aaf222b9cd13bb3a1e99848b23aecb24c17"
+      "hash": "1298f9b28b7f96500b5f037ee213122278e4b35cb4d1e2c53439be4a23e54052"
     },
     {
       "name": "software",

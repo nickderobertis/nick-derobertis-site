@@ -1,3 +1,5 @@
+// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
+import { Icon } from "@site/design-system";
 import { useId } from "react";
 
 /**
@@ -20,7 +22,10 @@ export function TimelineFilters({
   const educationId = useId();
   return (
     <fieldset className="timeline-filters">
-      <legend>Filters:</legend>
+      <legend>
+        <Icon name="fas fa-filter" />
+        Filters:
+      </legend>
       <label htmlFor={employmentId}>
         <input
           id={employmentId}

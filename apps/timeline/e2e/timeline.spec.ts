@@ -1,6 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
+import { timeline } from "@site/data-access-timeline";
 import {
   contrastRatio,
+  expectIcon,
+  expectIconsAudited,
   heldDataJourneys,
   parseCssColor,
   white,
@@ -36,10 +39,11 @@ const organizations: ReadonlyArray<readonly [full: string, short: string]> = [
   ["Federal Reserve Board of Governors", "FRBG"],
 ];
 
-const renderPaths = [
-  { name: "host-composed", url: "" },
-  { name: "standalone remote", url: "remotes/timeline/" },
-] as const;
+const renderPaths: readonly { readonly name: string; readonly url: string }[] =
+  [
+    { name: "host-composed", url: "" },
+    { name: "standalone remote", url: "remotes/timeline/" },
+  ];
 
 const timelineRows = [
   "Ph.D. in Business Administration - Finance and Real Estate at University of Florida, 2014-08-15 to 2021-05-15",
@@ -56,9 +60,9 @@ const timelineRows = [
   "Credit Risk Intern, Banking Supervision & Regulation at Federal Reserve Board of Governors, 2011-05-15 to 2011-08-15",
   "Graduate Assistant at University of Florida, 2014-08-15 to 2021-05-31",
   "Graduate Assistant at Virginia Commonwealth University, 2013-09-01 to 2014-08-15",
-] as const;
+] satisfies readonly [string, ...string[]];
 
-const timelineColors = [
+const timelineColors: readonly (readonly [string, string])[] = [
   [timelineRows[0], "rgb(177, 58, 69)"],
   [timelineRows[1], "rgb(169, 0, 38)"],
   [timelineRows[2], "rgb(169, 79, 200)"],
@@ -73,7 +77,7 @@ const timelineColors = [
   [timelineRows[11], "rgb(255, 183, 227)"],
   [timelineRows[12], "rgb(221, 52, 52)"],
   [timelineRows[13], "rgb(221, 52, 52)"],
-] as const;
+];
 
 async function openTimeline(page: Page, url: string, state?: string) {
   await page.goto(state ? `${url}?timeline-state=${state}` : url);
@@ -242,7 +246,7 @@ for (const renderPath of renderPaths) {
     );
   });
 
-  for (const state of ["empty", "loading", "error"] as const) {
+  for (const state of ["empty", "loading", "error"]) {
     test(`${renderPath.name} presents its ${state} state`, async ({ page }) => {
       await openTimeline(page, renderPath.url, state);
       if (state === "loading") {
@@ -339,3 +343,29 @@ test("standalone remote loads the shared design-system foundation", async ({
   await expect(canvas).toHaveCSS("background-color", "rgb(251, 252, 253)");
   await expect(canvas).toHaveCSS("color", "rgb(28, 39, 48)");
 });
+
+for (const renderPath of renderPaths)
+  test(`${renderPath.name} marks education with a graduation cap, employment with a building, and its filter`, async ({
+    page,
+  }) => {
+    await openTimeline(page, renderPath.url);
+    const chart = page.getByLabel("Education and employment by year");
+    await expect(chart).toBeVisible();
+    await expectIcon(
+      page,
+      page.getByRole("group", { name: "Filters:" }),
+      "filter",
+    );
+    const icons = await expectIconsAudited(page, chart);
+    const glyphs = new Set(icons.map(({ glyph }) => glyph));
+    expect(glyphs).toEqual(
+      new Set([
+        ...(timeline.some((entry) => entry.kind === "education")
+          ? ["graduation-cap"]
+          : []),
+        ...(timeline.some((entry) => entry.kind !== "education")
+          ? ["building"]
+          : []),
+      ]),
+    );
+  });

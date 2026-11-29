@@ -51,15 +51,37 @@ test("names the university and where it teaches the course", () => {
     within(card()).getByText("Virginia Commonwealth University"),
   ).toBeInTheDocument();
   expect(within(card()).getByText("Richmond, VA")).toBeInTheDocument();
-  // The slot the university's logo takes stands on its own light plate, and
-  // is decoration beside the name a reader is told.
-  expect(within(card()).getByText("VCU")).toHaveAttribute(
-    "aria-hidden",
-    "true",
+  // The university's own logo, recovered from the CV, stands on its light
+  // plate and is named for a reader.
+  const logo = within(card()).getByRole("img", {
+    name: "Virginia Commonwealth University logo",
+  });
+  // Drawn as a mask of this remote's own derivatives, in the plate's colour.
+  expect(logo.getAttribute("style")).toMatch(/image-set\(.*logo-vcu-136/);
+  // At the height logos.ts gives it, its one source.
+  expect(logo.style.height).toBe("40px");
+  expect(logo).toHaveClass("course-university-logo");
+  expect(logo.closest(".course-university-plate")).not.toBeNull();
+});
+
+test("shows no logo for a university the CV gives none", () => {
+  const course = { ...courseById("FIRE-311"), university_id: "fsu" };
+  render(<CoursePane course={course} dark={false} />);
+
+  expect(within(card()).queryByRole("img")).not.toBeInTheDocument();
+  expect(
+    within(card()).getByText("Virginia Commonwealth University"),
+  ).toBeInTheDocument();
+});
+
+test("marks the evaluations with the live site's tasks icon", () => {
+  const { container } = render(
+    <CoursePane course={courseById("FIN-4934")} dark={false} />,
   );
-  expect(within(card()).getByText("VCU")).toHaveClass(
-    "course-university-plate",
-  );
+
+  const icon = container.querySelector(".course-evaluation svg");
+  expect(icon).toHaveAttribute("data-icon", "list-check");
+  expect(icon).toHaveAttribute("aria-hidden", "true");
 });
 
 test("says nothing about a rating the CV never recorded", () => {
@@ -77,11 +99,54 @@ test("gathers the topics the course covers under their own heading", () => {
   expect(
     within(topics).getByRole("heading", { name: "Topics Covered" }),
   ).toBeInTheDocument();
+  const course = courseById("FIN-4243");
+  const cards = within(topics).getAllByRole("listitem", { name: /./ });
+  expect(cards.map((item) => item.getAttribute("aria-labelledby"))).toEqual([
+    "course-FIN-4243-topic-0",
+    "course-FIN-4243-topic-1",
+  ]);
   expect(
     within(topics)
-      .getAllByRole("listitem")
-      .map((item) => item.textContent),
+      .getAllByRole("heading", { level: 4 })
+      .map((heading) => heading.textContent),
   ).toEqual(["Debt Analysis", "Debt Portfolio Management"]);
+  for (const topic of course.topics ?? []) {
+    const children = within(topics).getByRole("list", {
+      name: `${topic.title} topics`,
+    });
+    expect(children.tagName).toBe("OL");
+    expect(
+      within(children)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(topic.children?.map(({ title }) => title));
+  }
+});
+
+test("shows a topic's icon only when its data carries one, and its children only when it has them", () => {
+  const course: Course = {
+    ...courseById("FIN-4243"),
+    topics: [
+      { title: "Iconic", logo_fa_icon_class_str: "fas fa-book" },
+      { title: "Unknown icon", logo_fa_icon_class_str: "fas fa-rocket" },
+      { title: "Plain", children: [] },
+    ],
+  };
+  render(<CoursePane course={course} dark={false} />);
+
+  const headings = screen.getAllByRole("heading", { level: 4 });
+  expect(headings.map((heading) => heading.textContent)).toEqual([
+    "Iconic",
+    "Unknown icon",
+    "Plain",
+  ]);
+  expect(headings[0]?.querySelector("svg")).toHaveAttribute(
+    "data-icon",
+    "book",
+  );
+  expect(headings[1]?.querySelector("svg")).toBeNull();
+  expect(headings[2]?.querySelector("svg")).toBeNull();
+  expect(screen.queryAllByRole("list", { name: / topics$/ })).toHaveLength(0);
 });
 
 test("offers the course website when the CV publishes one", () => {

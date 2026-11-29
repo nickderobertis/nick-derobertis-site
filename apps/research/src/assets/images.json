@@ -5,6 +5,36 @@
       "original": "originals/research-banner.jpg",
       "widths": [640, 1280, 1920],
       "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/research-banner.jpg"
+    },
+    {
+      "name": "logo-portfolio-analysis",
+      "original": "originals/logo-portfolio-analysis.svg",
+      "widths": [],
+      "source": "cv:portfolio-analysis:logo_svg_text"
+    },
+    {
+      "name": "logo-options",
+      "original": "originals/logo-options.svg",
+      "widths": [],
+      "source": "cv:options:logo_svg_text"
+    },
+    {
+      "name": "logo-volatility",
+      "original": "originals/logo-volatility.svg",
+      "widths": [],
+      "source": "cv:volatility:logo_svg_text"
+    },
+    {
+      "name": "logo-insider-trading",
+      "original": "originals/logo-insider-trading.svg",
+      "widths": [],
+      "source": "cv:insider-trading:logo_svg_text"
+    },
+    {
+      "name": "logo-short-sales",
+      "original": "originals/logo-short-sales.svg",
+      "widths": [],
+      "source": "cv:short-sales:logo_svg_text"
     }
   ]
 }

@@ -348,6 +348,32 @@ test.describe("Home's feature-card hero icons", () => {
     expect(await verdict(page, cards("", marked(80)), options)).toHaveLength(1);
   });
 
+  test("admit the same three collected over several passes, as Home is once per slide", async ({
+    page,
+  }) => {
+    expect(
+      await verdict(page, cards(marked(80).repeat(3)), {
+        ...options,
+        passes: 5,
+      }),
+    ).toEqual([]);
+  });
+
+  test("still refuse a fourth distinct one collected over several passes", async ({
+    page,
+  }) => {
+    expect([
+      ...new Set(
+        await verdict(page, cards(marked(80).repeat(4)), {
+          ...options,
+          passes: 5,
+        }),
+      ),
+    ]).toEqual([
+      "/fixture: body > section#cards > svg: is a card-hero icon beyond the three Home admits, or off Home",
+    ]);
+  });
+
   test("refuse a fourth marked icon", async ({ page }) => {
     expect(await verdict(page, cards(marked(80).repeat(4)), options)).toEqual([
       "/fixture: body > section#cards > svg: is a card-hero icon beyond the three Home admits, or off Home",

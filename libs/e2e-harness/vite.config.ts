@@ -9,6 +9,7 @@ export default defineWorkspaceTestConfig({
     "libs/e2e-harness/src/contact-privacy.ts",
     "libs/e2e-harness/src/contrast.ts",
     "libs/e2e-harness/src/hero-contrast.ts",
+    "libs/e2e-harness/src/icons.ts",
     "libs/e2e-harness/src/site-contract.ts",
   ],
 });

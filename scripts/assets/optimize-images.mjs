@@ -177,15 +177,22 @@ async function encodeRaster(entry, bytes, metadata) {
   return { outputs, dimensions };
 }
 
-async function encodeSvg(entry, bytes, metadata) {
+async function encodeSvg(entry, bytes) {
   const { data } = optimize(bytes.toString("utf8"), {
     multipass: true,
     path: entry.original,
   });
+  const derivative = Buffer.from(data);
+  // The module describes the derivative, so its size is read from the SVG
+  // svgo wrote rather than from the original: svgo may rewrite a root size in
+  // physical units (`220.09035mm`) as pixels at 96dpi, which sharp reads at a
+  // different size than the unit it replaced.
+  const metadata = await readMetadata(
+    derivative,
+    `${entry.name}: derivative ${entry.name}.svg`,
+  );
   return {
-    outputs: [
-      { file: `${entry.name}.svg`, width: 0, bytes: Buffer.from(data) },
-    ],
+    outputs: [{ file: `${entry.name}.svg`, width: 0, bytes: derivative }],
     dimensions: { width: metadata.width, height: metadata.height },
   };
 }
@@ -225,7 +232,7 @@ async function writeOwner(owner) {
       `${relative(".", assets)}: ${entry.name}: original ${entry.original}`,
     );
     const { outputs, dimensions } = await (metadata.format === "svg"
-      ? encodeSvg(entry, bytes, metadata)
+      ? encodeSvg(entry, bytes)
       : encodeRaster(entry, bytes, metadata)
     ).catch((error) => {
       throw error instanceof UsageError
@@ -302,10 +309,9 @@ async function checkOwner(owner) {
     // The body is the generator's output for what the header records, so an
     // edited width, height, src or srcSet is drift even when the header holds.
     if (derivativesCurrent && recorded.length > 0) {
+      // The module describes its largest derivative, an SVG's included.
       const largest = await readMetadata(
-        entry.original.endsWith(".svg")
-          ? originalBytes
-          : await readFile(join(optimized, recorded.at(-1).file)),
+        await readFile(join(optimized, recorded.at(-1).file)),
         `${entry.name}: ${recorded.at(-1).file}`,
       );
       const generated = moduleSource(entry, sha256(originalBytes), recorded, {

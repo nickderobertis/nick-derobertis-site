@@ -1,0 +1,18 @@
+{
+  "package": "@nickderobertis/cv-data",
+  "version": "2.0.0",
+  "source": "dist/codegen/ of the published tarball",
+  "sha256": {
+    "cv.json": "850bc760309de666703b6e097d47cc7b8c2253496384f2692608d023db75b780",
+    "cv.schema.json": "1d37d427c74396644e96388ee6f3eb510e8754f6aab36b68a6d2a1c12de98b58",
+    "data.d.ts": "5bf5b586bba8900830d6108ef6f97badd681abf71d784e80231b1f2ffb3ed819",
+    "domains/awards.json": "839eeb7c8a45eae354881a0d7241235e1c9703d0a1db4558e742ca0a2b08dc80",
+    "domains/courses.json": "d28db1b33ca6be18ecb1b9faad1dc2f57467568d1abd48202d62f8389d3b3c16",
+    "domains/research.json": "8b28b780d17287d6e7189a6b87dedce45cd666d90b363d957c90369ffee15b94",
+    "domains/skills.json": "ef3b8ae39659a945dc53acbae8fe31e85875f8452c1bc8712cb818cdc4f091a9",
+    "domains/software_projects.json": "0b26b3e7c029182dc7894bef40ae6d81a38af7afa09e3b09466d049f89bda7f8",
+    "domains/timeline.json": "19429a15e71865ad967ab02d7a8832639450c9e75c80a9f224eec76d9577e49a",
+    "domains/universities.json": "b7eb110b158f5f364c0428e41a998c8ad710a7a00da0b4a932ab839c3e289243",
+    "index.d.ts": "b69db01ac9a269a2b90e299213a5c81f40553e17d316bfc9d7c166f2d9c4b41c"
+  }
+}

@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * the validators, and the class it throws is not the one this file would import.
  */
 afterEach(() => {
-  vi.doUnmock("@site/data-access-core/domains/research");
+  vi.doUnmock("./research-slice.json");
   vi.resetModules();
 });
 
@@ -21,14 +21,19 @@ describe("the committed research slice", () => {
 
     expect(research.projects?.length).toBeGreaterThan(0);
     expect(research.categories?.length).toBeGreaterThan(0);
+    // The page draws each category's mark from its own derivative, so the
+    // slice it reads carries no SVG text.
+    expect(
+      research.categories?.filter((category) => "logo_svg_text" in category),
+    ).toEqual([]);
   });
 
   it("refuses at import when the slice does not satisfy the schema", async () => {
     // A project carrying an id but neither the title nor the status
     // the schema requires beside it.
     vi.resetModules();
-    vi.doMock("@site/data-access-core/domains/research", () => ({
-      researchArtifact: { projects: [{ id: "a-paper" }] },
+    vi.doMock("./research-slice.json", () => ({
+      default: { projects: [{ id: "a-paper" }] },
     }));
 
     await expect(import("./data")).rejects.toThrow(

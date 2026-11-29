@@ -6,6 +6,7 @@ import { researchArtifact } from "./domains/research";
 import { skillsArtifact } from "./domains/skills";
 import { softwareProjectsArtifact } from "./domains/software_projects";
 import { timelineArtifact } from "./domains/timeline";
+import { universitiesArtifact } from "./domains/universities";
 import {
   type CvDomain,
   type CvDomainArtifacts,
@@ -37,7 +38,7 @@ function validateDomain<Name extends CvDomain>(
 }
 
 /**
- * Checks the six committed domain files against the schema and against the
+ * Checks the seven committed domain files against the schema and against the
  * aggregate they are cut from, and reads them back through one client.
  *
  * This is the CV's integrity check, and `bundled.spec.ts` is where it runs:
@@ -62,6 +63,12 @@ export function createCvDataClient(
       root.software_projects,
     ),
     timeline: validateDomain("timeline", artifacts.timeline, root.timeline),
+    // llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
+    universities: validateDomain(
+      "universities",
+      artifacts.universities,
+      root.universities,
+    ),
   };
   return {
     domain: (name) => domains[name],
@@ -77,6 +84,8 @@ const importedArtifacts = {
   skills: skillsArtifact,
   software_projects: softwareProjectsArtifact,
   timeline: timelineArtifact,
+  // llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
+  universities: universitiesArtifact,
 } satisfies CvDomainArtifacts;
 
 /**

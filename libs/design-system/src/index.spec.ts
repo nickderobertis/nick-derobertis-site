@@ -8,10 +8,12 @@ test("publishes every primitive an app composes its pages from", () => {
   expect(Object.keys(designSystem).sort()).toEqual([
     "ActionLink",
     "Card",
+    "Icon",
     "PageShell",
     "PaneState",
     "ResponsiveImage",
     "SectionHeading",
     "Skeleton",
+    "isIconClass",
   ]);
 });

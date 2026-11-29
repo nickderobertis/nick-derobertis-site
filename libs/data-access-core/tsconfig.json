@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["vitest/globals"] },
+  "compilerOptions": { "types": ["node", "vitest/globals"] },
   "include": [
     "src/**/*.ts",
     "vendor/codegen/**/*.d.ts",

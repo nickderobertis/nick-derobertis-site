@@ -42,6 +42,14 @@ body:has(.skills-pane) {
   text-align: center;
   width: 16rem;
 }
+/* The live site's info marker, centred under the view buttons. */
+.skills-info {
+  --icon-size: 1.25rem;
+
+  justify-self: center;
+  margin-top: 0.5rem;
+  color: var(--navy);
+}
 .skills-widget h3 {
   font-size: 1.2rem;
   font-weight: 400;

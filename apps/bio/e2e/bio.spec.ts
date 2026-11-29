@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { routeJourneys } from "@site/e2e-harness";
+import { expectIcon, routeJourneys } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: bio:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
 
@@ -125,3 +125,30 @@ test("the legacy story route redirects to the host-composed biography", async ({
   await expect(page).toHaveURL(/\/bio$/);
   await expectBiography(page);
 });
+
+for (const renderPath of renderPaths)
+  test(`${renderPath.name} marks the story's four headings with the live site's icons`, async ({
+    page,
+  }) => {
+    await page.goto(renderPath.path);
+    for (const [name, glyph] of [
+      ["Continuous Learning, Innovation, and Open Collaboration", "lightbulb"],
+      ["Reproducible Research", "recycle"],
+      ["The Problem", "circle-exclamation"],
+      ["The Solution", "circle-check"],
+    ] satisfies ReadonlyArray<readonly [string, string]>) {
+      const heading = page.getByRole("heading", { name, exact: true });
+      await heading.scrollIntoViewIfNeeded();
+      const icon = await expectIcon(page, heading, glyph);
+      // Solid in the heading's own colour.
+      const colour = await heading.evaluate(
+        (node) => getComputedStyle(node).color,
+      );
+      expect(icon.fill, name).toBe(colour);
+    }
+    // llmlint: ignore-block[e2e_uses_accessible_selectors] The warning triangle would be decoration with no role; the attribute Icon writes is the only way to prove it is absent.
+    await expect(
+      page.locator('svg[data-icon="triangle-exclamation"]'),
+    ).toHaveCount(0);
+    // llmlint: ignore-end[e2e_uses_accessible_selectors]
+  });

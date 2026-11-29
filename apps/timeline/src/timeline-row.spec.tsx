@@ -51,3 +51,23 @@ test("takes an employer's own short name rather than inventing one", () => {
   expect(screen.getByText("Spendoso, LLC")).toBeInTheDocument();
   expect(screen.getByText("Spendoso")).toBeInTheDocument();
 });
+
+test("marks an education row with a graduation cap and an employment row with a building", () => {
+  const education = entries.filter((entry) => entry.kind === "education");
+  const employment = entries.filter((entry) => entry.kind !== "education");
+  const { container, unmount } = render(
+    <TimelineRow entries={education.slice(0, 1)} finalYear={FINAL_YEAR} />,
+  );
+  const cap = container.querySelector(".timeline-icon svg");
+  expect(cap).toHaveAttribute("data-icon", "graduation-cap");
+  expect(cap?.closest("[aria-hidden='true']")).not.toBeNull();
+  unmount();
+
+  const { container: row } = render(
+    <TimelineRow entries={employment.slice(0, 1)} finalYear={FINAL_YEAR} />,
+  );
+  expect(row.querySelector(".timeline-icon svg")).toHaveAttribute(
+    "data-icon",
+    "building",
+  );
+});

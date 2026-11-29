@@ -1,7 +1,20 @@
 import { expect, type Page, test } from "@playwright/test";
 import { courses, relatedSoftwareFor } from "@site/data-access-courses";
-import { routeJourneys } from "@site/e2e-harness";
+import { paletteTokens } from "@site/design-system/tokens";
+import {
+  computedColour,
+  contrastRatio,
+  expectIcon,
+  expectSolidMark,
+  expectSolidMarkFixturesRefused,
+  hexColour,
+  parseCssColor,
+  routeJourneys,
+  sameColour,
+} from "@site/e2e-harness";
+import { type RenderedTopic, topicMismatches } from "./topics";
 
+// llmlint: ignore-file[e2e_uses_accessible_selectors] Icons and the university's light plate are decoration with no role of their own, so they are read by the attribute Icon writes and the plate's class; every card, heading, list and logo around them is found by role and name.
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: courses:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
 
 const renderPaths: ReadonlyArray<{ name: string; path: string }> = [
@@ -71,13 +84,6 @@ for (const renderPath of renderPaths) {
           .getByRole("region", { name: `${course.title} topics` })
           .getByRole("heading", { name: "Topics Covered" }),
       ).toBeVisible();
-      // Topics are listed as the vendored data holds them today; their child
-      // topics are not in it yet.
-      await expect(
-        card
-          .getByRole("region", { name: `${course.title} topics` })
-          .getByRole("listitem"),
-      ).toHaveText(course.topics ?? []);
     }
 
     const modeling = pane(page, "Financial Modeling");
@@ -138,8 +144,152 @@ for (const renderPath of renderPaths) {
           "href",
           project.docs_url ?? "",
         );
+        // Each link carries the live card's icon.
+        await expectIcon(
+          page,
+          card.getByRole("link", { name: "Github" }),
+          "github",
+        );
+        await expectIcon(
+          page,
+          card.getByRole("link", { name: "Docs" }),
+          "book",
+        );
       }
     }
+  });
+
+  test(`${renderPath.name} lays out each course's Topics Covered as one card per main topic`, async ({
+    page,
+  }) => {
+    await openCourses(page, renderPath.path);
+    for (const course of courses) {
+      const region = pane(page, course.title).getByRole("region", {
+        name: `${course.title} topics`,
+      });
+      const expected = course.topics ?? [];
+      // One card per main topic, each headed by the topic's title.
+      const cards = region.getByRole("listitem").filter({
+        has: page.getByRole("heading", { level: 4 }),
+      });
+      await expect(cards).toHaveCount(expected.length);
+      const rendered: RenderedTopic[] = [];
+      for (const [index, topic] of expected.entries()) {
+        const card = cards.nth(index);
+        await expect(
+          card.getByRole("heading", { level: 4, name: topic.title }),
+        ).toBeVisible();
+        const children = card.getByRole("list", {
+          name: `${topic.title} topics`,
+        });
+        rendered.push({
+          title:
+            (await card.getByRole("heading", { level: 4 }).textContent()) ?? "",
+          children: (topic.children ?? []).length
+            ? await children.getByRole("listitem").allTextContents()
+            : [],
+        });
+        if ((topic.children ?? []).length)
+          // An ordered list, so a reader hears each child's place in it.
+          expect(await children.evaluate((list) => list.tagName)).toBe("OL");
+        // As on the live site, a topic shows an icon only if its data names one.
+        if (!topic.logo_fa_icon_class_str)
+          await expect(
+            card.getByRole("heading", { level: 4 }).locator("svg"),
+          ).toHaveCount(0);
+      }
+      expect(topicMismatches(course.title, rendered, expected)).toEqual([]);
+    }
+  });
+
+  test(`${renderPath.name} marks the evaluations with the live site's tasks icon`, async ({
+    page,
+  }) => {
+    await openCourses(page, renderPath.path);
+    for (const course of courses) {
+      const card = pane(page, course.title);
+      if (course.evaluation_score == null) {
+        await expect(card.locator('svg[data-icon="list-check"]')).toHaveCount(
+          0,
+        );
+        continue;
+      }
+      const evaluation = card.locator(".course-evaluation");
+      await expect(evaluation.getByText("Evaluations")).toBeVisible();
+      await expectIcon(page, evaluation, "list-check");
+    }
+  });
+
+  test(`${renderPath.name} shows each university's logo from the remote's own derivative`, async ({
+    page,
+  }) => {
+    const responses = new Map<string, number>();
+    page.on("response", (response) =>
+      responses.set(response.url(), response.status()),
+    );
+    await openCourses(page, renderPath.path);
+    for (const course of courses) {
+      const logo = pane(page, course.title).getByRole("img", {
+        name: `${course.university_name} logo`,
+      });
+      await logo.scrollIntoViewIfNeeded();
+      await expect(logo).toBeVisible();
+      // Drawn as a mask of this remote's derivatives; the one the browser
+      // picks for its format and resolution is fetched, and succeeds.
+      const pattern = new RegExp(
+        `/remotes/courses/logo-${course.university_id}-\\d+\\.[0-9a-f]+\\.(avif|webp|png)$`,
+      );
+      expect(
+        await logo.evaluate((node) => getComputedStyle(node).maskImage),
+      ).toMatch(/image-set\(/);
+      await expect
+        .poll(() =>
+          [...responses].some(
+            ([url, status]) => pattern.test(url) && status === 200,
+          ),
+        )
+        .toBe(true);
+    }
+  });
+
+  test.describe(`${renderPath.name} at twice the pixels`, () => {
+    // A logo's thinnest strokes still have fully painted pixels to read.
+    test.use({ deviceScaleFactor: 2 });
+
+    test("paints every university logo in one solid, opaque mark colour on its plate, light card and dark", async ({
+      page,
+    }) => {
+      await openCourses(page, renderPath.path);
+      const surfaces = new Set<string>();
+      for (const [index, course] of courses.entries()) {
+        const logo = pane(page, course.title).getByRole("img", {
+          name: `${course.university_name} logo`,
+        });
+        const { markColour, background } = await expectSolidMark(
+          logo,
+          `${course.id} ${course.university_id}`,
+        );
+        // On its light plate, in the plate's navy, whichever card it is on.
+        expect(sameColour(markColour, hexColour(paletteTokens["--navy"]))).toBe(
+          true,
+        );
+        expect(contrastRatio(markColour, background)).toBeGreaterThanOrEqual(3);
+        surfaces.add(index % 2 === 1 ? "dark" : "light");
+      }
+      expect([...surfaces].sort()).toEqual(["dark", "light"]);
+    });
+
+    // llmlint: ignore[tests_mirror_real_usage] Proving the solid-mark check fails needs a mark the site never draws, so a real mark is restyled translucent and pale in place, measured through the same check, and restored.
+    test("refuses a translucent or pale university logo", async ({ page }) => {
+      await openCourses(page, renderPath.path);
+      for (const course of courses)
+        await expectSolidMarkFixturesRefused(
+          pane(page, course.title).getByRole("img", {
+            name: `${course.university_name} logo`,
+          }),
+          `${course.id} ${course.university_id}`,
+        );
+    });
   });
 
   test(`${renderPath.name} reads a dark pane in the on-dark tokens with its university on a light plate`, async ({
@@ -148,22 +298,67 @@ for (const renderPath of renderPaths) {
     await openCourses(page, renderPath.path);
     const dark = pane(page, "Debt and Money Markets");
     const light = pane(page, "Financial Modeling");
-    // llmlint: ignore[tests_mirror_real_usage] Which surface a pane is painted on, and the plate under the university's mark, have no accessible form; each element is still found by its role and name.
-    const fill = (element: ReturnType<Page["getByText"]>) =>
-      element.evaluate((node) => getComputedStyle(node).backgroundColor);
+    const background = await computedColour(dark, "backgroundColor");
     await expect(
       dark.getByRole("heading", { level: 2, name: "Debt and Money Markets" }),
     ).toHaveCSS("color", "rgb(255, 255, 255)");
-    expect(await fill(dark.getByText("UF", { exact: true }))).toBe(
-      "rgb(255, 255, 255)",
+    // Every heading painted straight onto the dark card reads at 4.5:1
+    // against it; a topic card's heading sits on that card's own light surface.
+    const onDark = await dark.evaluate((card) =>
+      [...card.querySelectorAll("h2, h3, h4")]
+        .filter((heading) => {
+          for (let at: Element | null = heading; at; at = at.parentElement) {
+            if (at === card) return true;
+            if (getComputedStyle(at).backgroundColor !== "rgba(0, 0, 0, 0)")
+              return false;
+          }
+          return false;
+        })
+        .map((heading) => ({
+          text: heading.textContent ?? "",
+          colour: getComputedStyle(heading).color,
+        })),
     );
-    expect(await fill(light.getByText("UF", { exact: true }))).toBe(
-      "rgb(255, 255, 255)",
+    expect(onDark.map(({ text }) => text)).toEqual(
+      expect.arrayContaining(["Debt and Money Markets", "Topics Covered"]),
     );
-    await expect(dark.getByText("UF", { exact: true })).toHaveCSS(
-      "color",
-      "rgb(15, 42, 63)",
+    for (const { text, colour } of onDark)
+      expect(
+        contrastRatio(parseCssColor(colour), background),
+        text,
+      ).toBeGreaterThanOrEqual(4.5);
+    // Each icon on it is filled in a colour reading at 3:1 against it.
+    const evaluation = await expectIcon(
+      page,
+      dark.locator(".course-evaluation"),
+      "list-check",
     );
+    expect(evaluation.background).toBe(
+      `rgb(${background.slice(0, 3).join(", ")})`,
+    );
+    // The university's logo stands on a plate reading at 3:1 against the card.
+    for (const card of [dark, light]) {
+      const plate = card
+        .getByRole("img", { name: /University of Florida logo/ })
+        .locator(
+          "xpath=ancestor::*[contains(@class, 'course-university-plate')]",
+        );
+      const plateFill = await computedColour(plate, "backgroundColor");
+      expect(plateFill).toEqual([255, 255, 255, 1]);
+    }
+    expect(
+      contrastRatio(
+        await computedColour(
+          dark
+            .getByRole("img", { name: /University of Florida logo/ })
+            .locator(
+              "xpath=ancestor::*[contains(@class, 'course-university-plate')]",
+            ),
+          "backgroundColor",
+        ),
+        background,
+      ),
+    ).toBeGreaterThanOrEqual(3);
   });
 
   test(`${renderPath.name} distinguishes full and sparse course details`, async ({
@@ -202,7 +397,9 @@ for (const renderPath of renderPaths) {
     ).toHaveCount(0);
     await expect(sparseCourse.getByText(/Explore .* details/)).toHaveCount(0);
     await expect(
-      sparseCourse.getByLabel("Financial Management Lab topics"),
+      sparseCourse.getByRole("region", {
+        name: "Financial Management Lab topics",
+      }),
     ).toContainText("Excel");
   });
 
@@ -248,7 +445,10 @@ for (const renderPath of renderPaths) {
       name: "Financial Modeling",
       exact: true,
     });
-    const topics = course.getByLabel("Financial Modeling topics");
+    const topics = course.getByRole("region", {
+      name: "Financial Modeling topics",
+      exact: true,
+    });
     const mobileTitle = await title.boundingBox();
     const mobileTopics = await topics.boundingBox();
     expect(mobileTitle).not.toBeNull();
@@ -279,3 +479,60 @@ for (const renderPath of renderPaths) {
     );
   });
 }
+
+test.describe("topic card comparison", () => {
+  const data = [
+    {
+      title: "Debt Analysis",
+      children: [{ title: "Bonds" }, { title: "Yields" }],
+    },
+    { title: "Debt Portfolio Management" },
+  ];
+
+  test("match the data's topics and child topics in order", () => {
+    expect(
+      topicMismatches(
+        "Debt",
+        [
+          { title: "Debt Analysis", children: ["Bonds", "Yields"] },
+          { title: "Debt Portfolio Management", children: [] },
+        ],
+        data,
+      ),
+    ).toEqual([]);
+  });
+
+  test("refuse a reordered or missing child topic, and a missing card", () => {
+    expect(
+      topicMismatches(
+        "Debt",
+        [
+          { title: "Debt Analysis", children: ["Yields", "Bonds"] },
+          { title: "Debt Portfolio Management", children: [] },
+        ],
+        data,
+      ),
+    ).toEqual([
+      'Debt: the "Debt Analysis" card lists ["Yields","Bonds"], not the data\'s ["Bonds","Yields"]',
+    ]);
+    expect(
+      topicMismatches(
+        "Debt",
+        [
+          { title: "Debt Analysis", children: ["Bonds"] },
+          { title: "Debt Portfolio Management", children: [] },
+        ],
+        data,
+      ),
+    ).toHaveLength(1);
+    expect(
+      topicMismatches(
+        "Debt",
+        [{ title: "Debt Analysis", children: ["Bonds", "Yields"] }],
+        data,
+      ),
+    ).toEqual([
+      'Debt: renders the topic cards ["Debt Analysis"], not the data\'s ["Debt Analysis","Debt Portfolio Management"]',
+    ]);
+  });
+});

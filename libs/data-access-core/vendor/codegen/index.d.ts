@@ -3,6 +3,8 @@
 export type CategoryId = string | null;
 export type Details = string | null;
 export type Id = string;
+export type LogoFaIconClassStr = string | null;
+export type LogoSvgText = string | null;
 export type OrganizationId = string | null;
 export type ReceivedDate = string | null;
 export type ReceivedLabel = string | null;
@@ -42,7 +44,10 @@ export type PublisherDetails = string | null;
 export type Required = boolean;
 export type Title1 = string;
 export type Title2 = string;
-export type Topics = string[];
+export type Children1 = CourseTopic[];
+export type LogoFaIconClassStr1 = string | null;
+export type Title3 = string;
+export type Topics = CourseTopic[];
 export type UniversityId = string | null;
 export type UniversityLocation = string | null;
 export type UniversityName = string | null;
@@ -50,6 +55,8 @@ export type WebsiteUrl = string | null;
 export type Courses = Course[];
 export type GeneratedAt = string;
 export type Id2 = string;
+export type LogoFaIconClassStr2 = string | null;
+export type LogoSvgText1 = string | null;
 export type Name1 = string;
 export type Categories1 = ResearchCategory[];
 export type Id3 = string;
@@ -60,17 +67,17 @@ export type CategoryIds = string[];
 export type CoauthorIds = string[];
 export type Description4 = string | null;
 export type Id4 = string;
-export type Children1 = RichTextNode[];
+export type Children2 = RichTextNode[];
 export type Kind = "text" | "section" | "list" | "list_item";
 export type Text = string | null;
-export type Title3 = string | null;
+export type Title4 = string | null;
 export type Notes = RichTextNode[];
 export type Resources1 = Resource[];
 export type ResearchStatus = "working_paper" | "work_in_progress";
-export type Title4 = string;
+export type Title5 = string;
 export type Projects = ResearchProject[];
 export type SchemaVersion = number;
-export type Children2 = Skill[];
+export type Children3 = Skill[];
 export type DisplayCase = "standard" | "preserve_first_word" | "preserve";
 export type AsOf = string | null;
 export type End = string | null;
@@ -97,8 +104,8 @@ export type DocsUrl = string | null;
 export type Id6 = string;
 export type Loc = number | null;
 export type LogoBase64 = string | null;
-export type LogoFaIconClassStr = string | null;
-export type LogoSvgText = string | null;
+export type LogoFaIconClassStr3 = string | null;
+export type LogoSvgText2 = string | null;
 export type LogoUrl1 = string | null;
 export type Name4 = string;
 export type PackageName = string | null;
@@ -126,7 +133,7 @@ export type Location1 = string;
 export type Organization1 = string;
 export type OrganizationShort = string | null;
 export type Start2 = string;
-export type Title5 = string;
+export type Title6 = string;
 export type TitleShort = string | null;
 export type CourseIds = string[];
 export type End3 = string | null;
@@ -138,13 +145,15 @@ export type Location2 = string;
 export type Organization2 = string;
 export type OrganizationShort1 = string | null;
 export type Start3 = string;
-export type Title6 = string;
+export type Title7 = string;
 export type TitleShort1 = string | null;
-export type Timeline = (
-  | Education
-  | ProfessionalEmployment
-  | AcademicEmployment
-)[];
+export type Timeline = (Education | ProfessionalEmployment | AcademicEmployment)[];
+export type Abbreviation = string | null;
+export type Id10 = string;
+export type Location3 = string | null;
+export type LogoBase641 = string | null;
+export type Name5 = string;
+export type Universities = University[];
 
 export interface CvData {
   awards?: Awards;
@@ -155,11 +164,14 @@ export interface CvData {
   skills?: Skills;
   software_projects?: SoftwareProjects;
   timeline?: Timeline;
+  universities?: Universities;
 }
 export interface Award {
   category_id?: CategoryId;
   details?: Details;
   id: Id;
+  logo_fa_icon_class_str?: LogoFaIconClassStr;
+  logo_svg_text?: LogoSvgText;
   organization_id?: OrganizationId;
   received_date?: ReceivedDate;
   received_label?: ReceivedLabel;
@@ -227,6 +239,11 @@ export interface Textbook {
   required?: Required;
   title: Title1;
 }
+export interface CourseTopic {
+  children?: Children1;
+  logo_fa_icon_class_str?: LogoFaIconClassStr1;
+  title: Title3;
+}
 export interface Research {
   categories?: Categories1;
   coauthors?: Coauthors;
@@ -234,6 +251,8 @@ export interface Research {
 }
 export interface ResearchCategory {
   id: Id2;
+  logo_fa_icon_class_str?: LogoFaIconClassStr2;
+  logo_svg_text?: LogoSvgText1;
   name: Name1;
 }
 export interface Person {
@@ -249,16 +268,16 @@ export interface ResearchProject {
   notes?: Notes;
   resources?: Resources1;
   status: ResearchStatus;
-  title: Title4;
+  title: Title5;
 }
 export interface RichTextNode {
-  children?: Children1;
+  children?: Children2;
   kind: Kind;
   text?: Text;
-  title?: Title3;
+  title?: Title4;
 }
 export interface Skill {
-  children?: Children2;
+  children?: Children3;
   display_case?: DisplayCase;
   experience?: SkillExperience | null;
   id: Id5;
@@ -295,8 +314,8 @@ export interface SoftwareProject {
   id: Id6;
   loc?: Loc;
   logo_base64?: LogoBase64;
-  logo_fa_icon_class_str?: LogoFaIconClassStr;
-  logo_svg_text?: LogoSvgText;
+  logo_fa_icon_class_str?: LogoFaIconClassStr3;
+  logo_svg_text?: LogoSvgText2;
   logo_url?: LogoUrl1;
   name: Name4;
   package_name?: PackageName;
@@ -327,7 +346,7 @@ export interface ProfessionalEmployment {
   organization: Organization1;
   organization_short?: OrganizationShort;
   start: Start2;
-  title: Title5;
+  title: Title6;
   title_short?: TitleShort;
 }
 export interface AcademicEmployment {
@@ -341,6 +360,13 @@ export interface AcademicEmployment {
   organization: Organization2;
   organization_short?: OrganizationShort1;
   start: Start3;
-  title: Title6;
+  title: Title7;
   title_short?: TitleShort1;
+}
+export interface University {
+  abbreviation?: Abbreviation;
+  id: Id10;
+  location?: Location3;
+  logo_base64?: LogoBase641;
+  name: Name5;
 }

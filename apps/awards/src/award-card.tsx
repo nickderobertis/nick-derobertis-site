@@ -12,7 +12,11 @@ export function AwardCard({ award }: { award: AwardCardModel }) {
     <Card className="award-card" aria-labelledby={`${award.id}-title`}>
       <div className="award-visual">
         <time dateTime={award.received}>{award.received}</time>
-        <AwardEmblem icon={award.icon} />
+        <AwardEmblem
+          awardTitle={award.title}
+          iconClass={award.iconClass}
+          logoSource={award.logoSource}
+        />
       </div>
       <h3 id={`${award.id}-title`}>{award.title}</h3>
       {award.parts.length > 0 ? (

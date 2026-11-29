@@ -12,6 +12,7 @@
       "!reference",
       "!**/src/assets/originals",
       "!**/src/assets/optimized/*.svg",
+      "!libs/data-access-core/vendor/codegen",
       "!**/*.md"
     ]
   },

@@ -99,7 +99,10 @@
   border-radius: var(--radius-sm);
   color: var(--blue);
   background: var(--sky);
-  font: 700 0.8rem monospace;
+}
+/* The live site's stand-in for a project with no logo: a microchip. */
+.software-logo-fallback .site-icon {
+  --icon-size: 1.75rem;
 }
 .software-package {
   margin: 0 0 0.15rem;
@@ -124,6 +127,12 @@
   gap: 0.75rem;
 }
 .software-links a {
+  --icon-size: 1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   flex: 1;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--line);

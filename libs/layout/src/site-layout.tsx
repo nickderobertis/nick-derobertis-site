@@ -1,4 +1,4 @@
-import { ResponsiveImage } from "@site/design-system";
+import { Icon, ResponsiveImage } from "@site/design-system";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import logo from "./assets/optimized/nick-derobertis-site";
@@ -18,16 +18,23 @@ export type ContactLink = {
 };
 
 export const contactLinks: readonly ContactLink[] = [
-  { kind: "email", label: "Email", href: "mailto:derobertis.nick@gmail.com" },
+  {
+    kind: "email",
+    label: "Email",
+    href: "mailto:derobertis.nick@gmail.com",
+    icon: <Icon name="fas fa-envelope" />,
+  },
   {
     kind: "linkedin",
     label: "LinkedIn",
     href: "https://www.linkedin.com/in/nickderobertis/",
+    icon: <Icon name="fab fa-linkedin" />,
   },
   {
     kind: "github",
     label: "GitHub",
     href: "https://github.com/nickderobertis",
+    icon: <Icon name="fab fa-github" />,
   },
 ];
 

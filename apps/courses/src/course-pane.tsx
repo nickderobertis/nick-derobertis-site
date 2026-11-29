@@ -4,8 +4,10 @@ import {
   relatedSoftwareFor,
 } from "@site/data-access-courses";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; these primitives still must be static component dependencies.
-import { ActionLink, Card } from "@site/design-system";
+import { ActionLink, Card, Icon, isIconClass } from "@site/design-system";
+import type { CSSProperties } from "react";
 import { CourseDetails } from "./course-details";
+import { logoMaskImage, universityLogo, universityLogoHeight } from "./logos";
 import { RelatedSoftwareList } from "./related-software";
 
 /**
@@ -24,6 +26,7 @@ export function CoursePane({
   const titleId = `course-${course.id}`;
   const { hasDetails } = buildCourseDetails(course);
   const software = relatedSoftwareFor(course);
+  const logo = universityLogo(course.university_id);
   return (
     <Card
       className={dark ? "course-card course-card-dark" : "course-card"}
@@ -48,6 +51,10 @@ export function CoursePane({
               <div className="course-evaluation">
                 <dt>Evaluations</dt>
                 <dd>
+                  <Icon
+                    name="fas fa-tasks"
+                    className="course-evaluation-icon"
+                  />
                   <strong>{course.evaluation_score}</strong>
                   <span>/{course.evaluation_max_score ?? 5}</span>
                 </dd>
@@ -57,11 +64,29 @@ export function CoursePane({
               <div className="course-university">
                 <dt className="visually-hidden">University</dt>
                 <dd className="course-university-name">
-                  {/* The slot the university's logo takes; until then its
-                      initials stand on the light plate the logo will. */}
-                  <span className="course-university-plate" aria-hidden="true">
-                    {course.university_id?.toUpperCase()}
-                  </span>
+                  {logo ? (
+                    <span className="course-university-plate">
+                      {/* The university's own derivative, drawn as a mask in
+                          the plate's one mark colour: its shape exactly as
+                          recovered, painted solid like every other mark. */}
+                      <span
+                        className="course-university-logo"
+                        role="img"
+                        aria-label={`${course.university_name} logo`}
+                        style={
+                          // React types `style` without custom properties;
+                          // the mask reads this one knob. The height is set
+                          // here rather than in the stylesheet, so logos.ts
+                          // is its one source.
+                          {
+                            "--mark-image": logoMaskImage(logo),
+                            height: universityLogoHeight,
+                            aspectRatio: `${logo.width} / ${logo.height}`,
+                          } as CSSProperties
+                        }
+                      />
+                    </span>
+                  ) : null}
                   <span>{course.university_name}</span>
                 </dd>
                 {course.university_location ? (
@@ -85,11 +110,32 @@ export function CoursePane({
           >
             <h3>Topics Covered</h3>
             <ul>
-              {course.topics.map((topic) => (
-                <Card as="li" key={topic}>
-                  {topic}
-                </Card>
-              ))}
+              {course.topics.map((topic, index) => {
+                const topicId = `${titleId}-topic-${index}`;
+                const iconClass = topic.logo_fa_icon_class_str;
+                return (
+                  <Card
+                    as="li"
+                    className="course-topic"
+                    key={topic.title}
+                    aria-labelledby={topicId}
+                  >
+                    <h4 id={topicId}>
+                      {iconClass && isIconClass(iconClass) ? (
+                        <Icon name={iconClass} />
+                      ) : null}
+                      {topic.title}
+                    </h4>
+                    {topic.children?.length ? (
+                      <ol aria-label={`${topic.title} topics`}>
+                        {topic.children.map((child) => (
+                          <li key={child.title}>{child.title}</li>
+                        ))}
+                      </ol>
+                    ) : null}
+                  </Card>
+                );
+              })}
             </ul>
           </section>
         ) : null}

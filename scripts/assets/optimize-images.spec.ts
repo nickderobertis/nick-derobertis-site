@@ -204,6 +204,31 @@ describe("just optimize-images", () => {
     expect(generated.source).toContain('import mark_svg from "./mark.svg";');
   });
 
+  test("declares an SVG's size as its derivative's when svgo rewrites a root size in millimetres", async () => {
+    const owner = await copyOfFixture("millimetre-svg");
+    // svgo rewrites a root length in mm as pixels at 96dpi wherever that is
+    // shorter to write, as the CV's portfolio-analysis mark is: sharp reads
+    // the original's `20.12345mm` at 72dpi, and the derivative's pixels at 96.
+    await writeFile(
+      join(owner, "src/assets/originals/mark.svg"),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="20.12345mm" height="10.06172mm" viewBox="0 0 20.12345 10.06172"><rect width="20.12345" height="10.06172" fill="#123456"/></svg>\n',
+    );
+    const run = optimizeImages(owner);
+    expect(run.status, run.output).toBe(0);
+    const assets = join(owner, "src/assets");
+    const original = await sharp(join(assets, "originals/mark.svg")).metadata();
+    const derivative = await sharp(
+      join(assets, "optimized/mark.svg"),
+    ).metadata();
+    // The two really are read at different sizes, so the case is live.
+    expect(derivative.width).not.toBe(original.width);
+    await expectLayoutReserved(assets, mark, "mark.svg");
+    // And the check holds what it wrote to be current.
+    const checked = optimizeImages("--check", owner);
+    expect(checked.output).toContain("optimize-images: derivatives current");
+    expect(checked.status).toBe(0);
+  });
+
   test("declares each module's size as its largest derivative's, in the original's aspect ratio", async () => {
     const assets = join(fixture, "src/assets");
     await expectLayoutReserved(assets, photo, "photo-300.jpg");

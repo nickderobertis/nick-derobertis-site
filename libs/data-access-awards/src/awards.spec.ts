@@ -11,12 +11,14 @@ import {
 const awards: Awards = [
   {
     id: "finance-student-of-the-year",
+    logo_fa_icon_class_str: "fas fa-pencil-alt",
     received_label: "2013",
     title: "Finance Student of the Year",
   },
   {
     details: "780 | 99.6 percentile",
     id: "graduate-management-admission-test-gmat-score",
+    logo_svg_text: "<svg/>",
     received_label: "2014",
     title: "Graduate Management Admission Test (GMAT) Score",
   },
@@ -30,21 +32,21 @@ describe("awards view models", () => {
         id: "finance-student-of-the-year",
         title: "Finance Student of the Year",
         received: "2013",
-        icon: "student",
+        iconClass: "fas fa-pencil-alt",
         parts: ["Virginia Commonwealth University"],
       },
       {
         id: "graduate-management-admission-test-gmat-score",
         title: "Graduate Management Admission Test (GMAT)",
         received: "2014",
-        icon: "gmat",
+        logoSource:
+          "cv:graduate-management-admission-test-gmat-score:logo_svg_text",
         parts: ["780 score", "99.6 percentile"],
       },
       {
         id: "not-selected",
         title: "Another Award",
         received: "2010-2019",
-        icon: "teaching",
         parts: [],
       },
     ]);
@@ -68,14 +70,12 @@ describe("awards view models", () => {
         title:
           "CFA Global Investment Research Challenge – Global Semi-Finalist",
         received: "2020-01-02",
-        icon: "teaching",
         parts: [],
       },
       {
         id: "undated",
         title: "Warrington College of Business Ph.D. Student Teaching Award",
         received: "Date not listed",
-        icon: "teaching",
         parts: [],
       },
     ]);

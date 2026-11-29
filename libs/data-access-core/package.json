@@ -12,6 +12,7 @@
     "./domains/skills": "./src/domains/skills.ts",
     "./domains/software_projects": "./src/domains/software_projects.ts",
     "./domains/timeline": "./src/domains/timeline.ts",
+    "./domains/universities": "./src/domains/universities.ts",
     "./site": "./src/site.ts",
     "./site-base": "./src/site-base.ts",
     "./site.config.json": "./src/site.config.json",

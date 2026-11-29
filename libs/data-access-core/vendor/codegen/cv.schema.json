@@ -95,7 +95,13 @@
           "title": "Title Short"
         }
       },
-      "required": ["id", "organization", "location", "start", "title"],
+      "required": [
+        "id",
+        "organization",
+        "location",
+        "start",
+        "title"
+      ],
       "title": "AcademicEmployment",
       "type": "object"
     },
@@ -129,6 +135,30 @@
         "id": {
           "title": "Id",
           "type": "string"
+        },
+        "logo_fa_icon_class_str": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logo Fa Icon Class Str"
+        },
+        "logo_svg_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logo Svg Text"
         },
         "organization_id": {
           "anyOf": [
@@ -172,7 +202,10 @@
           "type": "string"
         }
       },
-      "required": ["id", "title"],
+      "required": [
+        "id",
+        "title"
+      ],
       "title": "Award",
       "type": "object"
     },
@@ -366,7 +399,7 @@
         },
         "topics": {
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/CourseTopic"
           },
           "title": "Topics",
           "type": "array"
@@ -422,12 +455,52 @@
           "title": "Website Url"
         }
       },
-      "required": ["id", "title"],
+      "required": [
+        "id",
+        "title"
+      ],
       "title": "Course",
       "type": "object"
     },
+    "CourseTopic": {
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "items": {
+            "$ref": "#/$defs/CourseTopic"
+          },
+          "title": "Children",
+          "type": "array"
+        },
+        "logo_fa_icon_class_str": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logo Fa Icon Class Str"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "CourseTopic",
+      "type": "object"
+    },
     "DisplayCase": {
-      "enum": ["standard", "preserve_first_word", "preserve"],
+      "enum": [
+        "standard",
+        "preserve_first_word",
+        "preserve"
+      ],
       "title": "DisplayCase",
       "type": "string"
     },
@@ -499,7 +572,13 @@
           "type": "string"
         }
       },
-      "required": ["id", "organization", "location", "start", "degree"],
+      "required": [
+        "id",
+        "organization",
+        "location",
+        "start",
+        "degree"
+      ],
       "title": "Education",
       "type": "object"
     },
@@ -537,7 +616,9 @@
           "type": "string"
         }
       },
-      "required": ["start"],
+      "required": [
+        "start"
+      ],
       "title": "ExperiencePeriod",
       "type": "object"
     },
@@ -553,7 +634,10 @@
           "type": "number"
         }
       },
-      "required": ["minimum", "maximum"],
+      "required": [
+        "minimum",
+        "maximum"
+      ],
       "title": "GradeRange",
       "type": "object"
     },
@@ -575,7 +659,9 @@
           "type": "object"
         }
       },
-      "required": ["categories"],
+      "required": [
+        "categories"
+      ],
       "title": "Grading",
       "type": "object"
     },
@@ -591,7 +677,10 @@
           "type": "string"
         }
       },
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "title": "Person",
       "type": "object"
     },
@@ -735,7 +824,13 @@
           "title": "Title Short"
         }
       },
-      "required": ["id", "organization", "location", "start", "title"],
+      "required": [
+        "id",
+        "organization",
+        "location",
+        "start",
+        "title"
+      ],
       "title": "ProfessionalEmployment",
       "type": "object"
     },
@@ -774,12 +869,39 @@
           "title": "Id",
           "type": "string"
         },
+        "logo_fa_icon_class_str": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logo Fa Icon Class Str"
+        },
+        "logo_svg_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logo Svg Text"
+        },
         "name": {
           "title": "Name",
           "type": "string"
         }
       },
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "title": "ResearchCategory",
       "type": "object"
     },
@@ -852,12 +974,19 @@
           "type": "string"
         }
       },
-      "required": ["id", "title", "status"],
+      "required": [
+        "id",
+        "title",
+        "status"
+      ],
       "title": "ResearchProject",
       "type": "object"
     },
     "ResearchStatus": {
-      "enum": ["working_paper", "work_in_progress"],
+      "enum": [
+        "working_paper",
+        "work_in_progress"
+      ],
       "title": "ResearchStatus",
       "type": "string"
     },
@@ -914,7 +1043,9 @@
           "title": "Url"
         }
       },
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "title": "Resource",
       "type": "object"
     },
@@ -929,7 +1060,12 @@
           "type": "array"
         },
         "kind": {
-          "enum": ["text", "section", "list", "list_item"],
+          "enum": [
+            "text",
+            "section",
+            "list",
+            "list_item"
+          ],
           "title": "Kind",
           "type": "string"
         },
@@ -958,7 +1094,9 @@
           "title": "Title"
         }
       },
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "title": "RichTextNode",
       "type": "object"
     },
@@ -1066,7 +1204,11 @@
           "type": "array"
         }
       },
-      "required": ["id", "name", "level"],
+      "required": [
+        "id",
+        "name",
+        "level"
+      ],
       "title": "Skill",
       "type": "object"
     },
@@ -1314,7 +1456,10 @@
           "title": "Version"
         }
       },
-      "required": ["id", "name"],
+      "required": [
+        "id",
+        "name"
+      ],
       "title": "SoftwareProject",
       "type": "object"
     },
@@ -1359,8 +1504,66 @@
           "type": "string"
         }
       },
-      "required": ["title", "author"],
+      "required": [
+        "title",
+        "author"
+      ],
       "title": "Textbook",
+      "type": "object"
+    },
+    "University": {
+      "additionalProperties": false,
+      "properties": {
+        "abbreviation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Abbreviation"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "logo_base64": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Logo Base64"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "University",
       "type": "object"
     }
   },
@@ -1432,9 +1635,19 @@
       },
       "title": "Timeline",
       "type": "array"
+    },
+    "universities": {
+      "items": {
+        "$ref": "#/$defs/University"
+      },
+      "title": "Universities",
+      "type": "array"
     }
   },
-  "required": ["schema_version", "generated_at"],
+  "required": [
+    "schema_version",
+    "generated_at"
+  ],
   "title": "CvData",
   "type": "object"
 }

@@ -57,9 +57,24 @@ export const carouselStories = [
   },
 ] as const;
 
-export const areaCards = [
+/** The Font Awesome classes Home's three area cards show, as the live site did. */
+export type AreaCardIcon =
+  | "fas fa-cogs"
+  | "fas fa-graduation-cap"
+  | "fas fa-chart-bar";
+
+/** One of Home's area cards. */
+export interface AreaCard {
+  icon: AreaCardIcon;
+  title: string;
+  description: string;
+  link: string;
+  linkLabel: string;
+}
+
+export const areaCards: readonly AreaCard[] = [
   {
-    icon: "⚙",
+    icon: "fas fa-cogs",
     title: "Engineering",
     description:
       "Whether it is building an application, solving a data science problem, or finding the best way to teach a topic, I optimize my approach and usually build open-source tools along the way.",
@@ -67,7 +82,7 @@ export const areaCards = [
     linkLabel: "View Software",
   },
   {
-    icon: "◆",
+    icon: "fas fa-graduation-cap",
     title: "Teaching",
     description:
       "I've taught multiple courses at multiple universities. Most recently, I taught Financial Modeling using Python and Excel at the University of Florida.",
@@ -75,7 +90,7 @@ export const areaCards = [
     linkLabel: "View Courses",
   },
   {
-    icon: "▥",
+    icon: "fas fa-chart-bar",
     title: "Research",
     description:
       "I am an empirical researcher working in the finance field. My latest work focuses on central bank intervention in markets and cryptocurrency valuation.",
@@ -93,12 +108,28 @@ export const story = {
   portraitAlt: "Nick DeRobertis smiling outdoors in a blue blazer",
 };
 
+/** The contact channels the site offers: Email, LinkedIn and GitHub only. */
+export type ContactKind = "email" | "linkedin" | "github";
+
+/** One of the contact pane's action cards. */
+export interface ContactChannel {
+  kind: ContactKind;
+  label: string;
+  line: string;
+  href: string;
+}
+
 /**
  * The contact pane's copy. The CV data the other panes read records no contact
  * channels, so the three channels are declared here, beside the copy each
  * action card carries.
  */
-export const contact = {
+export const contact: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  channels: readonly ContactChannel[];
+} = {
   eyebrow: "Contact",
   title: "Let’s build something useful.",
   description: "Reach out by email, or connect on LinkedIn and GitHub.",

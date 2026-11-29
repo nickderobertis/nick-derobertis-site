@@ -1,5 +1,20 @@
-import { expect, test } from "@playwright/test";
-import { heldDataJourneys } from "@site/e2e-harness";
+import { expect, type Locator, test } from "@playwright/test";
+import { buildAwardCards } from "@site/data-access-awards";
+import { awardsArtifact } from "@site/data-access-core/domains/awards";
+import { validateCvDomain } from "@site/data-access-core/validators";
+import { iconGlyph } from "@site/design-system/icon-glyphs";
+import {
+  computedColour,
+  expectIcon,
+  expectSolidMark,
+  expectSolidMarkFixturesRefused,
+  heldDataJourneys,
+  sameColour,
+} from "@site/e2e-harness";
+
+// Only the awards domain module, validated here, so a change to another CV
+// domain never selects this suite.
+const awardsDomain = validateCvDomain("awards", awardsArtifact);
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -16,6 +31,14 @@ heldDataJourneys("awards", {
   content: (page) => page.getByRole("region", { name: "Selected awards" }),
   image: (page) => page.getByRole("img", { name: "Laurel wreath" }),
 });
+
+/** The derivative a mark's CSS mask draws, as an absolute URL. */
+async function maskSource(mark: Locator): Promise<string> {
+  return mark.evaluate(
+    (node) =>
+      /url\("?([^")]+)"?\)/.exec(getComputedStyle(node).maskImage)?.[1] ?? "",
+  );
+}
 
 const renderPaths: readonly { label: string; path: string }[] = [
   { label: "host-composed", path: "" },
@@ -113,6 +136,102 @@ for (const renderPath of renderPaths) {
         "Graduate Management Admission Test (GMAT)",
         "Finance Student of the Year",
       ]);
+    });
+
+    test("marks every award with the icon and the mark the CV names for it", async ({
+      page,
+    }) => {
+      const responses = new Map<string, number>();
+      page.on("response", (response) =>
+        responses.set(response.url(), response.status()),
+      );
+      await page.goto(`${renderPath.path}?awards-view=all`);
+      const pane = page.getByRole("region", { name: "Awards & honors" });
+      const cards = buildAwardCards(awardsDomain);
+      await expect(pane.getByRole("article")).toHaveCount(cards.length);
+      for (const award of cards) {
+        const card = pane.getByRole("article", { name: award.title });
+        await card.scrollIntoViewIfNeeded();
+        // llmlint: ignore[e2e_uses_accessible_selectors] The emblem is the card's decoration and has no role of its own; its images are still found by their alt text below.
+        const emblem = card.locator(".award-emblem");
+        if (award.iconClass) {
+          const glyph = iconGlyph(award.iconClass)?.glyph.iconName;
+          expect(glyph, `${award.id} names ${award.iconClass}`).toBeDefined();
+          await expectIcon(page, emblem, glyph ?? "");
+        } else {
+          // llmlint: ignore[e2e_uses_accessible_selectors] The emblem's svg is aria-hidden decoration with no role or name, as at the other icon sites.
+          await expect(emblem.locator("svg")).toHaveCount(0);
+        }
+        const mark = emblem.getByRole("img", { name: `${award.title} logo` });
+        if (!award.logoSource) {
+          await expect(mark).toHaveCount(0);
+          continue;
+        }
+        // The award's own mark renders inside its laurel, drawn as a mask of
+        // this remote's derivative of the SVG the CV carries.
+        await expect(mark).toBeVisible();
+        const source = await maskSource(mark);
+        expect(source).toMatch(
+          /\/nick-derobertis-site\/remotes\/awards\/logo-[a-z]+\.[0-9a-f]+\.svg$/,
+        );
+        await expect.poll(() => responses.get(source)).toBe(200);
+        const laurel = await emblem
+          .getByRole("img", { name: "Laurel wreath" })
+          .boundingBox();
+        const box = await mark.boundingBox();
+        expect(box?.x).toBeGreaterThanOrEqual(laurel?.x ?? Infinity);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+          (laurel?.x ?? 0) + (laurel?.width ?? 0),
+        );
+      }
+      // Every award the CV gives an icon or a mark is one this view shows.
+      expect(
+        cards.filter((award) => award.iconClass || award.logoSource).length,
+      ).toBeGreaterThan(0);
+    });
+
+    test.describe("at twice the pixels", () => {
+      // A mark's thinnest strokes still have fully painted pixels to read.
+      test.use({ deviceScaleFactor: 2 });
+
+      test("paints every recovered award mark in one solid, opaque mark colour, shared with its glyph", async ({
+        page,
+      }) => {
+        await page.goto(`${renderPath.path}?awards-view=all`);
+        const pane = page.getByRole("region", { name: "Awards & honors" });
+        const marked = buildAwardCards(awardsDomain).filter(
+          (award) => award.logoSource,
+        );
+        expect(marked.length).toBeGreaterThan(0);
+        for (const award of marked) {
+          const card = pane.getByRole("article", { name: award.title });
+          const mark = card.getByRole("img", { name: `${award.title} logo` });
+          const { markColour } = await expectSolidMark(mark, award.id);
+          // The glyph beside any mark is painted in that same mark colour.
+          // llmlint: ignore-block[e2e_uses_accessible_selectors] The emblem's marks share one decorative container with no role; its colour is what a glyph beside the mark is painted in.
+          const glyphColour = await computedColour(
+            card.locator(".award-marks"),
+            "color",
+          );
+          // llmlint: ignore-end[e2e_uses_accessible_selectors]
+          expect(sameColour(glyphColour, markColour), award.id).toBe(true);
+        }
+      });
+
+      // llmlint: ignore[tests_mirror_real_usage] Proving the solid-mark check fails needs a mark the site never draws, so a real mark is restyled translucent and pale in place, measured through the same check, and restored.
+      test("refuses a translucent or pale award mark", async ({ page }) => {
+        await page.goto(`${renderPath.path}?awards-view=all`);
+        const pane = page.getByRole("region", { name: "Awards & honors" });
+        for (const award of buildAwardCards(awardsDomain).filter(
+          (candidate) => candidate.logoSource,
+        ))
+          await expectSolidMarkFixturesRefused(
+            pane
+              .getByRole("article", { name: award.title })
+              .getByRole("img", { name: `${award.title} logo` }),
+            award.id,
+          );
+      });
     });
 
     test("renders all awards and their statistics", async ({ page }) => {

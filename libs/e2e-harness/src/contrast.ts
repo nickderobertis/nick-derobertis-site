@@ -45,6 +45,18 @@ export function parseCssColor(value: string): Rgba {
   throw new Error(`Not a computed sRGB colour: ${value}`);
 }
 
+/** A design token's `#rrggbb` value as an opaque colour. */
+export function hexColour(value: string | undefined): Rgba {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value ?? "");
+  if (!match) throw new Error(`Not a #rrggbb token value: ${value}`);
+  return [
+    Number.parseInt(match[1] ?? "", 16),
+    Number.parseInt(match[2] ?? "", 16),
+    Number.parseInt(match[3] ?? "", 16),
+    1,
+  ];
+}
+
 function readAlpha(alpha: string | undefined): number {
   if (alpha === undefined) return 1;
   return alpha.endsWith("%") ? Number.parseFloat(alpha) / 100 : Number(alpha);
@@ -59,6 +71,20 @@ export function composite(top: Rgba, bottom: Rgba): Rgba {
     top[2] * alpha + bottom[2] * (1 - alpha),
     1,
   ];
+}
+
+/**
+ * The opaque colour a stack of element backgrounds paints, nearest first: each
+ * translucent layer composited over the next until an opaque one is reached,
+ * over the page's white canvas beneath them all.
+ */
+export function compositeBackgrounds(layers: readonly Rgba[]): Rgba {
+  const opaqueAt = layers.findIndex((layer) => layer[3] >= 1);
+  const painted = opaqueAt === -1 ? layers : layers.slice(0, opaqueAt + 1);
+  return painted.reduceRight<Rgba>(
+    (beneath, layer) => composite(layer, beneath),
+    white,
+  );
 }
 
 /** WCAG relative luminance of an opaque colour. */

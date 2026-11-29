@@ -2,7 +2,9 @@ import { expect, test } from "vitest";
 import {
   black,
   composite,
+  compositeBackgrounds,
   contrastRatio,
+  hexColour,
   parseCssColor,
   relativeLuminance,
   requiredContrast,
@@ -32,6 +34,20 @@ test("composites a translucent layer over an opaque one", () => {
   expect(composite([10, 20, 30, 1], white)).toEqual([10, 20, 30, 1]);
 });
 
+test("composites translucent backgrounds down to an opaque colour", () => {
+  expect(compositeBackgrounds([])).toEqual(white);
+  expect(compositeBackgrounds([[0, 0, 0, 0.5]])).toEqual([
+    127.5, 127.5, 127.5, 1,
+  ]);
+  expect(
+    compositeBackgrounds([
+      [0, 0, 0, 0.5],
+      [10, 20, 30, 1],
+      [255, 0, 0, 1],
+    ]),
+  ).toEqual([5, 10, 15, 1]);
+});
+
 test("rates contrast the way WCAG does, in either order", () => {
   expect(relativeLuminance(white)).toBeCloseTo(1);
   expect(relativeLuminance(black)).toBe(0);
@@ -46,4 +62,10 @@ test("owes large text 3:1 and everything else 4.5:1", () => {
   expect(requiredContrast(18.66, 400)).toBe(4.5);
   expect(requiredContrast(18.66, 700)).toBe(3);
   expect(requiredContrast(24, 400)).toBe(3);
+});
+
+test("reads a design token's hex value as an opaque colour, and refuses anything else", () => {
+  expect(hexColour("#0f2a3f")).toEqual([15, 42, 63, 1]);
+  expect(() => hexColour("navy")).toThrow("Not a #rrggbb token value: navy");
+  expect(() => hexColour(undefined)).toThrow("Not a #rrggbb token value");
 });

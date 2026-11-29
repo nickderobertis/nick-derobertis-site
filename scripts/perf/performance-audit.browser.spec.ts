@@ -258,48 +258,57 @@ function unrecordedImages(telemetry: ImageTelemetry) {
 }
 
 // llmlint: ignore-block[e2e_uses_accessible_selectors] The audit waits on every image a page holds, decorative ones included, which no accessible locator can enumerate; the controls it presses are found by role and name.
-/** Resolves once every image inside `root` that is displayed has loaded. */
+/**
+ * Resolves once every image displayed inside `root` has had its response: it
+ * is complete with a decoded width, which an image still waiting on its
+ * request does not report.
+ */
 async function displayedImagesLoaded(page: Page, root: ElementHandle<Element>) {
   await page.waitForFunction(
     (element) =>
       [...document.images]
         .filter((image) => element.contains(image) && image.checkVisibility())
-        .every((image) => image.complete),
+        .every((image) => image.complete && image.naturalWidth > 0),
     {},
     root,
   );
 }
 
-/** Steps Home's carousel through its own next control to every banner. */
+/**
+ * Steps Home's carousel through its own next control until every story has
+ * been shown with its banner loaded. The pane's timed rotation can advance
+ * between presses, so a story counts as shown only once its position is read
+ * from the carousel and its displayed banner's response has arrived; a story
+ * the rotation skipped is reached on a later press rather than missed.
+ */
 async function showEveryBanner(page: Page) {
   const carousel = await page.waitForSelector(
     '::-p-aria([name="Featured work"][role="region"])',
   );
   if (!carousel) throw new Error("Home rendered no Featured work carousel");
-  const heading = () =>
-    carousel.$eval(
-      '::-p-aria([role="heading"])',
-      (element) => element.textContent,
-    );
   const next = await carousel.waitForSelector(
     '::-p-aria([name="Next featured story"][role="button"])',
   );
   if (!next) throw new Error("Home's carousel rendered no next control");
-  const first = await heading();
-  for (let slide = 0; slide < 12; slide += 1) {
+  const position = () =>
+    carousel.evaluate((element) => {
+      const match = /Story (\d+) of (\d+)/.exec(element.textContent ?? "");
+      return match ? { story: Number(match[1]), of: Number(match[2]) } : null;
+    });
+  const shown = new Set<number>();
+  for (let press = 0; press < 40; press += 1) {
+    const before = await position();
+    if (!before) throw new Error("Home's carousel names no story position");
     await displayedImagesLoaded(page, carousel);
+    const after = await position();
+    // Counted only when the rotation did not move the carousel while its
+    // banner loaded, so the banner that loaded is this story's.
+    if (after?.story === before.story) shown.add(before.story);
+    if (shown.size === before.of) return;
     await next.click();
-    if ((await heading()) === first) break;
   }
-  // A banner shown only for a moment, before the rotation moved on, has
-  // still been requested; this waits for it to finish.
-  await page.waitForFunction(
-    (element) =>
-      [...document.images]
-        .filter((image) => element.contains(image))
-        .every((image) => image.complete),
-    {},
-    carousel,
+  throw new Error(
+    `Home's carousel showed only stories ${[...shown].sort((a, b) => a - b).join(", ")} with their banners loaded`,
   );
 }
 

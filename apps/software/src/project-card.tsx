@@ -4,7 +4,7 @@ import {
   softwareProjectLogoSource,
 } from "@site/data-access-software";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; these primitives still must be static component dependencies.
-import { Card, ResponsiveImage } from "@site/design-system";
+import { Card, Icon, ResponsiveImage } from "@site/design-system";
 import { softwareLogos } from "./logos";
 
 /**
@@ -29,8 +29,8 @@ export function ProjectCard({ project }: { project: SoftwareProject }) {
             sizes="3rem"
           />
         ) : (
-          <span className="software-logo-fallback" aria-hidden="true">
-            {"</>"}
+          <span className="software-logo-fallback">
+            <Icon name="fas fa-microchip" />
           </span>
         )}
         <div>
@@ -46,9 +46,17 @@ export function ProjectCard({ project }: { project: SoftwareProject }) {
       {project.repository_url || project.docs_url ? (
         <div className="software-links">
           {project.repository_url ? (
-            <a href={project.repository_url}>Github</a>
+            <a href={project.repository_url}>
+              <Icon name="fab fa-github" />
+              Github
+            </a>
           ) : null}
-          {project.docs_url ? <a href={project.docs_url}>Docs</a> : null}
+          {project.docs_url ? (
+            <a href={project.docs_url}>
+              <Icon name="fas fa-book" />
+              Docs
+            </a>
+          ) : null}
         </div>
       ) : null}
       {badges.length ? (

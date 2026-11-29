@@ -15,7 +15,7 @@ export const cvDataDirectory = "libs/data-access-core/vendor/codegen";
 
 /**
  * Every file under that directory carrying CV content: the aggregate and the
- * six domain slices cut from it. Derived from the tree rather than named here,
+ * seven domain slices cut from it. Derived from the tree rather than named here,
  * so a domain added by a later codegen run is a subject the day it lands.
  *
  * `cv.schema.json` is deliberately not one of these. It is the contract the
