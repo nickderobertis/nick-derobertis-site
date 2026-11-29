@@ -30,7 +30,7 @@ const scenarios = standardVisualScenarios({
     // The dropdown browser is the pane's other half: a visitor who switches
     // views gets a layout the chart shots never show.
     if (state === "dropdowns")
-      await page.getByRole("button", { name: "View dropdowns" }).click();
+      await page.getByRole("button", { name: "View Dropdowns" }).click();
     // Skill stats are drawn over the chart, and the only way to see them in a
     // deterministic shot is the keyboard route a visitor already has.
     if (state === "stats")

@@ -1,7 +1,13 @@
 import { siteBase } from "@site/data-access-core/site";
-import { homeContent, readPaneState } from "@site/data-access-home";
+import { readPaneState, story } from "@site/data-access-home";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
-import { ActionLink, PageShell, SectionHeading } from "@site/design-system";
+import {
+  ActionLink,
+  PageShell,
+  ResponsiveImage,
+  SectionHeading,
+} from "@site/design-system";
+import portrait from "./assets/optimized/nick-derobertis";
 import Skeleton from "./skeleton";
 import { StoryState } from "./story-state";
 import "./story.css";
@@ -14,20 +20,20 @@ export default function HomeStoryPage() {
   if (state !== "happy") return <StoryState name={state} />;
   return (
     <PageShell className="story-pane" contained aria-labelledby="story-title">
-      <div
+      <ResponsiveImage
         className="story-portrait"
-        role="img"
-        aria-label="Portrait of Nick DeRobertis"
+        image={portrait}
+        alt={story.portraitAlt}
+        sizes="(max-width: 760px) calc(100vw - 2.5rem), 600px"
       />
       <div className="story-copy">
         <SectionHeading
-          eyebrow={homeContent.story.eyebrow}
-          title={homeContent.story.title}
+          title={story.title}
           titleId="story-title"
-          description={homeContent.story.description}
+          description={story.description}
         />
-        <ActionLink href={`${siteBase}${homeContent.story.link}`}>
-          {homeContent.story.linkLabel}
+        <ActionLink href={`${siteBase}${story.link}`}>
+          {story.linkLabel}
         </ActionLink>
       </div>
     </PageShell>

@@ -7,6 +7,7 @@ export default defineWorkspaceTestConfig({
   coverageInclude: [
     "libs/e2e-harness/src/config.ts",
     "libs/e2e-harness/src/contact-privacy.ts",
+    "libs/e2e-harness/src/contrast.ts",
     "libs/e2e-harness/src/site-contract.ts",
   ],
 });

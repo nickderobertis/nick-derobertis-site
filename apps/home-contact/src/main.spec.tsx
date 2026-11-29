@@ -61,7 +61,7 @@ test(
     // visitor saw at first paint are never torn down and repainted.
     expect(channels()).toBe(published);
     expect(
-      screen.getByRole("link", { name: "Email Nick →" }),
+      screen.getByRole("link", { name: "Email Send a message" }),
     ).toBeInTheDocument();
   },
 );

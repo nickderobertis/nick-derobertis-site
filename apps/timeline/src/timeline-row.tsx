@@ -5,7 +5,9 @@ import { TimelinePeriod } from "./timeline-period";
 /**
  * One organisation's row, carrying every spell served there. The name is
  * written twice — in full and abbreviated — so the phone layout can swap to the
- * short form in CSS without the row losing what it says.
+ * short form in CSS without the row losing what it says. The empty 32x32 slot
+ * beside it is held for an icon of the organisation's kind, so adding one later
+ * does not narrow the name.
  */
 export function TimelineRow({
   entries,
@@ -20,8 +22,11 @@ export function TimelineRow({
   return (
     <div className="timeline-row">
       <span className="timeline-organization">
-        <span className="timeline-wide">{timelineOrganization(first)}</span>
-        <span className="timeline-compact">
+        <span className="timeline-icon" aria-hidden="true" />
+        <span className="timeline-organization-name timeline-wide">
+          {timelineOrganization(first)}
+        </span>
+        <span className="timeline-organization-name timeline-compact">
           {timelineOrganization(first, true)}
         </span>
       </span>

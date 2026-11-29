@@ -37,8 +37,9 @@
   position: relative;
   width: 200px;
 }
+/* Gold dark enough for AA on the white card the year sits on. */
 .award-visual time {
-  color: #ddb900;
+  color: #856a00;
   font:
     700 0.7rem Arial,
     sans-serif;
@@ -50,9 +51,21 @@
   z-index: 1;
 }
 .award-emblem {
-  display: block;
   height: 150px;
+  position: relative;
   width: 200px;
+}
+.award-laurel,
+.award-laurel img {
+  height: 100%;
+  width: 100%;
+}
+.award-mark {
+  height: 32px;
+  left: calc(50% - 16px);
+  position: absolute;
+  top: calc(50% - 16px);
+  width: 32px;
 }
 .award-card ul {
   list-style: none;

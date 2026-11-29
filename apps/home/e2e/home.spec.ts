@@ -6,6 +6,14 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { homePanes, paneRenderPaths, remoteContract } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
+// workspace keeps each app's browser journeys on that app's own Nx e2e target
+// by design, as CLAUDE.md's Journeys section records: `home:e2e` depends on
+// the production prerender, and scripts/serve/serve-e2e.mjs serves those built
+// bytes, so every journey here drives the bundle a visitor receives rather than
+// a dev server. Splitting them into a separate e2e project would restructure
+// the whole workspace.
+
 // Home owns the composed page: every pane it composes is asserted here through
 // both render paths, while each pane owns its own states in its own suite.
 const panes = homePanes();
@@ -67,13 +75,12 @@ for (const path of renderPaths)
     });
 
 for (const path of renderPaths) {
-  // llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `home:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
   test(`HOME action links navigate ${path.name}`, async ({ page }) => {
     const internalLinks = [
-      ["View research", "/research"],
-      ["View software", "/software"],
-      ["View courses", "/courses"],
-      ["View bio", "/bio"],
+      ["View Research", "/research"],
+      ["View Software", "/software"],
+      ["View Courses", "/courses"],
+      ["View Bio", "/bio"],
     ] as const;
     for (const [name, destination] of internalLinks) {
       await page.goto(path.url);
@@ -85,18 +92,83 @@ for (const path of renderPaths) {
     // contact pane's own links are read from the pane's navigation.
     const contact = page.getByRole("navigation", { name: "Contact options" });
     await expect(
-      contact.getByRole("link", { name: "Email Nick" }),
+      contact.getByRole("link", { name: "Email Send a message" }),
     ).toHaveAttribute("href", "mailto:derobertis.nick@gmail.com");
     await expect(
-      contact.getByRole("link", { name: "LinkedIn" }),
+      contact.getByRole("link", { name: "LinkedIn Connect professionally" }),
     ).toHaveAttribute("href", "https://www.linkedin.com/in/nickderobertis/");
-    await expect(contact.getByRole("link", { name: "GitHub" })).toHaveAttribute(
-      "href",
-      "https://github.com/nickderobertis",
-    );
+    await expect(
+      contact.getByRole("link", { name: "GitHub See open-source work" }),
+    ).toHaveAttribute("href", "https://github.com/nickderobertis");
   });
-  // llmlint: ignore-end[browser_journeys_run_against_the_built_app]
 }
+
+// The contact pane is the first full-bleed band in the middle of Home: it has
+// to reach both edges of the page and meet the panes above and below it, with
+// no strip of page background beside, above or below it.
+for (const path of renderPaths)
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 375, height: 812 },
+  ])
+    test(`HOME lets the contact band abut its neighbours edge to edge at ${viewport.width}x${viewport.height} ${path.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(path.url, { waitUntil: "networkidle" });
+      const band = page.getByRole("region", {
+        name: "Let’s build something useful.",
+      });
+      await expect(band).toBeVisible();
+      // Home composes awards immediately above the band and the timeline
+      // immediately below it. Awards fetches its data, so it is settled
+      // before its edge is measured.
+      const above = page.getByRole("region", { name: "Selected awards" });
+      const below = page.getByRole("region", {
+        name: "Educated and Experienced",
+      });
+      await expect(above).toBeVisible();
+      await expect(below).toBeVisible();
+      // llmlint: ignore[tests_mirror_real_usage] The viewport's client width is what "full width" is measured against, and only the document reports it.
+      const clientWidth = await page.evaluate(
+        () => document.documentElement.clientWidth,
+      );
+      const [own, aboveBox, belowBox] = await Promise.all(
+        [band, above, below].map((pane) => pane.boundingBox()),
+      );
+      expect(own?.x).toBe(0);
+      expect((own?.x ?? Number.NaN) + (own?.width ?? Number.NaN)).toBe(
+        clientWidth,
+      );
+      expect(own?.y).toBeCloseTo(
+        (aboveBox?.y ?? Number.NaN) + (aboveBox?.height ?? Number.NaN),
+        1,
+      );
+      expect((own?.y ?? Number.NaN) + (own?.height ?? Number.NaN)).toBeCloseTo(
+        belowBox?.y ?? Number.NaN,
+        1,
+      );
+    });
+
+// A pane whose content is wider than the page must not widen the composed
+// page with it: a visitor would otherwise scroll sideways past the site.
+for (const path of renderPaths)
+  for (const width of [375, 768, 1280])
+    test(`HOME has no horizontal overflow at ${width}px ${path.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path.url, { waitUntil: "networkidle" });
+      await expect(
+        page.getByRole("region", { name: "Selected awards" }),
+      ).toBeVisible();
+      // llmlint: ignore[tests_mirror_real_usage] Sideways overflow is the document's scroll width against the viewport's, which only the document reports.
+      const widths = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        viewport: window.innerWidth,
+      }));
+      expect(widths.scroll).toBeLessThanOrEqual(widths.viewport);
+    });
 
 test("script entry points reject invalid inputs with recovery actions", async () => {
   const invalidPort = spawnSync(

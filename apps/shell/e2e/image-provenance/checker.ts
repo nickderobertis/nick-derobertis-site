@@ -461,9 +461,18 @@ export async function checkRendered(options: {
 
   // The contact pane's decorative glows: at most two radial-gradient() layers
   // on the home-contact root itself, on Home, and no other gradient there.
-  const glows = rendered.filter(
-    (item) => item.kind === "gradient" && item.contactRoot,
-  );
+  // The Home journey collects once per carousel slide, so one glow is seen
+  // once per pass; it is still one layer, however often it was collected.
+  const glows = [
+    ...new Map(
+      rendered
+        .filter(
+          (item): item is Extract<Rendered, { kind: "gradient" }> =>
+            item.kind === "gradient" && item.contactRoot,
+        )
+        .map((item) => [`${item.element} ${item.via} ${item.layer}`, item]),
+    ).values(),
+  ];
   const glowsAdmitted =
     options.homeRoute &&
     glows.length <= 2 &&

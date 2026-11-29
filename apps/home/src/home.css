@@ -3,10 +3,20 @@
   padding-block: 0;
 }
 .home-main {
+  --pane-gap: clamp(3rem, 7vw, 6rem);
+
   display: grid;
-  gap: clamp(3rem, 7vw, 6rem);
+  /* One track no wider than Home: a pane's min-content must never widen the
+     composed page past the viewport. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pane-gap);
   /* llmlint: ignore-block[changed_behavior_has_e2e] HOME state and responsive journeys cover this composition boundary. */
   min-width: 0;
   overflow-x: clip;
   /* llmlint: ignore-end[changed_behavior_has_e2e] */
+}
+/* A full-bleed pane paints its own band across Home's whole width, so it takes
+   back the pane gap on both sides and abuts the panes above and below it. */
+.home-main > [data-bleed="full"] {
+  margin-block: calc(-1 * var(--pane-gap));
 }

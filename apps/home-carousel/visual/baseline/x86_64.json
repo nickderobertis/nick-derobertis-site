@@ -62,7 +62,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "0e5a3cfc547c0383f16e6ba30e4fe1bb7be030597737c19eb11104e3e9ccf4da"
+      "hash": "9c01b1013d347ee9361b7f78d766321ec27262eecf2d092bd76685e425efd654"
     },
     {
       "name": "home-carousel",
@@ -71,7 +71,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "714fc568af08ebfc71a34047bd018a9c064da5d2d2026817a32eadfa18d46b48"
+      "hash": "b4af1df6bbada9e521c83a376a1b472e1fa0578678845771866071f73c51cabd"
     },
     {
       "name": "home-carousel",
@@ -80,7 +80,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "ae7a7ad5f63f5992b4cc1e8d2c65cdebecd32202f91022bee83d453994610360"
+      "hash": "2cdcea31b220cdeac745a3b6e92b996f6121bd2ab4f8ef0b221a440b4a204939"
     },
     {
       "name": "home-carousel",
@@ -143,7 +143,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "8f022639983652a6804e7993408b7b069af2c02fe77348b76e80f4f1e08346c6"
+      "hash": "52c72630c7b2d7932e48b170598aed17d51b919d65c34e152ebad0894e0c2685"
     },
     {
       "name": "home-carousel",
@@ -152,7 +152,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "78eeb5519a53b118059d082e9462610887a001a6a3f4e4dd77d9541a9fb196f9"
+      "hash": "d4e0d5de7ba0844a6c3ca0dbab2e288aed35aaf7360ea737df86ace92e140fee"
     },
     {
       "name": "home-carousel",
@@ -161,7 +161,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "f11877174e82d214117e1f781edf9f3759c05419dc62a27a84bb2771ec4f075d"
+      "hash": "9253d9e2b47f7fa900a8b1171f22a44dbfd6dcfe1f46ddd17918ac0c6c3e6be6"
     },
     {
       "name": "home-carousel",
@@ -170,7 +170,7 @@
         "state": "loading",
         "viewport": "desktop"
       },
-      "hash": "bab84ccc8db7a3cfaf3e7b002dd93550d9995f881b437139db0026225818d1b6"
+      "hash": "9f7f51bc8bddd21e2a3360f6b2afbfe5360587d28ad30c26b84ddd54bbbc5e6e"
     },
     {
       "name": "home-carousel",
@@ -179,7 +179,7 @@
         "state": "loading",
         "viewport": "mobile"
       },
-      "hash": "86d120559ef970fae4243bbaa78c0ec5e592cdd5d9ed5e2b4b3fc00338a0c555"
+      "hash": "9972337016f354d601cad6324d9682b385c16c070f592a79890930a47511e50e"
     },
     {
       "name": "home-carousel",
@@ -188,7 +188,7 @@
         "state": "loading",
         "viewport": "tablet"
       },
-      "hash": "cf92a7890ad490a3846e5fb538c75d2754fcf2a5ae93f253f1894ca9d9a0f37d"
+      "hash": "23144fa78c20782ba9267344a7f81d7db17253a806eccd1e6a881103f82a3034"
     }
   ]
 }

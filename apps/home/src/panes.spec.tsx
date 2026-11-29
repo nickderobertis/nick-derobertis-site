@@ -49,7 +49,20 @@ beforeEach(() => {
   serveAwards();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // Importing `./panes` starts every pane's page import, and those now pull in
+  // each remote's image derivatives. A test that asserts before they land must
+  // still let them settle inside its own environment, or they finish after
+  // teardown and fail the run.
+  await Promise.all([
+    import("homeCarousel/Page"),
+    import("homeCards/Page"),
+    import("homeStory/Page"),
+    import("skills/Page"),
+    import("awards/Page"),
+    import("homeContact/Page"),
+    import("timeline/Page"),
+  ]);
   vi.unstubAllGlobals();
 });
 

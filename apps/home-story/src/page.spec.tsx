@@ -18,11 +18,10 @@ test("tells the story and offers the fuller bio", () => {
   visit("");
 
   const pane = screen.getByRole("region", { name: "Who am I?" });
-  expect(within(pane).getByText("My story")).toBeInTheDocument();
   expect(
-    within(pane).getByText(/I am a finance Ph\.D\., serial entrepreneur/),
+    within(pane).getByText(/I am a serial entrepreneur and UF Finance Ph\.D\./),
   ).toBeInTheDocument();
-  expect(within(pane).getByRole("link", { name: "View bio" })).toHaveAttribute(
+  expect(within(pane).getByRole("link", { name: "View Bio" })).toHaveAttribute(
     "href",
     `${siteBase}/bio`,
   );
@@ -32,7 +31,9 @@ test("describes the portrait for a visitor who cannot see it", () => {
   visit("");
 
   expect(
-    screen.getByRole("img", { name: "Portrait of Nick DeRobertis" }),
+    screen.getByRole("img", {
+      name: "Nick DeRobertis smiling outdoors in a blue blazer",
+    }),
   ).toBeInTheDocument();
 });
 

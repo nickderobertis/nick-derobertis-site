@@ -7,7 +7,12 @@ import { useEffect, useState } from "react";
  * both directions, so the controls stay usable at either end of the list.
  */
 export function useCarousel(length: number, enabled: boolean) {
-  const [active, setActive] = useState(0);
+  // Indexed rather than destructured: the build targets browsers that need
+  // array destructuring down-levelled, and its iterator helper alone was about
+  // 800 bytes of this pane's page chunk.
+  const state = useState(0);
+  const active = state[0];
+  const setActive = state[1];
   useEffect(() => {
     if (!enabled) return;
     const timer = window.setInterval(

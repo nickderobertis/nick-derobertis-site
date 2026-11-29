@@ -12,9 +12,10 @@ export interface MarketingCardModel {
 }
 
 /**
- * One area-of-work card. Its heading carries the card, so the icon is drawn as
- * decoration and left out of the accessibility tree rather than read aloud as a
- * meaningless glyph before the title.
+ * One area-of-work card, laid out around its hero icon as the live site's
+ * cards are. The slot holds up to 80x80 CSS px whatever fills it, and its
+ * heading carries the card, so the icon is decoration left out of the
+ * accessibility tree rather than read aloud before the title.
  */
 export function MarketingCard({ card }: { card: MarketingCardModel }) {
   return (

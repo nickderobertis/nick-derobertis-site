@@ -4,7 +4,11 @@ import "./story.css";
 
 export default function HomeStorySkeleton() {
   return (
-    <Skeleton className="skeleton-story skeleton-split" label="Loading story">
+    <Skeleton
+      aria-busy="true"
+      className="skeleton-story skeleton-split"
+      label="Loading story"
+    >
       <div className="skeleton-portrait" />
       <div className="skeleton-copy">
         <b />

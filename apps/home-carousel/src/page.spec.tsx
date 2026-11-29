@@ -4,8 +4,8 @@ import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import HomeCarouselPage from "./page";
 
-const firstStory = "Finance researcher & educator";
-const secondStory = "Serial founder & full-stack software engineer";
+const firstStory = "Serial Founder & Full-Stack Software Engineer";
+const secondStory = "Finance Ph.D. Researcher";
 
 function visit(search: string) {
   window.history.replaceState(null, "", `/${search}`);
@@ -33,9 +33,53 @@ test("opens on the first featured story with somewhere to go next", () => {
     within(pane).getByRole("heading", { name: firstStory }),
   ).toBeInTheDocument();
   expect(
-    within(pane).getByRole("link", { name: "View research" }),
-  ).toHaveAttribute("href", `${siteBase}/research`);
-  expect(within(pane).getByText("Story 1 of 2")).toBeInTheDocument();
+    within(pane).getByRole("link", { name: "Software Projects" }),
+  ).toHaveAttribute("href", `${siteBase}/software`);
+  expect(within(pane).getByText("Story 1 of 4")).toBeInTheDocument();
+});
+
+test("shows each story over its own banner, fetching only the first eagerly", () => {
+  visit("");
+
+  const banner = screen.getByRole("img", {
+    name: "JavaScript source code glowing on a dark screen",
+  });
+  expect(banner).toHaveAttribute("loading", "eager");
+  expect(banner).toHaveAttribute("fetchpriority", "high");
+  // The other banners wait in the markup, hidden, so a lazy one is fetched
+  // only when its slide is shown.
+  const hidden = [...document.querySelectorAll("img")].filter(
+    (image) => image !== banner,
+  );
+  expect(hidden.map((image) => image.getAttribute("loading"))).toEqual([
+    "lazy",
+    "lazy",
+    "lazy",
+  ]);
+  expect(hidden.every((image) => image.closest("[hidden]"))).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Next featured story" }));
+
+  expect(
+    screen.getByRole("img", {
+      name: "Trading screens showing candlestick charts and price tables",
+    }),
+  ).toBeVisible();
+  expect(banner.closest("[hidden]")).not.toBeNull();
+});
+
+test("links the data science story to the skills pane on Home", () => {
+  visit("");
+  for (let step = 0; step < 2; step += 1)
+    fireEvent.click(
+      screen.getByRole("button", { name: "Next featured story" }),
+    );
+
+  expect(screen.getByRole("heading", { name: "Data Scientist" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Skills" })).toHaveAttribute(
+    "href",
+    `${siteBase}/#skills-pane`,
+  );
 });
 
 test("takes a visitor to the next story and back with its own controls", () => {
@@ -44,17 +88,18 @@ test("takes a visitor to the next story and back with its own controls", () => {
   fireEvent.click(screen.getByRole("button", { name: "Next featured story" }));
 
   expect(screen.getByRole("heading", { name: secondStory })).toBeVisible();
-  expect(screen.getByText("Story 2 of 2")).toBeInTheDocument();
-  expect(
-    screen.getByRole("link", { name: "Software projects" }),
-  ).toHaveAttribute("href", `${siteBase}/software`);
+  expect(screen.getByText("Story 2 of 4")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Research" })).toHaveAttribute(
+    "href",
+    `${siteBase}/research`,
+  );
 
   fireEvent.click(
     screen.getByRole("button", { name: "Previous featured story" }),
   );
 
   expect(screen.getByRole("heading", { name: firstStory })).toBeVisible();
-  expect(screen.getByText("Story 1 of 2")).toBeInTheDocument();
+  expect(screen.getByText("Story 1 of 4")).toBeInTheDocument();
 });
 
 test("wraps backwards from the first story to the last", () => {
@@ -64,7 +109,10 @@ test("wraps backwards from the first story to the last", () => {
     screen.getByRole("button", { name: "Previous featured story" }),
   );
 
-  expect(screen.getByText("Story 2 of 2")).toBeInTheDocument();
+  expect(screen.getByText("Story 4 of 4")).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: "Effective Teacher and Communicator" }),
+  ).toBeVisible();
 });
 
 test("rotates on its own so a visitor who waits sees every story", () => {
@@ -74,7 +122,7 @@ test("rotates on its own so a visitor who waits sees every story", () => {
   act(() => vi.advanceTimersByTime(5000));
 
   expect(screen.getByRole("heading", { name: secondStory })).toBeVisible();
-  expect(screen.getByText("Story 2 of 2")).toBeInTheDocument();
+  expect(screen.getByText("Story 2 of 4")).toBeInTheDocument();
 });
 
 test("announces the story it swaps in without moving focus", () => {
@@ -138,5 +186,5 @@ test("prerenders the first story the built fragment ships", async () => {
   document.body.innerHTML = html;
   expect(carousel()).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: firstStory })).toBeInTheDocument();
-  expect(screen.getByText("Story 1 of 2")).toBeInTheDocument();
+  expect(screen.getByText("Story 1 of 4")).toBeInTheDocument();
 });

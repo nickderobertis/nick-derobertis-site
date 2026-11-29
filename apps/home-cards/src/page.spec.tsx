@@ -25,8 +25,11 @@ test("shows every area of work with somewhere to go next", () => {
       .map((heading) => heading.textContent),
   ).toEqual(["Engineering", "Teaching", "Research"]);
   expect(
-    within(pane).getByRole("link", { name: "View courses" }),
+    within(pane).getByRole("link", { name: "View Courses" }),
   ).toHaveAttribute("href", `${siteBase}/courses`);
+  expect(
+    within(pane).getByText(/Financial Modeling using Python and Excel/),
+  ).toBeInTheDocument();
 });
 
 test("holds its loading frame while a visitor previews that state", () => {

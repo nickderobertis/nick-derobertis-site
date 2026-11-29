@@ -61,7 +61,9 @@ test(
     // saw at first paint is never torn down and repainted.
     expect(pane()).toBe(published);
     expect(
-      screen.getByRole("img", { name: "Portrait of Nick DeRobertis" }),
+      screen.getByRole("img", {
+        name: "Nick DeRobertis smiling outdoors in a blue blazer",
+      }),
     ).toBeInTheDocument();
   },
 );

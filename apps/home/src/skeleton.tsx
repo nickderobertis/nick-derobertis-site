@@ -5,7 +5,11 @@ import { homeSkeletonClass } from "./skeleton-class";
 
 export default function HomeSkeleton() {
   return (
-    <Skeleton className={homeSkeletonClass} label="Loading home">
+    <Skeleton
+      aria-busy="true"
+      className={homeSkeletonClass}
+      label="Loading home"
+    >
       <div className="skeleton-hero" />
       <div className="skeleton-grid">
         {[1, 2, 3].map((item) => (

@@ -4,16 +4,14 @@ import { AwardEmblem } from "./award-emblem";
 
 const hiddenSubtree = "[aria-hidden='true'], [aria-hidden='true'] *";
 
-test("wreathes the mark the award was given for", () => {
-  const { container } = render(<AwardEmblem icon="gmat" />);
+test("wreathes the award's mark in the live site's laurel", () => {
+  render(<AwardEmblem icon="gmat" />);
 
-  const emblem = container.querySelector("svg.award-emblem");
-  expect(emblem?.querySelectorAll(":scope > g")).toHaveLength(3);
+  const wreath = screen.getByRole("img", { name: "Laurel wreath" });
+  expect(wreath.getAttribute("src")).toMatch(/laurel/);
   expect(
-    [...(emblem?.querySelectorAll(":scope > g[transform]") ?? [])].map(
-      (group) => group.getAttribute("transform"),
-    ),
-  ).toContain("translate(200 0) scale(-1 1)");
+    wreath.closest(".award-emblem")?.querySelector("svg.award-mark"),
+  ).not.toBeNull();
 });
 
 test("keeps its lettering out of what a screen reader reads on the card", () => {
@@ -29,7 +27,7 @@ test("keeps its lettering out of what a screen reader reads on the card", () => 
       name: "Graduate Management Admission Test (GMAT)",
     }),
   ).toBeInTheDocument();
-  // The emblem spells "G MAT"; announced beside the heading it would read as a
+  // The mark spells "G MAT"; announced beside the heading it would read as a
   // second, garbled title, so nothing inside it may reach the visitor.
   expect(
     screen.queryByText("MAT", { ignore: hiddenSubtree }),
