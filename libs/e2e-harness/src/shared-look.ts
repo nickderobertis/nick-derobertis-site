@@ -141,7 +141,7 @@ export async function offTokenStyles(page: Page): Promise<{
       const collect = (rules: CSSRuleList) => {
         for (const rule of rules) {
           if (rule instanceof CSSStyleRule) selectors.push(rule.selectorText);
-          if ("cssRules" in rule) collect((rule as CSSGroupingRule).cssRules);
+          if (rule instanceof CSSGroupingRule) collect(rule.cssRules);
         }
       };
       for (const sheet of document.styleSheets) collect(sheet.cssRules);

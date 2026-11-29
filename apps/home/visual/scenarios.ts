@@ -1,5 +1,5 @@
 import { primitiveClasses } from "@site/design-system/classes";
-import { remoteContract } from "@site/e2e-harness";
+import { type RemoteName, remoteContract } from "@site/e2e-harness";
 import type { VisualScenario, VisualSuite } from "@site/visual-harness";
 import { standardVisualScenarios } from "@site/visual-harness/scenarios";
 import { homeSkeletonClass } from "../src/skeleton-class.ts";
@@ -15,7 +15,8 @@ const states: ReadonlyArray<string> = ["empty", "loading", "error"];
 // named by the site contract the panes' own journeys hold them to: a heading
 // that is renamed or never lands times the wait out instead of the shot being
 // taken mid-race.
-const contentPanes = (["timeline", "skills"] as const).map(
+const contentPaneRemotes: ReadonlyArray<RemoteName> = ["timeline", "skills"];
+const contentPanes = contentPaneRemotes.map(
   (name) => remoteContract(name).name,
 );
 const scenarios = standardVisualScenarios({

@@ -1,3 +1,12 @@
+export type PrimitiveName =
+  | "PageShell"
+  | "SectionHeading"
+  | "SectionTitle"
+  | "Card"
+  | "ActionLink"
+  | "Skeleton"
+  | "PaneState";
+
 /**
  * The class each primitive publishes on the element it renders, and that
  * `primitives.css` styles. The primitives read their class from here and so
@@ -5,7 +14,7 @@
  * it for both, and a stylesheet left behind fails the token audit rather than
  * the audit skipping the primitive.
  */
-export const primitiveClasses = {
+export const primitiveClasses: Readonly<Record<PrimitiveName, string>> = {
   PageShell: "pane",
   SectionHeading: "section-heading",
   SectionTitle: "section-title",
@@ -13,6 +22,4 @@ export const primitiveClasses = {
   ActionLink: "action",
   Skeleton: "remote-skeleton",
   PaneState: "pane-state",
-} as const;
-
-export type PrimitiveName = keyof typeof primitiveClasses;
+};
