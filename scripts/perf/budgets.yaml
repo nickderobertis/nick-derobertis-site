@@ -4,14 +4,9 @@ schema_version: 1
 budgets:
   - id: route-image-transfer-bytes
     description: >-
-      Image bytes the heaviest route loads: the image bytes a first visit
-      transfers on the heaviest of the five host-composed routes (/, /bio,
-      /research, /software, /courses) in their happy state, from Lighthouse's
-      image resource-summary rows of the local performance audit, summed per
-      route over a user flow of its navigation step and a timespan step that
-      scrolls the page to its end (and, on Home, advances the carousel through
-      every banner). The detail carries each route's image bytes, request count
-      and image URLs, and the route that set the maximum.
+      Image bytes the heaviest of the five host-composed routes transfers on a
+      first visit read to its end, with every Home carousel banner shown; it
+      keeps the site's original imagery from making a visit heavier.
     measure: reported
     command:
       - node
