@@ -242,7 +242,7 @@ async function measure({ out, runs, rawDir, base, head, route: only, preset }) {
     }
   }
   const results = resultsSchema.parse({
-    schemaVersion: 1,
+    schemaVersion: 2,
     capturedAt: new Date().toISOString(),
     lighthouse: lighthouseVersion || "not run",
     environment: {

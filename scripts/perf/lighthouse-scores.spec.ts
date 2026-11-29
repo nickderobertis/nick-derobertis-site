@@ -29,6 +29,7 @@ function scratchFile() {
 }
 const script = path.join(workspace, "scripts/perf/lighthouse-scores.mjs");
 const resultSchema = z.object({
+  schemaVersion: z.literal(2),
   scope: z.object({ mode: z.string(), base: z.string(), head: z.string() }),
   routes: z.record(z.string(), z.unknown()),
   unmeasuredRoutes: z.array(z.string()),

@@ -88,7 +88,7 @@ type Cell = { route: string; preset: string; category: string };
 function results(measured: string[], offset: (cell: Cell) => number = () => 0) {
   const runs = 3;
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     capturedAt: "2026-11-29T12:00:00.000Z",
     lighthouse: "13.6.0",
     environment: {
@@ -288,6 +288,16 @@ describe("lighthouse category budgets", () => {
     expect(preset.stderr).toContain(
       "/research has no mobile measurement; a budget judges every preset",
     );
+  });
+
+  it("refuses a result written under the previous schema version", () => {
+    const { status, stderr } = check(
+      budgetTree({ ...results(["/research"]), schemaVersion: 1 }),
+    );
+
+    expect(status).not.toBe(0);
+    expect(stderr).toContain(`${resultsPath} is missing or invalid`);
+    expect(stderr).toContain("schemaVersion");
   });
 
   it("refuses a measured route the shell does not declare", () => {

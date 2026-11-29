@@ -39,7 +39,9 @@ const scores = z.object(Object.fromEntries(categories.map((c) => [c, score])));
 const presetResult = z.object({ median: scores, samples: z.array(scores) });
 export const resultsSchema = z
   .object({
-    schemaVersion: z.literal(1),
+    // 2: a probe may hold fewer than minimumRuns runs and one preset, which
+    // budgetResultsSchema refuses; version 1 held neither.
+    schemaVersion: z.literal(2),
     capturedAt: z.string().datetime(),
     lighthouse: z.string().min(1),
     environment: z.object({

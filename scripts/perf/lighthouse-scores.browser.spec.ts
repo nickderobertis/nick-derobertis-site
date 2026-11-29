@@ -61,6 +61,7 @@ describe("lighthouse-scores against the composed site", () => {
       /^Lighthouse measured 1 of 5 routes in [0-9.]+s: \/bio\n$/,
     );
     const written = resultsSchema.parse(JSON.parse(readFileSync(out, "utf8")));
+    expect(written.schemaVersion).toBe(2);
     expect(written.runs).toBe(1);
     expect(written.lighthouse).not.toBe("not run");
     expect(written.environment.benchmarkIndex).toBeGreaterThan(0);
