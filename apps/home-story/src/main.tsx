@@ -11,7 +11,11 @@ const [{ default: Skeleton }] = await Promise.all([
   import("@site/design-system"),
 ]);
 
-const pageModule = import("./page");
+// Named as the container's own `./Page` expose chunk, so this document and a
+// host composing the pane load one chunk of page code rather than a copy each.
+const pageModule = import(
+  /* webpackChunkName: "__federation_expose_Page" */ "./page"
+);
 const Page = lazy(() => pageModule);
 
 const root = document.getElementById("root");
