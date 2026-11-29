@@ -27,6 +27,10 @@ import { z } from "zod";
  *
  * The copy is a git repository of its own with one commit, so the affected tier
  * resolves a real range against it and nothing here writes to this checkout.
+ * The tree's own domains keep every target except their budget ones, which the
+ * copy withholds: a real domain's budget measures a real workload (a browser
+ * audit over the composed site), which would make it, not the fixture, what a
+ * scenario's verdict depends on. The real gate is what checks those.
  */
 
 const workspace = process.cwd();
@@ -39,6 +43,10 @@ const workspacePath = z
   .refine((path) => !isAbsolute(path) && !path.split("/").includes(".."), {
     message: "must be a workspace-relative path that stays inside the tree",
   });
+/** A project.json, read only for its targets and written back whole. */
+const projectTargets = z
+  .object({ targets: z.record(z.string(), z.unknown()).optional() })
+  .passthrough();
 const budgetResults = z.object({
   results: z.array(z.object({ id: z.string(), verdict: z.string() })),
 });
@@ -98,6 +106,18 @@ function workspaceCopy(name: string, extra: Record<string, string> = {}) {
   );
   for (const tree of installTrees) {
     symlinkSync(join(workspace, tree), join(copy, tree));
+  }
+  for (const path of trackedFiles.filter((file) =>
+    file.endsWith("project.json"),
+  )) {
+    const project = projectTargets.parse(
+      JSON.parse(readFileSync(join(copy, path), "utf8")),
+    );
+    const targets = project.targets ?? {};
+    if (!("budgets" in targets) && !("budgets-host" in targets)) continue;
+    delete targets.budgets;
+    delete targets["budgets-host"];
+    writeFileSync(join(copy, path), `${JSON.stringify(project, null, 2)}\n`);
   }
   for (const [path, content] of Object.entries(extra)) {
     mkdirSync(dirname(join(copy, path)), { recursive: true });
