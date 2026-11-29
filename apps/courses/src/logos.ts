@@ -6,8 +6,8 @@ import logoVcu from "./assets/optimized/logo-vcu";
  * Every university's logo, keyed by the source its declared original in
  * `assets/images.json` records: `cv:<university id>:logo_base64`. A course
  * pane therefore shows the remote's own derivative and never the `data:`
- * image the CV carries. `logos.spec.ts` holds this map, the manifest and the
- * vendored CV data to one another.
+ * image the CV carries. `logos.spec.ts` holds this map to the manifest's
+ * `cv:` sources and to the module generated for each.
  */
 export const universityLogos: Readonly<Record<string, OptimizedImage>> = {
   "cv:uf:logo_base64": logoUf,

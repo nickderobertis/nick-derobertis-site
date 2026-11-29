@@ -203,6 +203,7 @@ export async function expectSolidMarkFixturesRefused(
   const background = await opaqueBackground(mark);
   const markColour = await computedColour(mark, "backgroundColor");
   const original = (await mark.getAttribute("style")) ?? "";
+  // llmlint: ignore-block[tests_mirror_real_usage] This is a negative fixture: it injects a translucent or pale state that a correct site never lets a visitor reach, and injecting it is the only way to prove the solid-colour and filled-glyph checks refuse that state.
   for (const [fixture, style] of [
     ["translucent", "opacity: 0.4"],
     ["pale", "background-color: rgb(204, 204, 204)"],
@@ -218,4 +219,5 @@ export async function expectSolidMarkFixturesRefused(
     ).toContainEqual(expect.stringContaining("pale or translucent"));
   }
   await mark.evaluate((node, css) => node.setAttribute("style", css), original);
+  // llmlint: ignore-end[tests_mirror_real_usage]
 }

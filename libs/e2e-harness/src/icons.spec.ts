@@ -88,6 +88,7 @@ describe("icon glyphs", () => {
     ]);
   });
 
+  // llmlint: ignore-block[tests_mirror_real_usage] This is a negative fixture: it injects a translucent or pale state that a correct site never lets a visitor reach, and injecting it is the only way to prove the solid-colour and filled-glyph checks refuse that state.
   test("refuse a fill that is missing, translucent, faded or too pale", () => {
     expect(iconFillProblems([icon()])).toEqual([]);
     expect(
@@ -108,6 +109,7 @@ describe("icon glyphs", () => {
       'li "Liquidity": droplet sits on no opaque background',
     ]);
   });
+  // llmlint: ignore-end[tests_mirror_real_usage]
 });
 
 describe("painted pixels", () => {
