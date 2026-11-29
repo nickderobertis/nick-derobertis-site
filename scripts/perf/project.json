@@ -34,17 +34,19 @@
         "description": "llmlint: ignore[changed_behavior_has_e2e] This declares an Nx task dependency and has no browser interface of its own; the audit it orders is itself the real-browser suite, and performance-audit.browser.spec.ts drives it against the served artifact this dependency guarantees."
       },
       "dependsOn": [{ "target": "prerender", "projects": ["shell"] }],
-      "outputs": ["{workspaceRoot}/dist/telemetry/tooling-perf"],
+      "outputs": ["{options.telemetryDir}"],
       "options": {
-        "command": "scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
+        "telemetryDir": "dist/telemetry/tooling-perf",
+        "command": "PERF_TELEMETRY_DIR={args.telemetryDir} scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
       }
     },
     "budgets": {
       "executor": "nx:run-commands",
       "dependsOn": ["e2e"],
-      "outputs": ["{workspaceRoot}/dist/budget-results/tooling-perf.json"],
+      "outputs": ["{options.resultsFile}"],
       "options": {
-        "command": "onebudgetspec check scripts/perf/budgets.yaml --exclude-label host --save-results dist/budget-results/tooling-perf.json"
+        "resultsFile": "dist/budget-results/tooling-perf.json",
+        "command": "onebudgetspec check scripts/perf/budgets.yaml --exclude-label host --save-results {args.resultsFile}"
       }
     }
   }

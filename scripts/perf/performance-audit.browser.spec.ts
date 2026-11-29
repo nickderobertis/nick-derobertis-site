@@ -103,10 +103,20 @@ const findingsSchema = z.object({
 
 // The image weight each host-composed route loads in its happy state, for the
 // `route-image-transfer-bytes` budget to read. Recorded, never asserted
-// against a threshold here: the budget owns that.
+// against a threshold here: the budget owns that. The directory is the e2e
+// target's `telemetryDir` option, which the target also declares as its Nx
+// output, passed in as PERF_TELEMETRY_DIR so the two cannot drift apart.
+const telemetryDir = z
+  .string({
+    message:
+      "PERF_TELEMETRY_DIR is unset; run the audit through just e2e-project tooling-perf",
+  })
+  .min(1)
+  .parse(process.env.PERF_TELEMETRY_DIR);
 const imageTelemetry = path.join(
   workspace,
-  "dist/telemetry/tooling-perf/route-image-bytes.json",
+  telemetryDir,
+  "route-image-bytes.json",
 );
 const lighthouseImagesSchema = z.object({
   audits: z.object({
@@ -337,6 +347,7 @@ async function writeImageTelemetry(baseUrl: string) {
   });
   const measured: Record<string, RouteImages> = {};
   try {
+    // llmlint: ignore[changed_behavior_has_e2e] The budget holds the image bytes a visitor downloads, and visitors only load the host-composed routes in their content state: standalone remote documents are development entry points no visitor receives, and the loading, empty and error states download a subset of the content state's images, so the happy host-composed route is the upper bound the budget must hold.
     for (const route of shellRoutePaths) {
       const page = await browser.newPage();
       measured[route] = await measureRouteImages(
