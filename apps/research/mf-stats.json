@@ -44,9 +44,7 @@
           "sync": []
         }
       },
-      "usedIn": [
-        "./Page"
-      ],
+      "usedIn": [],
       "usedExports": [],
       "fallback": ""
     },
@@ -90,7 +88,7 @@
         "js": {
           "async": [],
           "sync": [
-            "314.7e1873f03166c9de.js"
+            "138.60b883baf2695ea0.js"
           ]
         },
         "css": {
@@ -98,7 +96,9 @@
           "sync": []
         }
       },
-      "usedIn": [],
+      "usedIn": [
+        "./Page"
+      ],
       "usedExports": [],
       "fallback": ""
     },
@@ -115,7 +115,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.de9890e8d883d7c7.js"
+            "main.13c9d9eabb184cbd.js"
           ]
         },
         "css": {
@@ -142,7 +142,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.de9890e8d883d7c7.js"
+            "main.13c9d9eabb184cbd.js"
           ]
         },
         "css": {
@@ -192,22 +192,22 @@
       "requires": [
         "react",
         "@site/design-system",
-        "@site/data-access-core/validators"
+        "@site/route-state"
       ],
       "file": "src/page.tsx",
       "assets": {
         "js": {
           "sync": [
-            "527.8644c5a9c549135a.js",
-            "__federation_expose_Page.49e3906bf5ccab98.js"
+            "__federation_expose_Page.81869d0441fad0a8.js"
           ],
           "async": [
+            "research-content.7cdf756019ead72d.js",
             "234.83178dc372822ecf.js"
           ]
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.c84f17a95c7a1638.css"
+            "__federation_expose_Page.cdcaea5f607cf77a.css"
           ],
           "async": [
             "27.1575c1a66dee297e.css"
