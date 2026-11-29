@@ -1,0 +1,22 @@
+# The budgets tooling-perf measures. onebudgetspec runs each command from this
+# file's directory, so the paths below climb to the workspace root.
+schema_version: 1
+budgets:
+  - id: route-image-transfer-bytes
+    description: >-
+      Image bytes the heaviest route loads: the image bytes a first visit
+      transfers on the heaviest of the five host-composed routes (/, /bio,
+      /research, /software, /courses) in their happy state, from Lighthouse's
+      image resource-summary rows of the local performance audit, summed per
+      route over a user flow of its navigation step and a timespan step that
+      scrolls the page to its end (and, on Home, advances the carousel through
+      every banner). The detail carries each route's image bytes, request count
+      and image URLs, and the route that set the maximum.
+    measure: reported
+    command:
+      - node
+      - route-image-bytes.mjs
+      - ../../dist/telemetry/tooling-perf/route-image-bytes.json
+    unit: bytes
+    direction: max
+    threshold: 614400

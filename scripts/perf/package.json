@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@site/e2e-harness": "workspace:*",
+    "@site/image-manifest": "workspace:*",
     "@site/route-state": "workspace:*",
     "@site/visual-harness": "workspace:*"
   }

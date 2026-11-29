@@ -29,6 +29,7 @@
         "@nx/vite": "24.1.0",
         "@nx/workspace": "24.1.0",
         "@onebudgetspec/cli": "0.2.2",
+        "@onebudgetspec/sdk": "0.2.2",
         "@playwright/test": "1.65.1",
         "@rspack/cli": "2.3.4",
         "@rspack/dev-server": "2.2.3",
@@ -66,6 +67,7 @@
         "jsdom": "31.0.1",
         "lighthouse": "13.6.0",
         "nx": "24.1.0",
+        "puppeteer-core": "25.19.0",
         "sharp": "0.35.5",
         "svgo": "4.1.0",
         "typescript": "6.0.3",
@@ -393,6 +395,8 @@
     "scripts/perf": {
       "name": "@site/tooling-perf",
       "dependencies": {
+        "@site/e2e-harness": "workspace:*",
+        "@site/image-manifest": "workspace:*",
         "@site/route-state": "workspace:*",
         "@site/visual-harness": "workspace:*",
       },
@@ -934,6 +938,8 @@
     "@onebudgetspec/cli-win32-arm64": ["@onebudgetspec/cli-win32-arm64@0.2.2", "", { "os": "win32", "cpu": "arm64" }, "sha512-QgEY0yFgLkw2CFvdCc5YzMrmdpHbQAidsAb1nnE9GM6mFSyBDz2c9FPLX4lM+tgU28rzucap/vlM4NePepYK6A=="],
 
     "@onebudgetspec/cli-win32-x64": ["@onebudgetspec/cli-win32-x64@0.2.2", "", { "os": "win32", "cpu": "x64" }, "sha512-IBivT1n/d2ZWsBiTdhU7R+WoqlrTB1BMUTUEVLFzfaMc8Jg3rkwcC5uTmSKtJwxNx15apopesBexwZxq/UJg0g=="],
+
+    "@onebudgetspec/sdk": ["@onebudgetspec/sdk@0.2.2", "", { "optionalDependencies": { "@onebudgetspec/cli": "0.2.2" } }, "sha512-M+2KNXZURYjyTQcHwDF9bSkVSaQD4Gv63USf6h6jqnTFwnDELTKzanVaUfWZZ7hIqX/1iaLJ7ymrBJhyr7/i0w=="],
 
     "@opentelemetry/api": ["@opentelemetry/api@1.10.0", "", {}, "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
 
