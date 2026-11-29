@@ -6,47 +6,39 @@ import { render, screen, within } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { ProjectSection } from "./project-section";
 
-const workingPapers = buildResearchProjectModels(research, "working_paper");
+test("names its region by its heading and carries the alternation on", () => {
+  const projects = buildResearchProjectModels(research, "work_in_progress");
 
-test("heads the section and counts the papers filed under it", () => {
-  render(
+  const { container } = render(
     <ProjectSection
-      heading="Working Papers"
-      id="working-papers"
-      projects={workingPapers}
+      heading="Works in Progress"
+      id="works-in-progress"
+      projects={projects}
+      before={4}
     />,
   );
 
-  const section = screen.getByRole("region", { name: "Working Papers" });
-  expect(within(section).getAllByRole("article")).toHaveLength(4);
-  // The count is set two digits wide so a heading's numeral does not shift as
-  // the collection grows past nine.
-  expect(within(section).getByText("04")).toBeInTheDocument();
+  const region = screen.getByRole("region", { name: "Works in Progress" });
+  expect(within(region).getAllByRole("article")).toHaveLength(projects.length);
   expect(
-    within(section).getByRole("heading", { level: 2, name: "Working Papers" }),
-  ).toBeInTheDocument();
+    container
+      .querySelector("article")
+      ?.classList.contains("research-project-dark"),
+  ).toBe(false);
 });
 
-test("anchors the section so the banner link can reach it", () => {
+test("starts light when nothing came before it", () => {
   const { container } = render(
     <ProjectSection
       heading="Working Papers"
       id="working-papers"
-      projects={workingPapers}
+      projects={buildResearchProjectModels(research, "working_paper")}
     />,
   );
 
-  expect(container.querySelector("#working-papers")).toBe(
-    screen.getByRole("region", { name: "Working Papers" }),
-  );
-});
-
-test("still heads a section the CV has filed nothing under", () => {
-  render(
-    <ProjectSection heading="Works in Progress" id="works" projects={[]} />,
-  );
-
-  const section = screen.getByRole("region", { name: "Works in Progress" });
-  expect(within(section).getByText("00")).toBeInTheDocument();
-  expect(within(section).queryByRole("article")).not.toBeInTheDocument();
+  expect(
+    [...container.querySelectorAll("article")].map((pane) =>
+      pane.classList.contains("research-project-dark"),
+    ),
+  ).toEqual([false, true, false, true]);
 });

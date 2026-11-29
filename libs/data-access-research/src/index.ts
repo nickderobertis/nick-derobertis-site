@@ -3,6 +3,7 @@ import type {
   Research,
   ResearchCategory,
   ResearchProject,
+  Resource,
 } from "@site/data-access-core";
 
 export { research } from "./data";
@@ -38,4 +39,25 @@ export function buildResearchProjectModels(
         }) ?? [],
       project,
     }));
+}
+
+/**
+ * Names joined the way the live site credited coauthors: "A", "A and B", and
+ * "A, B and C".
+ */
+export function joinNames(names: readonly string[]): string {
+  if (names.length < 3) return names.join(" and ");
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+/**
+ * A research resource as the live site's link read: its name, then its author
+ * in parentheses and its description after a bar, each only when recorded.
+ */
+export function resourceLabel(
+  resource: Pick<Resource, "name" | "author" | "description">,
+): string {
+  const author = resource.author ? ` (${resource.author})` : "";
+  const description = resource.description ? ` | ${resource.description}` : "";
+  return `${resource.name}${author}${description}`;
 }

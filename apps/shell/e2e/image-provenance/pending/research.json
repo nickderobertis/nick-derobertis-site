@@ -1,7 +1,0 @@
-[
-  {
-    "selector": ".category-icon",
-    "kind": "inline-svg",
-    "resolution": "an icon rendered at most 32x32 CSS px, or the category's logo_svg_text mark from the CV data as a declared original of apps/research"
-  }
-]

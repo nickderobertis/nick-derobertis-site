@@ -1,50 +1,36 @@
 import type { Research } from "@site/data-access-core";
-import { buildResearchProjectModels } from "@site/data-access-research";
-// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
 import {
-  ActionLink,
-  PageShell,
-  ResponsiveImage,
-  SectionHeading,
-} from "@site/design-system";
-import researchBanner from "./assets/optimized/research-banner";
+  buildResearchProjectModels,
+  research as committedResearch,
+} from "@site/data-access-research";
 import { ProjectSection } from "./project-section";
+import { ResearchState } from "./research-state";
 
-export function ResearchContent({ research }: { research: Research }) {
+/**
+ * The working papers and works in progress. They are the route's data, so
+ * they arrive in their own chunk with the CV slice; a host passes the research
+ * it already resolved, and the standalone remote reads the committed slice.
+ */
+export default function ResearchContent({
+  research = committedResearch,
+}: {
+  research?: Research;
+}) {
+  if (!research.projects?.length) return <ResearchState state="empty" />;
+  const workingPapers = buildResearchProjectModels(research, "working_paper");
   return (
-    // llmlint: ignore[changed_behavior_has_e2e] research/e2e/research.spec.ts drives this page's happy, empty, loading, and error scenarios through both standalone and host-composed URLs; the shared primitives' painted contract is additionally covered by the home-cards and home-story dual-path journeys, so duplicating CSS assertions here would not exercise a distinct boundary.
-    <PageShell as="article" className="research-page">
-      <div className="research-hero">
-        {/* The banner is decoration behind the heading, which says what it is. */}
-        <ResponsiveImage
-          className="research-hero-image"
-          image={researchBanner}
-          alt=""
-          sizes="100vw"
-          priority
-        />
-        <SectionHeading
-          className="research-banner"
-          level={1}
-          eyebrow="Research portfolio"
-          title="Research Works"
-          description="Working papers and works in progress across finance, markets, and investor behavior."
-        >
-          <ActionLink className="banner-link" href="#working-papers">
-            View research
-          </ActionLink>
-        </SectionHeading>
-      </div>
+    <>
       <ProjectSection
         heading="Working Papers"
         id="working-papers"
-        projects={buildResearchProjectModels(research, "working_paper")}
+        projects={workingPapers}
       />
       <ProjectSection
         heading="Works in Progress"
         id="works-in-progress"
         projects={buildResearchProjectModels(research, "work_in_progress")}
+        before={workingPapers.length}
       />
-    </PageShell>
+    </>
   );
 }

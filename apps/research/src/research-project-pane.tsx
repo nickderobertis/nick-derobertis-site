@@ -3,65 +3,68 @@ import type {
   ResearchCategory,
   ResearchProject,
 } from "@site/data-access-core";
-import { CategoryIcon } from "./category-icon";
+import { joinNames, resourceLabel } from "@site/data-access-research";
 
+/**
+ * One research project as the live site's pane showed it: its title, its
+ * coauthors, its abstract, the categories it falls under, and its links.
+ */
 export function ResearchProjectPane({
-  categories = [],
-  coauthors = [],
-  index,
+  categories,
+  coauthors,
+  dark,
   project,
 }: {
-  categories: ResearchCategory[] | undefined;
-  coauthors: Person[] | undefined;
-  index: number;
+  categories: ResearchCategory[];
+  coauthors: Person[];
+  dark: boolean;
   project: ResearchProject;
 }) {
   const titleId = `project-${project.id}`;
+  const resources = project.resources ?? [];
   return (
     <article
-      className="research-project"
-      data-tone={index % 2 === 0 ? "light" : "dark"}
+      className={
+        dark ? "research-project research-project-dark" : "research-project"
+      }
       aria-labelledby={titleId}
     >
       <div className="project-copy">
-        <p className="project-kind">
-          {project.status === "working_paper"
-            ? "Working paper"
-            : "Work in progress"}
-        </p>
         <h3 id={titleId}>{project.title}</h3>
         {coauthors.length > 0 && (
           <p className="coauthors">
-            With {coauthors.map(({ name }) => name).join(", ")}
+            With {joinNames(coauthors.map(({ name }) => name))}
           </p>
         )}
-        {project.description && <p>{project.description.trim()}</p>}
-        {project.resources && project.resources.length > 0 && (
+        {project.description && (
+          <p className="project-description">{project.description.trim()}</p>
+        )}
+      </div>
+      <div className="project-aside">
+        {categories.length > 0 && (
+          <ul className="project-categories" aria-label="Research categories">
+            {categories.map(({ id, name }) => (
+              <li key={id}>{name}</li>
+            ))}
+          </ul>
+        )}
+        {resources.length > 0 && (
           <div className="project-resources">
-            <h4>Resources</h4>
+            <h4>Links</h4>
             <ul>
-              {project.resources.map((resource) => (
+              {resources.map((resource) => (
                 <li key={`${project.id}-${resource.name}`}>
                   {resource.url ? (
-                    <a href={resource.url}>{resource.name}</a>
+                    <a href={resource.url}>{resourceLabel(resource)}</a>
                   ) : (
-                    resource.name
+                    resourceLabel(resource)
                   )}
-                  {resource.description && <span>{resource.description}</span>}
                 </li>
               ))}
             </ul>
           </div>
         )}
       </div>
-      <ul className="project-categories" aria-label="Research categories">
-        {categories.map(({ id, name }) => (
-          <li key={id}>
-            <CategoryIcon id={id} />
-            <span>{name}</span>
-          </li>
-        ))}
-      </ul>
     </article>
   );
 }
