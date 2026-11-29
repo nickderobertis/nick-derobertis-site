@@ -34,13 +34,13 @@
         "js": {
           "async": [],
           "sync": [
-            "27.2e76a3e673b14dcb.js"
+            "805.e37d91f146c09f35.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "27.1575c1a66dee297e.css"
+            "805.eeb8d27e03553ff1.css"
           ]
         }
       },
@@ -57,13 +57,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.7789386b3fbcbefa.js"
+            "main.69959ee6f4e74bba.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.3a075706bd8fb49d.css"
+            "main.b5bdefccd97b4a46.css"
           ]
         }
       },
@@ -80,13 +80,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.7789386b3fbcbefa.js"
+            "main.69959ee6f4e74bba.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.3a075706bd8fb49d.css"
+            "main.b5bdefccd97b4a46.css"
           ]
         }
       },
@@ -121,16 +121,18 @@
       "assets": {
         "js": {
           "sync": [
-            "__federation_expose_Page.bbd1b600e2089ceb.js"
+            "__federation_expose_Page.2ee04898c931f4d1.js"
           ],
-          "async": []
+          "async": [
+            "6.3db5b671f16c63c0.js"
+          ]
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.7edf6ce4afc68f2b.css"
+            "__federation_expose_Page.64f17e562e1ee015.css"
           ],
           "async": [
-            "27.1575c1a66dee297e.css"
+            "805.eeb8d27e03553ff1.css"
           ]
         }
       },
@@ -144,14 +146,16 @@
           "sync": [
             "__federation_expose_Skeleton.8ab7edabd612d4d6.js"
           ],
-          "async": []
+          "async": [
+            "6.3db5b671f16c63c0.js"
+          ]
         },
         "css": {
           "sync": [
-            "__federation_expose_Skeleton.7edf6ce4afc68f2b.css"
+            "__federation_expose_Skeleton.64f17e562e1ee015.css"
           ],
           "async": [
-            "27.1575c1a66dee297e.css"
+            "805.eeb8d27e03553ff1.css"
           ]
         }
       },
