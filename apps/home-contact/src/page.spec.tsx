@@ -52,6 +52,16 @@ test("offers every public channel through one labelled group", () => {
   expect(
     within(channels).getByRole("link", { name: "Email Send a message" }),
   ).toBeInTheDocument();
+  // The live site's glyph marks each card, as decoration beside its label.
+  expect(
+    within(channels)
+      .getAllByRole("link")
+      .map((link) =>
+        link.querySelector(".contact-icon svg")?.getAttribute("data-icon"),
+      ),
+  ).toEqual(["envelope", "linkedin", "github"]);
+  for (const icon of channels.querySelectorAll(".contact-icon"))
+    expect(icon).toHaveAttribute("aria-hidden", "true");
 });
 
 test("holds its loading frame while a visitor previews that state", () => {

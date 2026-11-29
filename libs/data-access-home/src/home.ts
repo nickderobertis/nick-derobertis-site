@@ -104,19 +104,19 @@ export const contact = {
   description: "Reach out by email, or connect on LinkedIn and GitHub.",
   channels: [
     {
-      kind: "email",
+      kind: "email" as const,
       label: "Email",
       line: "Send a message",
       href: "mailto:derobertis.nick@gmail.com",
     },
     {
-      kind: "linkedin",
+      kind: "linkedin" as const,
       label: "LinkedIn",
       line: "Connect professionally",
       href: "https://www.linkedin.com/in/nickderobertis/",
     },
     {
-      kind: "github",
+      kind: "github" as const,
       label: "GitHub",
       line: "See open-source work",
       href: "https://github.com/nickderobertis",

@@ -64,10 +64,19 @@
   outline: 3px solid var(--on-dark-mark);
   outline-offset: 3px;
 }
+/* The live site's channel glyphs, at about 1.6em, in the pane's mark colour;
+   white on the coral email card, where that is the card's own text colour. */
 .contact-icon {
+  --icon-size: 1.6em;
+  --icon-color: var(--on-dark-mark);
+
+  display: inline-flex;
   flex: none;
   width: 1.6em;
   height: 1.6em;
+}
+.contact-action[data-channel="email"] .contact-icon {
+  --icon-color: var(--on-dark-heading);
 }
 .contact-action-text {
   display: grid;
