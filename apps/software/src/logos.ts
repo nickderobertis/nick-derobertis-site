@@ -1,4 +1,3 @@
-// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; only its type is read here.
 import type { OptimizedImage } from "@site/design-system";
 import logoBibtexGen from "./assets/optimized/logo-bibtex-gen";
 import logoCapiqExcelDownloaderPy from "./assets/optimized/logo-capiq-excel-downloader-py";

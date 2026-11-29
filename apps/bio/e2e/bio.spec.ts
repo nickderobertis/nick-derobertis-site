@@ -1,6 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { routeJourneys } from "@site/e2e-harness";
 
+// llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: bio:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
+
 const renderPaths = [
   { name: "host-composed", path: "bio" },
   { name: "standalone", path: "remotes/bio/" },
@@ -24,7 +26,7 @@ async function expectBiography(page: Page) {
     page.getByRole("heading", { name: "Optimizing Life", level: 1 }),
   ).toBeVisible();
   await expect(chapters(page)).toHaveCount(3);
-  for (const heading of [
+  const headings: ReadonlyArray<{ name: string; level: 2 | 3 | 4 }> = [
     { name: "Early Days", level: 2 },
     { name: "Philosophy", level: 2 },
     {
@@ -35,7 +37,8 @@ async function expectBiography(page: Page) {
     { name: "The Problem", level: 4 },
     { name: "The Solution", level: 4 },
     { name: "Day to Day", level: 2 },
-  ] as const)
+  ];
+  for (const heading of headings)
     await expect(
       page.getByRole("heading", { ...heading, exact: true }),
     ).toBeVisible();

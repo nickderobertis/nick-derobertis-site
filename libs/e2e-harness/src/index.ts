@@ -14,11 +14,7 @@ export {
   navLink,
 } from "./hydration.ts";
 export { remoteOwnershipTests } from "./ownership.ts";
-export {
-  type RouteJourneyOptions,
-  type RouteRemote,
-  routeJourneys,
-} from "./route-journeys.ts";
+export { type RouteJourneyOptions, routeJourneys } from "./route-journeys.ts";
 export {
   type ContrastExclusion,
   contrastViolations,

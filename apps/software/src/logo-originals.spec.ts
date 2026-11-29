@@ -5,14 +5,22 @@ import {
   softwareProjects,
 } from "@site/data-access-software";
 import { describe, expect, test } from "vitest";
+import { z } from "zod";
 import { type DeclaredOriginal, undeclaredLogos } from "./logo-originals";
 import { softwareLogos } from "./logos";
 
-// The manifest's own parser (@site/image-manifest) validates it wherever it is
-// optimized; this reads only the names and sources the logo checks compare.
-const { images: declared } = JSON.parse(
-  readFileSync(join(import.meta.dirname, "assets", "images.json"), "utf8"),
-) as { images: DeclaredOriginal[] };
+// The manifest's own parser (@site/image-manifest) validates every entry
+// wherever it is optimized; this reads it through a schema holding only the
+// names and sources the logo checks compare.
+const declared: DeclaredOriginal[] = z
+  .object({
+    images: z.array(z.object({ name: z.string(), source: z.string() })),
+  })
+  .parse(
+    JSON.parse(
+      readFileSync(join(import.meta.dirname, "assets", "images.json"), "utf8"),
+    ),
+  ).images;
 
 describe("the vendored CV's software logos", () => {
   test("each has a declared original recorded with the source the CV names", () => {

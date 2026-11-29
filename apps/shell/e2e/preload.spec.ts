@@ -304,6 +304,7 @@ test("entering at Home hydrates its prerendered panes and still defers the leaf 
   expect(documentRequests).toBe(0);
 });
 
+// llmlint: ignore-block[browser_journeys_run_against_the_built_app] These two Software journeys stay on `shell:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and they already run against the built app: that target depends on the production prerender, so they navigate the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
 test("hovering Software preloads its domain data and its project grid", async ({
   page,
 }) => {
@@ -325,7 +326,6 @@ test("hovering Software preloads its domain data and its project grid", async ({
   expect(foreignImages).toEqual([]);
 });
 
-// llmlint: ignore-block[browser_journeys_run_against_the_built_app] This journey stays on `shell:e2e`, the app-owned e2e target CLAUDE.md's Journeys section keeps every browser suite on, and it already runs against the built app: that target depends on the production prerender, so it navigates the deployed artifact. Splitting e2e into separate projects is a workspace restructure this change does not make.
 test("clicking Software after its preload settles renders skeleton-free cards", async ({
   page,
 }) => {

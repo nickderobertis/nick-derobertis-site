@@ -2,13 +2,14 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { type HeroText, heroContrastFailures } from "./hero-contrast.ts";
 import { navLink } from "./hydration.ts";
 import { lookViewports } from "./shared-look.ts";
-import { remoteContract, siteRoutes } from "./site-contract.ts";
+import {
+  type RemoteName,
+  remoteContract,
+  siteRoutes,
+} from "./site-contract.ts";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] Each route remote registers these journeys on its own e2e target, which depends on the production prerender, so both render paths they open are the built artifact, never a development server.
 // llmlint: ignore-file[expensive_tests_stay_behind_their_own_edge] These journeys belong behind each route remote's existing e2e edge: they prove that remote's own hero, its loading boundary and its prerendered fragment through both its standalone and host-composed paths, which is what that edge already builds.
-
-/** The route remotes whose pages open on a hero photograph. */
-export type RouteRemote = "bio" | "research" | "software" | "courses";
 
 export interface RouteJourneyOptions {
   /** The hero photograph: its alt text and its declared original's name. */
@@ -20,20 +21,17 @@ export interface RouteJourneyOptions {
 }
 
 /**
- * Where a client navigation to this route starts, on a document the router
- * already owns. Each start is a redirect, which only the running shell can
- * perform, so the header links the journey then clicks are the router's: a
- * click on a prerendered document's link before hydration would be a document
- * request instead, served the prerendered sections and no loading state.
+ * Where every client navigation into a route starts: an address no route
+ * claims, which the running shell redirects to Home. Only the running shell
+ * performs that redirect, so the header link the journey then clicks is the
+ * router's; a click on a prerendered document's link before hydration would be
+ * a document request instead, served the prerendered sections and no loading
+ * state. Home is no route remote's own page, so it serves every one of them.
  */
-function runningShellStart(name: RouteRemote) {
-  return name === "bio"
-    ? {
-        path: "a-page-that-does-not-exist",
-        lands: /\/nick-derobertis-site\/?$/,
-      }
-    : { path: "story", lands: /\/bio$/ };
-}
+const runningShellStart = {
+  path: "a-page-no-route-claims",
+  lands: /\/nick-derobertis-site\/?$/,
+};
 
 /**
  * Registers the journeys every route remote owes its hero and its loading
@@ -44,14 +42,19 @@ function runningShellStart(name: RouteRemote) {
  * a visitor without JavaScript reads the prerendered sections.
  */
 export function routeJourneys(
-  name: RouteRemote,
+  name: RemoteName,
   { hero, contentChunk, sections }: RouteJourneyOptions,
 ): void {
   const contract = remoteContract(name);
-  const paths = [
+  const route = siteRoutes().find(({ path }) => path === contract.host);
+  if (!contract.host || !route)
+    throw new Error(
+      `${name} composes into no route of its own, so it has no route journeys to register`,
+    );
+  const paths: ReadonlyArray<{ render: string; path: string }> = [
     { render: "host-composed", path: contract.host },
     { render: "standalone", path: contract.standalone },
-  ] as const;
+  ];
   const heroImage = (page: Page) =>
     page.getByRole("img", { name: hero.alt, exact: true });
   const derivative = new RegExp(
@@ -170,10 +173,11 @@ export function routeJourneys(
       if (render === "standalone")
         await page.goto(path, { waitUntil: "domcontentloaded" });
       else {
-        const start = runningShellStart(name);
-        await page.goto(start.path, { waitUntil: "domcontentloaded" });
-        await expect(page).toHaveURL(start.lands);
-        await navLink(page, linkLabel(name)).click();
+        await page.goto(runningShellStart.path, {
+          waitUntil: "domcontentloaded",
+        });
+        await expect(page).toHaveURL(runningShellStart.lands);
+        await navLink(page, route.link).click();
       }
 
       await expect(skeleton(page)).toBeVisible();
@@ -204,11 +208,4 @@ export function routeJourneys(
         await expect(skeleton(page)).toHaveCount(0);
       });
   });
-}
-
-/** The header link a route is reached by, as the shell publishes it. */
-function linkLabel(name: RouteRemote) {
-  const route = siteRoutes().find(({ path }) => path === name);
-  if (!route) throw new Error(`the shell publishes no ${name} route`);
-  return route.link;
 }
