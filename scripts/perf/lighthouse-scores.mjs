@@ -14,10 +14,11 @@ import {
   minimumRuns,
   presets,
   resultsSchema,
+  shellRoute,
 } from "./lighthouse-results.mjs";
 import { routesToMeasure, siteRoutes } from "./lighthouse-routes.mjs";
 
-// llmlint: ignore-file[changed_behavior_has_e2e] This Node CLI has no browser interface of its own: it drives Lighthouse in the Chromium Playwright installs against the served artifact and writes a JSON result file. lighthouse-scores.spec.ts drives the result format and the budgets reading it as real subprocesses, and the tooling-perf:lighthouse target runs this exact command against the composed site on every gate that reaches a route.
+// llmlint: ignore-file[changed_behavior_has_e2e] Only the standalone render path is waived: Lighthouse measures what visitors load, which is the host-composed routes alone. lighthouse-scores.browser.spec.ts drives this command against the composed artifact in a real browser.
 
 /**
  * The Lighthouse category scores of each selected shell route, in Lighthouse's
@@ -27,6 +28,10 @@ import { routesToMeasure, siteRoutes } from "./lighthouse-routes.mjs";
  * runs; every sample is kept beside it. The file also records the routes the
  * range did not reach, and the command's own wall time for the reader; no
  * budget holds that time, since it is the tool's cost and not the site's.
+ *
+ * `--route` and `--preset` narrow a probe to one route and one preset, and
+ * `--runs` may then be 1; a budget refuses such a file, since it judges only
+ * the median of at least `minimumRuns` runs in every preset.
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
@@ -38,7 +43,24 @@ const revision = z
   .refine((value) => !value.startsWith("-"), {
     message: "must name a commit, not an option",
   });
-const runsArgument = z.coerce.number().int().min(minimumRuns);
+const runsArgument = z.coerce.number().int().positive();
+const presetArgument = z.enum(presets);
+
+// The fields of Lighthouse's result this command reads, checked before use.
+const lighthouseResult = z.object({
+  lighthouseVersion: z.string().min(1),
+  userAgent: z.string().min(1),
+  configSettings: z.object({ formFactor: z.enum(presets) }),
+  environment: z.object({ benchmarkIndex: z.number().nonnegative() }),
+  categories: z.object(
+    Object.fromEntries(
+      categories.map((category) => [
+        category,
+        z.object({ score: z.number().min(0).max(1) }),
+      ]),
+    ),
+  ),
+});
 
 /** A path the command writes to: named, and inside the workspace. */
 function workspacePath(name, value) {
@@ -65,6 +87,8 @@ function parseArgs(values) {
     if (name === "--out") options.out = workspacePath(name, value);
     else if (name === "--runs") options.runs = runsArgument.parse(value);
     else if (name === "--raw-dir") options.rawDir = workspacePath(name, value);
+    else if (name === "--route") options.route = shellRoute.parse(value);
+    else if (name === "--preset") options.preset = presetArgument.parse(value);
     else throw new Error(`unknown argument ${name}`);
   }
   if (!options.out) throw new Error("--out names the result file to write");
@@ -118,16 +142,19 @@ async function startSite() {
   );
 }
 
-async function measure({ out, runs, rawDir, base, head }) {
+async function measure({ out, runs, rawDir, base, head, route: only, preset }) {
   const started = process.hrtime.bigint();
-  const routes = routesToMeasure({ base, head });
+  const routes = routesToMeasure({ base, head }).filter(
+    (route) => only === undefined || route === only,
+  );
+  const measuredPresets = preset === undefined ? presets : [preset];
   const unmeasuredRoutes = siteRoutes()
     .map(({ path: route }) => route)
     .filter((route) => !routes.includes(route));
   const samples = Object.fromEntries(
     routes.map((route) => [
       route,
-      Object.fromEntries(presets.map((preset) => [preset, []])),
+      Object.fromEntries(measuredPresets.map((preset) => [preset, []])),
     ]),
   );
   let lighthouseVersion = "";
@@ -169,7 +196,7 @@ async function measure({ out, runs, rawDir, base, head }) {
       // in the host's load spreads across them rather than landing on one.
       for (let run = 1; run <= runs; run += 1)
         for (const route of routes)
-          for (const preset of presets) {
+          for (const preset of measuredPresets) {
             const url = new URL(route.replace(/^\//, ""), site.url).href;
             const result = await lighthouseModule.default(
               url,
@@ -184,14 +211,22 @@ async function measure({ out, runs, rawDir, base, head }) {
             );
             if (!result?.lhr)
               throw new Error(`Lighthouse returned no result for ${url}`);
-            if (result.lhr.configSettings.formFactor !== preset)
+            const checked = lighthouseResult.safeParse(result.lhr);
+            if (!checked.success)
               throw new Error(
-                `Lighthouse ran ${url} as ${result.lhr.configSettings.formFactor}, not ${preset}`,
+                `Lighthouse's result for ${url} is unusable${result.lhr.runtimeError ? ` (${result.lhr.runtimeError.message})` : ""}: ${checked.error.issues
+                  .map((issue) => `${issue.path.join(".")} ${issue.message}`)
+                  .join("; ")}`,
               );
-            lighthouseVersion = result.lhr.lighthouseVersion;
-            userAgent = result.lhr.userAgent;
-            benchmarks.push(result.lhr.environment.benchmarkIndex);
-            samples[route][preset].push(categoryScores(result.lhr));
+            const lhr = checked.data;
+            if (lhr.configSettings.formFactor !== preset)
+              throw new Error(
+                `Lighthouse ran ${url} as ${lhr.configSettings.formFactor}, not ${preset}`,
+              );
+            lighthouseVersion = lhr.lighthouseVersion;
+            userAgent = lhr.userAgent;
+            benchmarks.push(lhr.environment.benchmarkIndex);
+            samples[route][preset].push(categoryScores(lhr));
             if (rawDir) {
               mkdirSync(rawDir, { recursive: true });
               const slug = route === "/" ? "home" : route.slice(1);

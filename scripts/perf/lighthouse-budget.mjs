@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 import { report } from "@onebudgetspec/sdk";
 import {
+  budgetResultsSchema,
   categories,
   presets,
-  resultsSchema,
   routeLabel,
 } from "./lighthouse-results.mjs";
 
@@ -23,7 +23,7 @@ import {
 
 function readResults(file) {
   try {
-    return resultsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+    return budgetResultsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   } catch (error) {
     throw new Error(`${file} is missing or invalid: ${error.message}`);
   }

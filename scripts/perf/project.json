@@ -50,7 +50,7 @@
       "cache": false,
       "parallelism": false,
       "metadata": {
-        "description": "llmlint: ignore[changed_behavior_has_e2e] This measures the composed artifact's Lighthouse category scores and has no browser interface of its own; lighthouse-routes.spec.ts drives its route selection over the real project graph and lighthouse-budget.spec.ts drives the budgets judging what it writes. It runs alone, because a concurrent browser suite on the same host would lower the scores it measures."
+        "description": "llmlint: ignore[changed_behavior_has_e2e] Only the standalone render path is waived: Lighthouse measures what visitors load, which is the host-composed routes alone. lighthouse-scores.browser.spec.ts, in this project's e2e target, drives this command against the composed artifact. It runs alone, because a concurrent browser suite on the same host would lower the scores it measures."
       },
       "dependsOn": [
         {

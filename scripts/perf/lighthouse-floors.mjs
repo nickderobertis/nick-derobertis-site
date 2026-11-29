@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import {
+  budgetResultsSchema,
   categories,
   presets,
-  resultsSchema,
   routeLabel,
 } from "./lighthouse-results.mjs";
 
@@ -61,7 +61,7 @@ const basisSchema = z.object({
 /** Each calibration's medians, from its own result file or inline. */
 function calibrationMedians(calibration, directory) {
   if ("medians" in calibration) return calibration.medians;
-  const results = resultsSchema.parse(
+  const results = budgetResultsSchema.parse(
     JSON.parse(readFileSync(path.join(directory, calibration.results), "utf8")),
   );
   return Object.fromEntries(

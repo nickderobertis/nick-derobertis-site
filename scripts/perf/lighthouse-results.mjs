@@ -7,6 +7,12 @@ import { siteRoutes } from "./lighthouse-routes.mjs";
  * and desktop presets, as the median of every run with each run's scores kept
  * beside it, plus the routes the range did not reach and the measuring
  * command's wall time, recorded for the reader and held by no budget.
+ *
+ * `resultsSchema` accepts any measurement the command writes, including a
+ * probe of one route at one preset in one run; `budgetResultsSchema` is what a
+ * budget or floor reads, and demands at least `minimumRuns` runs in every
+ * preset of each measured route, since a single run's score varies too much
+ * to judge.
  */
 
 export const categories = [
@@ -18,9 +24,10 @@ export const categories = [
 export const presets = ["mobile", "desktop"];
 export const minimumRuns = 3;
 
-// Each unmeasured route becomes an `--exclude-label` argument, so only the
-// shell's own route paths are accepted.
-const shellRoute = z.enum(siteRoutes().map(({ path: route }) => route));
+// Each unmeasured route becomes an `--exclude-label` argument and each
+// measured one a budget lookup, so only the shell's own route paths are
+// accepted for either.
+export const shellRoute = z.enum(siteRoutes().map(({ path: route }) => route));
 
 /** The label every budget of one route carries, so its exclusion skips them. */
 export function routeLabel(route) {
@@ -45,7 +52,7 @@ export const resultsSchema = z
       // against, since a slower CPU lowers every performance score.
       benchmarkIndex: z.number().nonnegative(),
     }),
-    runs: z.number().int().min(minimumRuns),
+    runs: z.number().int().positive(),
     scope: z.union([
       z.object({ mode: z.literal("all") }),
       z.object({
@@ -54,9 +61,15 @@ export const resultsSchema = z
         head: z.string().min(1),
       }),
     ]),
-    routes: z.record(
-      z.string(),
-      z.object(Object.fromEntries(presets.map((p) => [p, presetResult]))),
+    routes: z.partialRecord(
+      shellRoute,
+      z
+        .object(
+          Object.fromEntries(presets.map((p) => [p, presetResult.optional()])),
+        )
+        .refine((byPreset) => presets.some((p) => byPreset[p]), {
+          message: "must hold at least one preset",
+        }),
     ),
     unmeasuredRoutes: z.array(shellRoute),
     wallSeconds: z.number().nonnegative(),
@@ -64,12 +77,33 @@ export const resultsSchema = z
   .superRefine((results, context) => {
     for (const [route, byPreset] of Object.entries(results.routes))
       for (const preset of presets)
-        if (byPreset[preset].samples.length !== results.runs)
+        if (
+          byPreset[preset] &&
+          byPreset[preset].samples.length !== results.runs
+        )
           context.addIssue({
             code: "custom",
             message: `${route} ${preset} holds ${byPreset[preset].samples.length} samples, not the ${results.runs} runs it records`,
           });
   });
+
+/** A measurement a budget can judge: enough runs, in every preset. */
+export const budgetResultsSchema = resultsSchema.superRefine(
+  (results, context) => {
+    if (results.runs < minimumRuns)
+      context.addIssue({
+        code: "custom",
+        message: `holds ${results.runs} runs; a budget judges the median of at least ${minimumRuns}`,
+      });
+    for (const [route, byPreset] of Object.entries(results.routes))
+      for (const preset of presets)
+        if (!byPreset[preset])
+          context.addIssue({
+            code: "custom",
+            message: `${route} has no ${preset} measurement; a budget judges every preset`,
+          });
+  },
+);
 
 /** The middle sample, or the mean of the two middle ones. */
 export function median(values) {

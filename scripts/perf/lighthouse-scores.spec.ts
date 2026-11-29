@@ -11,9 +11,9 @@ import { childEnvironment, nxVariables } from "./child-environment.mjs";
  * workspace's real Nx graph. A range no route's build reaches is the one
  * measurement that needs no browser, so the spec drives that one end to end:
  * the command measures nothing and still writes a valid result file naming
- * every route as unmeasured. The real-browser measurement itself is what the
- * gate's `tooling-perf:lighthouse` target runs; lighthouse-budget.spec.ts
- * drives the budgets reading its file.
+ * every route as unmeasured. lighthouse-scores.browser.spec.ts drives the
+ * real-browser measurement; lighthouse-budget.spec.ts drives the budgets
+ * reading its file.
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
@@ -72,15 +72,21 @@ describe("lighthouse-scores", () => {
     });
   });
 
-  it("refuses fewer than three runs, writing nothing", () => {
-    const out = scratchFile();
-    const result = measure(["--out", out, "--runs", "2"]);
+  it("refuses no runs, a route the shell does not declare, and an unknown preset, writing nothing", () => {
+    for (const args of [
+      ["--runs", "0"],
+      ["--route", "/blog"],
+      ["--preset", "tablet"],
+    ]) {
+      const out = scratchFile();
+      const result = measure(["--out", out, ...args]);
 
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain(
-      "rerun bun x nx run tooling-perf:lighthouse",
-    );
-    expect(existsSync(out)).toBe(false);
+      expect(result.status, args.join(" ")).toBe(1);
+      expect(result.stderr).toContain(
+        "rerun bun x nx run tooling-perf:lighthouse",
+      );
+      expect(existsSync(out)).toBe(false);
+    }
   });
 
   it("refuses a head without a base, and a missing result path", () => {

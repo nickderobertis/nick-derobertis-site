@@ -256,6 +256,53 @@ describe("lighthouse category budgets", () => {
     );
   });
 
+  it("refuses a probe of fewer runs or one preset, which no budget can judge", () => {
+    const full = results(["/research"]);
+    const fewRuns = {
+      ...full,
+      runs: 1,
+      routes: Object.fromEntries(
+        Object.entries(full.routes).map(([route, byPreset]) => [
+          route,
+          Object.fromEntries(
+            Object.entries(byPreset).map(([preset, { median }]) => [
+              preset,
+              { median, samples: [median] },
+            ]),
+          ),
+        ]),
+      ),
+    };
+    const onePreset = {
+      ...full,
+      routes: { "/research": { desktop: full.routes["/research"]?.desktop } },
+    };
+
+    const runs = check(budgetTree(fewRuns));
+    expect(runs.status).not.toBe(0);
+    expect(runs.stderr).toContain(
+      "holds 1 runs; a budget judges the median of at least 3",
+    );
+    const preset = check(budgetTree(onePreset));
+    expect(preset.status).not.toBe(0);
+    expect(preset.stderr).toContain(
+      "/research has no mobile measurement; a budget judges every preset",
+    );
+  });
+
+  it("refuses a measured route the shell does not declare", () => {
+    const full = results(["/research"]);
+    const { status, stderr } = check(
+      budgetTree({
+        ...full,
+        routes: { ...full.routes, "/blog": full.routes["/research"] },
+      }),
+    );
+
+    expect(status).not.toBe(0);
+    expect(stderr).toContain(`${resultsPath} is missing or invalid`);
+  });
+
   it("refuses an unmeasured route the shell does not declare", () => {
     const { status, stderr } = check(
       budgetTree({
