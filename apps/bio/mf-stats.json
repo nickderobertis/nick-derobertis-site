@@ -64,7 +64,7 @@
         "js": {
           "async": [],
           "sync": [
-            "314.aa1fec0b4ace7ae2.js"
+            "138.35531ce7c02cda68.js"
           ]
         },
         "css": {
@@ -72,7 +72,9 @@
           "sync": []
         }
       },
-      "usedIn": [],
+      "usedIn": [
+        "./Page"
+      ],
       "usedExports": [],
       "fallback": ""
     },
@@ -88,7 +90,7 @@
         "js": {
           "async": [],
           "sync": [
-            "main.68ec5c4aecc02fc9.js",
+            "main.0c7a76c92897957b.js",
             "remoteEntry.js"
           ]
         },
@@ -115,7 +117,7 @@
         "js": {
           "async": [],
           "sync": [
-            "main.68ec5c4aecc02fc9.js",
+            "main.0c7a76c92897957b.js",
             "remoteEntry.js"
           ]
         },
@@ -165,19 +167,22 @@
       "name": "Page",
       "requires": [
         "react",
-        "@site/design-system"
+        "@site/design-system",
+        "@site/route-state"
       ],
       "file": "src/page.tsx",
       "assets": {
         "js": {
           "sync": [
-            "__federation_expose_Page.d40efdcc387a9d32.js"
+            "__federation_expose_Page.15dbab512ebba853.js"
           ],
-          "async": []
+          "async": [
+            "bio-content.2cf67a1bfd34ba2e.js"
+          ]
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.ee34a36084fd5c0f.css"
+            "__federation_expose_Page.954992281a657cbb.css"
           ],
           "async": [
             "27.1575c1a66dee297e.css"

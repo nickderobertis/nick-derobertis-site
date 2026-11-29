@@ -1,0 +1,1 @@
+"use strict";(self.rspackChunkbio=self.rspackChunkbio||[]).push([[768],{4707(s,e,i){i.r(e);var a=i(7462),r=i(1745);i.d(e,{},{default:function(){return(0,a.jsxs)(r.Skeleton,{className:"skeleton-bio",label:"Loading biography","aria-busy":"true",children:[(0,a.jsx)("b",{}),(0,a.jsx)("i",{}),(0,a.jsx)("i",{}),(0,a.jsx)("i",{}),(0,a.jsx)("i",{})]})}})}}]);
