@@ -149,7 +149,7 @@ const routeStyling: Record<RoutePath, StyleProbe> = {
 const paneStyling: Record<HomePaneRemote, StyleProbe> = {
   "home-carousel": {
     locate: (page) => page.getByRole("region", { name: "Featured work" }),
-    styles: { display: "grid", color: "rgb(255, 255, 255)" },
+    styles: { overflow: "hidden", color: "rgb(255, 255, 255)" },
   },
   "home-cards": {
     locate: (page) => page.getByRole("region", { name: "Areas of work" }),
