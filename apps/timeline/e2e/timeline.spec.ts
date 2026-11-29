@@ -141,6 +141,39 @@ for (const renderPath of renderPaths) {
   });
 }
 
+// The shared font stack falls back to whatever system font a visitor's host
+// resolves, and some set wider than others. Home sizes its one column to its
+// widest pane's content, so a timeline whose years or filters cannot fit
+// under a wider font pushes every pane beside it off the screen. Widening the
+// timeline's text here stands in for that font on any host.
+for (const viewport of [
+  { name: "phone", width: 345, height: 844 },
+  { name: "tablet", width: 768, height: 1024 },
+])
+  test(`host-composed timeline keeps Home's panes on a ${viewport.name} under a wider font`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await openTimeline(page, "");
+    const timeline = page.getByRole("region", {
+      name: "Educated and Experienced",
+    });
+    const awards = page.getByRole("region", { name: "Selected awards" });
+    await expect(
+      timeline.getByRole("region", { name: "Timeline visualization" }),
+    ).toBeVisible();
+    await expect(awards).toBeVisible();
+    await timeline.evaluate((pane) => {
+      pane.style.letterSpacing = "0.08em";
+    });
+    for (const pane of [timeline, awards]) {
+      const box = await pane.boundingBox();
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+        viewport.width + 1,
+      );
+    }
+  });
+
 // The standalone remote ships no shell chrome, so what a visitor sees of the
 // shared theme is the page behind the timeline: its paper canvas, its ink text,
 // and the type both inherit. Asserting the painted document rather than the

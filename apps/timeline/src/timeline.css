@@ -37,6 +37,8 @@ body:has(.timeline-pane) {
   border: 0;
   border-radius: 0.7rem;
   display: flex;
+  /* A wider fallback font must wrap the filters, not widen the page. */
+  flex-wrap: wrap;
   gap: 1rem;
   margin: 0 0 0.5rem;
   padding: 0.55rem 1rem;
@@ -111,6 +113,9 @@ body:has(.timeline-pane) {
   min-height: 63px;
 }
 .timeline-axis {
+  /* The years fill the chart's width rather than setting it: under a wider
+     fallback font their sum would otherwise widen every pane beside it. */
+  contain: inline-size;
   display: flex;
   justify-content: space-between;
   margin-left: 190px;
