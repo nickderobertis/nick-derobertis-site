@@ -28,7 +28,6 @@ import {
 import { type RoutePage, routeComponent } from "./route-component";
 import { routePath } from "./route-path";
 import { SiteRoot } from "./site-root";
-import { warmSoftwareLogos } from "./warm-software-logos";
 
 export interface RoutePages {
   home: RoutePage<Record<string, unknown>>;
@@ -166,9 +165,7 @@ export function createSiteRouter({
       if (view === "loading" || view === "error")
         return { projects: null, view };
       try {
-        const projects = await ctx.loadDomain("software_projects");
-        warmSoftwareLogos(projects);
-        return { projects, view };
+        return { projects: await ctx.loadDomain("software_projects"), view };
       } catch {
         return { projects: null, view: "error" satisfies RouteView };
       }

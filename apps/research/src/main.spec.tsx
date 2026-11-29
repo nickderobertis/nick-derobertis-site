@@ -21,6 +21,7 @@ async function startRemote(search = "") {
     // that same module here is what makes the assertions below about the
     // mounted page — rather than about how fast this machine resolved a chunk.
     await import("./page");
+    await import("./research-content");
   });
 }
 

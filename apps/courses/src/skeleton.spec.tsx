@@ -2,12 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import CoursesSkeleton from "./skeleton";
 
-test("announces that the courses are loading without claiming any exist", () => {
+test("announces busy loading courses without claiming any exist", () => {
   render(<CoursesSkeleton />);
 
   expect(
     screen.getByRole("status", { name: "Loading courses" }),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  ).toHaveAttribute("aria-busy", "true");
   expect(screen.queryByRole("heading")).not.toBeInTheDocument();
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { research } from "./data";
-import { buildResearchProjectModels } from "./index";
+import { buildResearchProjectModels, joinNames, resourceLabel } from "./index";
 
 describe("research shaping", () => {
   it("resolves project relationships and filters status", () => {
@@ -70,5 +70,35 @@ describe("research shaping", () => {
       categories: [],
       coauthors: [],
     });
+  });
+});
+
+describe("the live site's research wording", () => {
+  it.each([
+    [[], ""],
+    [["Corbin Fox"], "Corbin Fox"],
+    [
+      ["Andy Naranjo", "Mahendrarajah Nimalendran"],
+      "Andy Naranjo and Mahendrarajah Nimalendran",
+    ],
+    [
+      ["Yong Jin", "Mahendrarajah Nimalendran", "Sugata Ray"],
+      "Yong Jin, Mahendrarajah Nimalendran and Sugata Ray",
+    ],
+  ])("credits %j as %s", (names, credited) => {
+    expect(joinNames(names)).toBe(credited);
+  });
+
+  it("labels a resource with its author and description when recorded", () => {
+    expect(
+      resourceLabel({
+        name: "Overview Video",
+        author: "Nick DeRobertis",
+        description: "3-minute video overview of the paper",
+      }),
+    ).toBe(
+      "Overview Video (Nick DeRobertis) | 3-minute video overview of the paper",
+    );
+    expect(resourceLabel({ name: "Slides" })).toBe("Slides");
   });
 });

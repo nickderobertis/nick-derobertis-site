@@ -2,17 +2,19 @@
 import { Skeleton } from "@site/design-system";
 import "./bio.css";
 
+/** The biography's stand-in, busy until the story arrives. */
 export default function BioSkeleton() {
   return (
-    <Skeleton as="article" className="skeleton-bio" label="Loading biography">
-      <div className="skeleton-cover" />
-      <div className="skeleton-copy">
-        <b />
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
+    <Skeleton
+      className="skeleton-bio"
+      label="Loading biography"
+      aria-busy="true"
+    >
+      <b />
+      <i />
+      <i />
+      <i />
+      <i />
     </Skeleton>
   );
 }

@@ -134,9 +134,9 @@ function resolvedEntryScript(reference, publicPath, documentUrl) {
  * moved out of a chunk and into one it imports stays inside this set, so it
  * still counts against the same ceiling.
  */
-async function reachableJsFiles(directory, files, emitted) {
+async function reachableJsFiles(directory, files, emitted, resolve) {
   const reached = new Set();
-  const queue = files.map((file) => ({ file, resolve: undefined }));
+  const queue = files.map((file) => ({ file, resolve }));
   // Draining with `pop` hands each entry over already narrowed, so the closure
   // below needs no assertion about what an empty queue would have yielded. Which
   // end it drains from is free: this walks a reachability set, not an order.
@@ -252,9 +252,13 @@ async function measureApp(directory, publicPath) {
     );
   return {
     ...measured,
+    // An expose chunk carries no chunk loader of its own: the container's
+    // runtime resolves the chunks it goes on to import, so the closure walks
+    // them through that runtime and a payload a page defers into one of its
+    // own lazy chunks still counts against the page.
     page: await totalBytes(
       directory,
-      await reachableJsFiles(directory, chunks, emitted),
+      await reachableJsFiles(directory, chunks, emitted, resolve),
     ),
   };
 }
@@ -379,6 +383,7 @@ if (rederiving) {
   process.exit(0);
 }
 
+// llmlint: ignore-block[onebudgetspec_is_the_only_judge] These ceilings are not a onebudgetspec budget: no budget's `command` runs this gate, which shell:prerender runs on the bundle it composes, so its comparison duplicates no onebudgetspec threshold (scripts/artifact/bundle-budgets.json records the same).
 const violations = [];
 for (const [app, measured] of Object.entries(measuredApps)) {
   const budget = budgets.apps[app];
@@ -404,6 +409,7 @@ for (const [route, bytes] of Object.entries(measuredRoutes))
     violations.push(
       `route ${route} composes ${bytes} bytes of ${pageExpose} chunks, over its ${budgets.routes[route].ceilingBytes}-byte ceiling`,
     );
+// llmlint: ignore-end[onebudgetspec_is_the_only_judge]
 
 if (violations.length > 0)
   throw new BudgetRefusal(

@@ -11,6 +11,8 @@ files:
   exclude:
     - "**/.git/**"
     - "libs/data-access-core/vendor/codegen/**"
+    # Recovered third-party asset bytes, kept byte-identical to their recorded sources; not authored code.
+    - "**/src/assets/originals/**"
 rationales: true
 # No `agents` block: the harness/model are NOT pinned here. `oneharness.toml`
 # (composed alongside this file) selects them in fallback mode — codex + gpt-5.5

@@ -1,8 +1,9 @@
 // eslint-disable-next-line @nx/enforce-module-boundaries -- CSS must remain an initial asset while the shared design-system JavaScript initializes asynchronously.
 import "@site/design-system/styles.css";
+import type { Research } from "@site/data-access-core";
+import type { AsyncViewState } from "@site/route-state";
 import { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import type { ResearchViewState } from "./use-research-page";
 
 // Non-eager shares require an async import boundary before scope initialization.
 // llmlint: ignore[changed_behavior_has_e2e] This Research entry defers shared design-system and route-state resolution behind federation initialization. apps/shell/e2e/shared-scope.spec.ts covers its composed and standalone startup boundary, and apps/shell/e2e/site.spec.ts covers the JavaScript-disabled standalone pane journey for all Home panes; research empty, loading, and data-error states remain the same.
@@ -14,7 +15,11 @@ const { parseRouteView, routeViewQueryKeys } = await import(
   "@site/route-state"
 );
 
-const Page = lazy(() => import("./page"));
+// Named as the container's own `./Page` expose chunk, so this document and a
+// host composing the route load one chunk of page code rather than a copy each.
+const Page = lazy(
+  () => import(/* webpackChunkName: "__federation_expose_Page" */ "./page"),
+);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing remote root");
@@ -25,7 +30,7 @@ if (!root) throw new Error("Missing remote root");
 const view = parseRouteView(
   new URLSearchParams(window.location.search).get(routeViewQueryKeys.research),
 );
-const initialState: ResearchViewState | undefined =
+const initialState: AsyncViewState<Research> | undefined =
   view === "loading" || view === "error"
     ? { name: view }
     : view === "empty"

@@ -5,6 +5,126 @@
       "original": "originals/software-banner.jpg",
       "widths": [640, 1280, 1920],
       "source": "git:8021cdb^:frontend/nick-derobertis-site/src/assets/images/software-banner.jpg"
+    },
+    {
+      "name": "logo-datacode",
+      "original": "originals/logo-datacode.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/datacode.svg"
+    },
+    {
+      "name": "logo-pd-utils",
+      "original": "originals/logo-pd-utils.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/pd_utils.svg"
+    },
+    {
+      "name": "logo-pyexlatex",
+      "original": "originals/logo-pyexlatex.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/pyexlatex.svg"
+    },
+    {
+      "name": "logo-regtools",
+      "original": "originals/logo-regtools.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/regtools.svg"
+    },
+    {
+      "name": "logo-pyfileconf",
+      "original": "originals/logo-pyfileconf.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/pyfileconf.svg"
+    },
+    {
+      "name": "logo-mixins",
+      "original": "originals/logo-mixins.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/mixins.svg"
+    },
+    {
+      "name": "logo-datastream-excel-downloader-py",
+      "original": "originals/logo-datastream-excel-downloader-py.png",
+      "widths": [48, 96],
+      "source": "cv:datastream-excel-downloader-py:logo_base64"
+    },
+    {
+      "name": "logo-py-excel-driver",
+      "original": "originals/logo-py-excel-driver.png",
+      "widths": [48, 96],
+      "source": "cv:py-excel-driver:logo_base64"
+    },
+    {
+      "name": "logo-capiq-excel-downloader-py",
+      "original": "originals/logo-capiq-excel-downloader-py.png",
+      "widths": [48, 96],
+      "source": "cv:capiq-excel-downloader-py:logo_base64"
+    },
+    {
+      "name": "logo-processfiles",
+      "original": "originals/logo-processfiles.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/processfiles.svg"
+    },
+    {
+      "name": "logo-py-edgar-api",
+      "original": "originals/logo-py-edgar-api.png",
+      "widths": [48, 96],
+      "source": "cv:py-edgar-api:logo_base64"
+    },
+    {
+      "name": "logo-projectreport",
+      "original": "originals/logo-projectreport.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/projectreport.svg"
+    },
+    {
+      "name": "logo-cryptocompare-py",
+      "original": "originals/logo-cryptocompare-py.png",
+      "widths": [48, 96],
+      "source": "cv:cryptocompare-py:logo_base64"
+    },
+    {
+      "name": "logo-repo-splitter",
+      "original": "originals/logo-repo-splitter.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/repo_splitter.svg"
+    },
+    {
+      "name": "logo-finstmt",
+      "original": "originals/logo-finstmt.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/finstmt.svg"
+    },
+    {
+      "name": "logo-bibtex-gen",
+      "original": "originals/logo-bibtex-gen.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/bibtex_gen.svg"
+    },
+    {
+      "name": "logo-objcache",
+      "original": "originals/logo-objcache.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/objcache.svg"
+    },
+    {
+      "name": "logo-sensitivity",
+      "original": "originals/logo-sensitivity.svg",
+      "widths": [],
+      "source": "https://nickderobertis.github.io/derobertis-project-logo/_images/sensitivity.svg"
+    },
+    {
+      "name": "logo-gharchive-github",
+      "original": "originals/logo-gharchive-github.png",
+      "widths": [48],
+      "source": "https://www.gharchive.org/assets/img/github.png"
+    },
+    {
+      "name": "logo-svelte-angular-example",
+      "original": "originals/logo-svelte-angular-example.png",
+      "widths": [48, 96],
+      "source": "cv:svelte-angular-example:logo_base64"
     }
   ]
 }

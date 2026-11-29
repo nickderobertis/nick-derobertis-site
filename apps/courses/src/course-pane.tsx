@@ -1,25 +1,41 @@
 import type { Course } from "@site/data-access-core";
-import { buildCourseDetails } from "@site/data-access-courses";
-// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
+import {
+  buildCourseDetails,
+  relatedSoftwareFor,
+} from "@site/data-access-courses";
+// eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; these primitives still must be static component dependencies.
 import { ActionLink, Card } from "@site/design-system";
 import { CourseDetails } from "./course-details";
+import { RelatedSoftwareList } from "./related-software";
 
+/**
+ * One course as the live site's pane showed it: its title and code, what it
+ * covers, when it was taught, how students rated it, where, its website, and
+ * the topics it covers, then the software it is taught with. Every second pane is dark, and everything on it reads
+ * in the on-dark tokens; the university's mark sits on its own light plate.
+ */
 export function CoursePane({
   course,
-  index,
+  dark,
 }: {
   course: Course;
-  index: number;
+  dark: boolean;
 }) {
-  const detailsId = `course-${course.id}-details`;
+  const titleId = `course-${course.id}`;
   const { hasDetails } = buildCourseDetails(course);
+  const software = relatedSoftwareFor(course);
   return (
-    <Card className={`course-card ${index % 2 ? "course-card-dark" : ""}`}>
+    <Card
+      className={dark ? "course-card course-card-dark" : "course-card"}
+      aria-labelledby={titleId}
+    >
       <div className="course-summary">
-        <div>
+        <div className="course-overview-copy">
+          <h2 id={titleId}>{course.title}</h2>
           <p className="course-code">{course.id.replace("-", " ")}</p>
-          <h2>{course.title}</h2>
-          {course.description ? <p>{course.description}</p> : null}
+          {course.description ? (
+            <p className="course-description">{course.description}</p>
+          ) : null}
           {course.periods_taught?.length ? (
             <ul className="course-periods" aria-label="Periods taught">
               {course.periods_taught.map((period) => (
@@ -29,18 +45,25 @@ export function CoursePane({
           ) : null}
           <dl className="course-facts">
             {course.evaluation_score != null ? (
-              <div>
-                <dt>Evaluation score</dt>
+              <div className="course-evaluation">
+                <dt>Evaluations</dt>
                 <dd>
-                  {course.evaluation_score}
-                  <span> / {course.evaluation_max_score ?? 5}</span>
+                  <strong>{course.evaluation_score}</strong>
+                  <span>/{course.evaluation_max_score ?? 5}</span>
                 </dd>
               </div>
             ) : null}
             {course.university_name ? (
-              <div>
-                <dt>University</dt>
-                <dd>{course.university_name}</dd>
+              <div className="course-university">
+                <dt className="visually-hidden">University</dt>
+                <dd className="course-university-name">
+                  {/* The slot the university's logo takes; until then its
+                      initials stand on the light plate the logo will. */}
+                  <span className="course-university-plate" aria-hidden="true">
+                    {course.university_id?.toUpperCase()}
+                  </span>
+                  <span>{course.university_name}</span>
+                </dd>
                 {course.university_location ? (
                   <dd className="course-location">
                     {course.university_location}
@@ -51,7 +74,7 @@ export function CoursePane({
           </dl>
           {course.website_url ? (
             <ActionLink className="course-action" href={course.website_url}>
-              Course website
+              Website
             </ActionLink>
           ) : null}
         </div>
@@ -60,7 +83,7 @@ export function CoursePane({
             className="course-topics"
             aria-label={`${course.title} topics`}
           >
-            <h3>Topics covered</h3>
+            <h3>Topics Covered</h3>
             <ul>
               {course.topics.map((topic) => (
                 <Card as="li" key={topic}>
@@ -71,8 +94,11 @@ export function CoursePane({
           </section>
         ) : null}
       </div>
+      {software.length ? (
+        <RelatedSoftwareList courseId={titleId} projects={software} />
+      ) : null}
       {hasDetails ? (
-        <details className="course-more" id={detailsId}>
+        <details className="course-more" id={`${titleId}-details`}>
           <summary>Explore {course.title} details</summary>
           <CourseDetails course={course} />
         </details>

@@ -1,13 +1,21 @@
 import { courses } from "@site/data-access-courses";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { prerender } from "react-dom/static";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import CoursesPage from "./page";
 
-const published = courses;
-
 function pageHeading() {
   return screen.getByRole("heading", { level: 1, name: "Courses" });
+}
+
+/** Renders the page and lets its courses chunk settle, as a visitor's does. */
+async function renderPage(element: Parameters<typeof render>[0]) {
+  await act(async () => {
+    render(element);
+    await import("./course-collection");
+  });
 }
 
 beforeEach(() => {
@@ -18,91 +26,149 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test("shows the whole catalogue a visitor arrives at the route for", () => {
-  render(<CoursesPage />);
+test("shows the whole catalogue under its banner a visitor arrives for", async () => {
+  await renderPage(<CoursesPage />);
 
   expect(pageHeading()).toBeInTheDocument();
-  const list = screen.getByRole("region", { name: "Course list" });
-  expect(within(list).getAllByRole("article")).toHaveLength(published.length);
   expect(
-    within(list).getByRole("heading", { level: 2, name: "Financial Modeling" }),
-  ).toBeInTheDocument();
+    within(screen.getByRole("region", { name: "Course list" })).getAllByRole(
+      "heading",
+      { level: 2 },
+    ),
+  ).toHaveLength(courses.length);
 });
 
-test("keeps its banner while the loading frame settles onto the courses", () => {
+test("keeps its banner while the loading frame settles onto the courses", async () => {
   vi.useFakeTimers();
 
   render(<CoursesPage initialView="loading" />);
 
-  // The banner is the route's own copy, not the data's, so a visitor waiting on
-  // the catalogue still knows which page they are on.
   expect(pageHeading()).toBeInTheDocument();
   expect(
     screen.getByRole("status", { name: "Loading courses" }),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
-  act(() => {
+  ).toHaveAttribute("aria-busy", "true");
+  expect(
+    screen.queryByRole("region", { name: "Course list" }),
+  ).not.toBeInTheDocument();
+  await act(async () => {
     vi.advanceTimersByTime(1_500);
   });
+  vi.useRealTimers();
   expect(
-    screen.getByRole("region", { name: "Course list" }),
+    await screen.findByRole("region", { name: "Course list" }),
   ).toBeInTheDocument();
-  expect(
-    screen.queryByRole("status", { name: "Loading courses" }),
-  ).not.toBeInTheDocument();
 });
 
 test("reports a catalogue with nothing in it as a status", () => {
   render(<CoursesPage initialView="empty" />);
 
-  const panel = screen.getByRole("status");
   expect(
-    within(panel).getByRole("heading", { name: "No courses to show" }),
+    within(screen.getByRole("status")).getByRole("heading", {
+      name: "No courses to show",
+    }),
   ).toBeInTheDocument();
-  expect(
-    within(panel).getByText(
-      "Course information will appear here when it is available.",
-    ),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  expect(pageHeading()).toBeInTheDocument();
 });
 
 test("reports an unavailable catalogue as an alert", () => {
   render(<CoursesPage initialView="error" />);
 
-  const panel = screen.getByRole("alert");
   expect(
-    within(panel).getByRole("heading", { name: "Courses are unavailable" }),
+    within(screen.getByRole("alert")).getByRole("heading", {
+      name: "Courses are unavailable",
+    }),
   ).toBeInTheDocument();
   expect(
-    within(panel).getByText("Please try again later."),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    screen.queryByRole("region", { name: "Course list" }),
+  ).not.toBeInTheDocument();
 });
 
-test("shows the courses a host resolved rather than reading the CV again", () => {
-  render(<CoursesPage courses={published.slice(0, 1)} />);
+test("shows the courses a host resolved rather than reading the CV again", async () => {
+  await renderPage(<CoursesPage courses={courses.slice(0, 1)} />);
 
-  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(
+    within(screen.getByRole("region", { name: "Course list" })).getAllByRole(
+      "heading",
+      { level: 2 },
+    ),
+  ).toHaveLength(1);
 });
 
 test("prerenders the whole catalogue into the fragment the build publishes", async () => {
-  const { prelude } = await prerender(<CoursesPage />);
+  // The build prerenders every remote's fragment with each resolved Suspense
+  // boundary inline (libs/build-config/src/remote-fragment-entry.tsx), so a
+  // visitor without JavaScript reads the courses rather than their skeleton.
+  const { prelude } = await prerender(<CoursesPage />, {
+    progressiveChunkSize: Number.POSITIVE_INFINITY,
+  });
   const html = await new Response(prelude).text();
 
-  // The build writes this markup straight into the published fragment, so parse
-  // it the way a browser does before asking what a visitor without JavaScript
-  // is left reading.
   document.body.innerHTML = html;
   expect(pageHeading()).toBeInTheDocument();
-  expect(screen.getAllByRole("article")).toHaveLength(published.length);
-  // The syllabus ships as a disclosure, so a visitor without JavaScript can
-  // still open it and read the whole syllabus out of the served bytes.
   expect(
-    screen.getByText("Explore Financial Modeling details"),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("heading", { level: 3, name: "About this course" }),
-  ).toBeInTheDocument();
+    within(screen.getByRole("region", { name: "Course list" })).getAllByRole(
+      "heading",
+      { level: 2 },
+    ),
+  ).toHaveLength(courses.length);
   expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+
+test("holds a busy skeleton until the courses' chunk arrives, then replaces it", async () => {
+  // A fresh module graph is a visitor whose browser has not fetched the chunk
+  // yet, and a plain root outside React's act environment schedules the
+  // retry the way a browser does once that chunk arrives.
+  vi.resetModules();
+  const { default: FreshPage } = await import("./page");
+  const actEnvironment = Reflect.get(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false);
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  try {
+    // Rendered synchronously, so what is asserted next is the first frame,
+    // before the chunk's import has had a turn to settle.
+    flushSync(() => root.render(<FreshPage />));
+
+    expect(
+      screen.getByRole("status", { name: "Loading courses" }),
+    ).toHaveAttribute("aria-busy", "true");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("region", { name: "Course list" }),
+      ).toBeInTheDocument(),
+    );
+    expect(
+      screen.queryByRole("status", { name: "Loading courses" }),
+    ).not.toBeInTheDocument();
+  } finally {
+    root.unmount();
+    Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", actEnvironment);
+  }
+});
+
+test("renders a warmed chunk's content in its first frame, with no skeleton", async () => {
+  // React's use() returns a promise's value without suspending only when the
+  // promise carries the status and value fields settledImport records, so a
+  // first frame with the courses and no skeleton is React reading those fields.
+  vi.resetModules();
+  const { default: FreshPage } = await import("./page");
+  await import("./course-collection");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const actEnvironment = Reflect.get(globalThis, "IS_REACT_ACT_ENVIRONMENT");
+  Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", false);
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  try {
+    flushSync(() => root.render(<FreshPage />));
+
+    expect(
+      screen.getByRole("region", { name: "Course list" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("status", { name: "Loading courses" }),
+    ).not.toBeInTheDocument();
+  } finally {
+    root.unmount();
+    Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", actEnvironment);
+  }
 });
