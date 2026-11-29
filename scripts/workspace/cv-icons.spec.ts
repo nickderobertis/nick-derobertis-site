@@ -4,6 +4,8 @@ import { describe, expect, test } from "vitest";
 import {
   cvIconClasses,
   declaredSources,
+  logoOwners,
+  uncoveredCvLogoFieldProblems,
   undeclaredCvLogoProblems,
   unmappedIconClassProblems,
 } from "./cv-icons";
@@ -12,7 +14,80 @@ import {
 const vendored: unknown = JSON.parse(
   readFileSync("libs/data-access-core/vendor/codegen/cv.json", "utf8"),
 );
+const vendoredSchema: unknown = JSON.parse(
+  readFileSync("libs/data-access-core/vendor/codegen/cv.schema.json", "utf8"),
+);
 // llmlint: ignore-end[boundary_inputs_validated]
+
+/** The records of one top-level CV collection, as plain objects. */
+function records(collection: string): Record<string, unknown>[] {
+  const value: unknown =
+    vendored && typeof vendored === "object"
+      ? Reflect.get(vendored, collection)
+      : undefined;
+  return Array.isArray(value)
+    ? value.filter((item): item is Record<string, unknown> =>
+        Boolean(item && typeof item === "object"),
+      )
+    : [];
+}
+
+/** Every skill, nested ones included, as plain objects. */
+function skills(
+  items: unknown[] = records("skills"),
+): Record<string, unknown>[] {
+  return items.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const record: Record<string, unknown> = { ...item };
+    const children = Array.isArray(record.children) ? record.children : [];
+    return [record, ...skills(children)];
+  });
+}
+
+describe("the vendored CV schema's logo fields", () => {
+  test("each is routed to an owning app or accounted for elsewhere", () => {
+    expect(uncoveredCvLogoFieldProblems(vendoredSchema)).toEqual([]);
+  });
+
+  test("a logo field the tables do not cover fails, naming the definition and the field", () => {
+    const fixture = {
+      properties: { logo_banner: {} },
+      $defs: {
+        University: { properties: { logo_base64: {}, name: {} } },
+        Course: {
+          properties: { logo_png: {}, logo_fa_icon_class_str: {} },
+        },
+        Plain: {},
+      },
+    };
+    expect(uncoveredCvLogoFieldProblems(fixture, logoOwners, {})).toEqual([
+      "the CV schema declares the logo field (root).logo_banner, which scripts/workspace/cv-icons.ts neither routes to an owning app in logoOwners nor accounts for in logoFieldsHeldElsewhere. Add a logoOwners row naming its collection and the app that shows it, or a logoFieldsHeldElsewhere entry saying what holds it instead.",
+      "the CV schema declares the logo field Course.logo_png, which scripts/workspace/cv-icons.ts neither routes to an owning app in logoOwners nor accounts for in logoFieldsHeldElsewhere. Add a logoOwners row naming its collection and the app that shows it, or a logoFieldsHeldElsewhere entry saying what holds it instead.",
+    ]);
+    expect(
+      uncoveredCvLogoFieldProblems(fixture, [], {
+        "(root).logo_banner": "fixture",
+        "Course.logo_png": "fixture",
+      }),
+    ).toEqual([
+      "the CV schema declares the logo field University.logo_base64, which scripts/workspace/cv-icons.ts neither routes to an owning app in logoOwners nor accounts for in logoFieldsHeldElsewhere. Add a logoOwners row naming its collection and the app that shows it, or a logoFieldsHeldElsewhere entry saying what holds it instead.",
+    ]);
+  });
+
+  test("the fields recorded as not drawn hold what their entries say", () => {
+    expect(
+      records("software_projects")
+        .filter((project) => project.logo_svg_text && !project.logo_url)
+        .map((project) => project.name),
+    ).toEqual([]);
+    expect(
+      skills()
+        .filter((skill) => skill.logo_url || skill.logo_asset_id)
+        .map((skill) => skill.name),
+    ).toEqual([]);
+    expect(skills().length).toBeGreaterThan(0);
+  });
+});
 
 describe("the vendored CV's icon classes", () => {
   test("each maps to a glyph in the design system's one table", () => {

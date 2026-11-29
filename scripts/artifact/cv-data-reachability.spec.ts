@@ -61,6 +61,7 @@ function domainFile(domain: string) {
  * and so reaches no vendored CV file at all.
  */
 const ownSlices: Partial<Record<keyof typeof featureDomains, string>> = {
+  // llmlint: ignore[code_lands_in_the_domain_that_owns_it] This entry records that the research page reads its generated slice (ruling a32) rather than the full research domain, which is the reachability fact this table exists to state.
   research: "libs/data-access-research/src/research-slice.json",
 };
 

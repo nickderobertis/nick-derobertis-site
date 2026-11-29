@@ -66,33 +66,105 @@ export function cvIconClasses(cv: unknown): string[] {
 /** One kind of CV logo: the collection it lives in, its field and its owning app. */
 export interface LogoOwner {
   kind: string;
+  /** The `$defs` entry of the vendored cv.schema.json that declares the field. */
+  definition: string;
   collection: string;
   field: "logo_base64" | "logo_svg_text";
   owner: string;
 }
 
+// llmlint: ignore-block[code_lands_in_the_domain_that_owns_it] Workspace tooling that routes each CV logo source to its owning app must name those owners; uncoveredCvLogoFieldProblems, driven over the vendored schema in cv-icons.spec.ts, holds this table to every logo field the CV declares.
 /** Which app owns each kind of CV logo, and the collection it lives in. */
-// llmlint: ignore[code_lands_in_the_domain_that_owns_it] Workspace tooling that routes each CV logo source to its owning app must name those owners.
 export const logoOwners: readonly LogoOwner[] = [
   {
     kind: "university",
+    definition: "University",
     collection: "universities",
     field: "logo_base64",
     owner: "apps/courses",
   },
   {
     kind: "award",
+    definition: "Award",
     collection: "awards",
     field: "logo_svg_text",
     owner: "apps/awards",
   },
   {
     kind: "research category",
+    definition: "ResearchCategory",
     collection: "research.categories",
     field: "logo_svg_text",
     owner: "apps/research",
   },
 ];
+
+/**
+ * The CV's logo fields that `logoOwners` deliberately does not route, each
+ * keyed `<definition>.<field>` with what holds it instead. Any
+ * `logo_fa_icon_class_str` is held wherever it appears, because
+ * unmappedIconClassProblems walks every entry of the data for it.
+ */
+export const logoFieldsHeldElsewhere: Readonly<Record<string, string>> = {
+  "SoftwareProject.logo_base64":
+    "apps/software/src/logo-originals.ts's undeclaredLogos, which apps/software/src/logo-originals.spec.ts drives over the vendored projects",
+  "SoftwareProject.logo_url":
+    "apps/software/src/logo-originals.ts's undeclaredLogos, which apps/software/src/logo-originals.spec.ts drives over the vendored projects",
+  "SoftwareProject.logo_svg_text":
+    "not drawn: a software card draws its project's logo_base64 or logo_url original, and cv-icons.spec.ts fails when a vendored project carries logo_svg_text without logo_url",
+  "Skill.logo_url":
+    "not drawn: the skills page shows no logos, as the live site's did not, and cv-icons.spec.ts fails when a vendored skill carries one",
+  "Skill.logo_asset_id":
+    "not drawn: the skills page shows no logos, as the live site's did not, and cv-icons.spec.ts fails when a vendored skill carries one",
+};
+// llmlint: ignore-end[code_lands_in_the_domain_that_owns_it]
+
+const schemaSchema = z.object({
+  properties: z.record(z.string(), z.unknown()).optional(),
+  $defs: z
+    .record(
+      z.string(),
+      z.object({ properties: z.record(z.string(), z.unknown()).optional() }),
+    )
+    .optional(),
+});
+
+/**
+ * Every logo field the CV's JSON Schema declares that neither `logoOwners`
+ * routes to an owning app nor `logoFieldsHeldElsewhere` accounts for, each
+ * naming the definition and field and where to add it. A logo field a future
+ * CV release adds therefore fails here rather than being silently skipped.
+ */
+export function uncoveredCvLogoFieldProblems(
+  schema: unknown,
+  owners: readonly LogoOwner[] = logoOwners,
+  elsewhere: Readonly<Record<string, string>> = logoFieldsHeldElsewhere,
+): string[] {
+  const read = schemaSchema.parse(schema);
+  const definitions: [string, Record<string, unknown> | undefined][] = [
+    ["(root)", read.properties],
+    ...Object.entries(read.$defs ?? {}).map(
+      ([name, definition]): [string, Record<string, unknown> | undefined] => [
+        name,
+        definition.properties,
+      ],
+    ),
+  ];
+  const routed = new Set(
+    owners.map(({ definition, field }) => `${definition}.${field}`),
+  );
+  return definitions.flatMap(([definition, properties]) =>
+    Object.keys(properties ?? {})
+      .filter((field) => field.startsWith("logo_"))
+      .filter((field) => field !== "logo_fa_icon_class_str")
+      .map((field) => `${definition}.${field}`)
+      .filter((key) => !routed.has(key) && !Object.hasOwn(elsewhere, key))
+      .map(
+        (key) =>
+          `the CV schema declares the logo field ${key}, which scripts/workspace/cv-icons.ts neither routes to an owning app in logoOwners nor accounts for in logoFieldsHeldElsewhere. Add a logoOwners row naming its collection and the app that shows it, or a logoFieldsHeldElsewhere entry saying what holds it instead.`,
+      ),
+  );
+}
 
 const manifestSchema = z.object({
   images: z.array(z.object({ source: z.string().min(1) })),
