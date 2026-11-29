@@ -10,12 +10,12 @@
   "apps": {
     "awards": {
       "entry": {
-        "measuredBytes": 641133,
-        "ceilingBytes": 641454
+        "measuredBytes": 639880,
+        "ceilingBytes": 640200
       },
       "page": {
-        "measuredBytes": 13076,
-        "ceilingBytes": 13083
+        "measuredBytes": 11790,
+        "ceilingBytes": 11796
       }
     },
     "bio": {
@@ -40,18 +40,18 @@
     },
     "home": {
       "entry": {
-        "measuredBytes": 982296,
-        "ceilingBytes": 982788
+        "measuredBytes": 973222,
+        "ceilingBytes": 973709
       },
       "page": {
-        "measuredBytes": 8080,
-        "ceilingBytes": 8085
+        "measuredBytes": 6709,
+        "ceilingBytes": 6713
       }
     },
     "home-cards": {
       "entry": {
-        "measuredBytes": 955776,
-        "ceilingBytes": 956254
+        "measuredBytes": 954071,
+        "ceilingBytes": 954549
       },
       "page": {
         "measuredBytes": 2675,
@@ -70,8 +70,8 @@
     },
     "home-contact": {
       "entry": {
-        "measuredBytes": 955666,
-        "ceilingBytes": 956144
+        "measuredBytes": 954113,
+        "ceilingBytes": 954591
       },
       "page": {
         "measuredBytes": 2491,
@@ -80,8 +80,8 @@
     },
     "home-story": {
       "entry": {
-        "measuredBytes": 955384,
-        "ceilingBytes": 955862
+        "measuredBytes": 954274,
+        "ceilingBytes": 954752
       },
       "page": {
         "measuredBytes": 2714,
