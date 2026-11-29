@@ -63,8 +63,17 @@ export function cvIconClasses(cv: unknown): string[] {
   ];
 }
 
+/** One kind of CV logo: the collection it lives in, its field and its owning app. */
+export interface LogoOwner {
+  kind: string;
+  collection: string;
+  field: "logo_base64" | "logo_svg_text";
+  owner: string;
+}
+
 /** Which app owns each kind of CV logo, and the collection it lives in. */
-export const logoOwners = [
+// llmlint: ignore[code_lands_in_the_domain_that_owns_it] Workspace tooling that routes each CV logo source to its owning app must name those owners.
+export const logoOwners: readonly LogoOwner[] = [
   {
     kind: "university",
     collection: "universities",
@@ -83,7 +92,7 @@ export const logoOwners = [
     field: "logo_svg_text",
     owner: "apps/research",
   },
-] as const;
+];
 
 const manifestSchema = z.object({
   images: z.array(z.object({ source: z.string().min(1) })),

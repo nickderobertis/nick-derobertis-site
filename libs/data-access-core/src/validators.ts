@@ -23,6 +23,7 @@ export const domainNames = [
   "skills",
   "software_projects",
   "timeline",
+  // llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
   "universities",
 ] as const;
 export type CvDomain = (typeof domainNames)[number];
@@ -33,6 +34,7 @@ export interface CvDomains {
   skills: Skills;
   software_projects: SoftwareProjects;
   timeline: Timeline;
+  // llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
   universities: Universities;
 }
 export type CvDomainArtifacts = Record<CvDomain, unknown>;

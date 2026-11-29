@@ -14,4 +14,5 @@ import artifact from "../../vendor/codegen/domains/universities.json" with {
  * `data-access-universities` library is what validates it, through
  * `validateCvDomain`, before exporting the slice a feature reads.
  */
+// llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
 export const universitiesArtifact: unknown = artifact;

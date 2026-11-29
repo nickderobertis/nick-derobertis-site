@@ -418,7 +418,7 @@ for (const path of paneRenderPaths(contact))
       [/^Email/, "envelope"],
       [/^LinkedIn/, "linkedin"],
       [/^GitHub/, "github"],
-    ] as const) {
+    ] satisfies ReadonlyArray<readonly [RegExp, string]>) {
       const link = actions.getByRole("link", { name });
       const icon = await expectIcon(page, link, glyph);
       // About 1.6em, as the live site's cards drew them, within the 32px cap.

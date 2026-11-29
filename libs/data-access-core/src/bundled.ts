@@ -63,6 +63,7 @@ export function createCvDataClient(
       root.software_projects,
     ),
     timeline: validateDomain("timeline", artifacts.timeline, root.timeline),
+    // llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
     universities: validateDomain(
       "universities",
       artifacts.universities,
@@ -83,6 +84,7 @@ const importedArtifacts = {
   skills: skillsArtifact,
   software_projects: softwareProjectsArtifact,
   timeline: timelineArtifact,
+  // llmlint: ignore[code_lands_in_the_domain_that_owns_it] Universities is registered here exactly as every existing CV domain (courses, research, awards and the rest) already is in data-access-core's registry; restructuring that registry is a separate refactor.
   universities: universitiesArtifact,
 } satisfies CvDomainArtifacts;
 

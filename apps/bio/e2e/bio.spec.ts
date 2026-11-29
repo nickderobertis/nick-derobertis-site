@@ -136,7 +136,7 @@ for (const renderPath of renderPaths)
       ["Reproducible Research", "recycle"],
       ["The Problem", "circle-exclamation"],
       ["The Solution", "circle-check"],
-    ] as const) {
+    ] satisfies ReadonlyArray<readonly [string, string]>) {
       const heading = page.getByRole("heading", { name, exact: true });
       await heading.scrollIntoViewIfNeeded();
       const icon = await expectIcon(page, heading, glyph);

@@ -218,7 +218,7 @@ export async function expectSolidMarkFixturesRefused(
   for (const [fixture, style] of [
     ["translucent", "opacity: 0.4"],
     ["pale", "background-color: rgb(204, 204, 204)"],
-  ] as const) {
+  ] satisfies ReadonlyArray<readonly [string, string]>) {
     await mark.evaluate(
       (node, css) => node.setAttribute("style", css),
       `${original}; ${style}`,

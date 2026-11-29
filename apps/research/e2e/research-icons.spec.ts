@@ -113,7 +113,7 @@ for (const renderPath of renderPaths) {
         const measured: string[] = [];
         // Every pane is shown as rendered, then with its light and dark
         // variants swapped, so every category is seen on both backgrounds.
-        for (const pass of ["as rendered", "swapped"] as const) {
+        for (const pass of ["as rendered", "swapped"]) {
           if (pass === "swapped")
             await page.evaluate(() => {
               for (const pane of document.querySelectorAll(".research-project"))

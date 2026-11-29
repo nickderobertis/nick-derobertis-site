@@ -153,7 +153,10 @@ for (const renderPath of renderPaths) {
           const glyph = iconGlyph(award.iconClass)?.glyph.iconName;
           expect(glyph, `${award.id} names ${award.iconClass}`).toBeDefined();
           await expectIcon(page, emblem, glyph ?? "");
-        } else await expect(emblem.locator("svg")).toHaveCount(0);
+        } else {
+          // llmlint: ignore[e2e_uses_accessible_selectors] The emblem's svg is aria-hidden decoration with no role or name, as at the other icon sites.
+          await expect(emblem.locator("svg")).toHaveCount(0);
+        }
         const mark = emblem.getByRole("img", { name: `${award.title} logo` });
         if (!award.logoSource) {
           await expect(mark).toHaveCount(0);

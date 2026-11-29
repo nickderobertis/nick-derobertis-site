@@ -33,7 +33,10 @@ export interface RenderedIcon {
 /** The glyph no view may render: the warning triangle. */
 export const warningTriangle = "triangle-exclamation";
 /** The glyphs of the contact details the site no longer shows. */
-export const refusedContactGlyphs = ["phone", "location-dot"] as const;
+export const refusedContactGlyphs: readonly string[] = [
+  "phone",
+  "location-dot",
+];
 
 /**
  * Each rendered icon whose glyph is outside the committed mapping, or is the
@@ -48,7 +51,7 @@ export function iconGlyphProblems(
     const at = `${icon.where}: <svg data-icon="${icon.glyph}">`;
     if (icon.glyph === warningTriangle)
       return [`${at} is the warning triangle, which no view may render`];
-    if ((refusedContactGlyphs as readonly string[]).includes(icon.glyph))
+    if (refusedContactGlyphs.includes(icon.glyph))
       return [
         `${at} is a phone or map-marker glyph, for contact details the site no longer shows`,
       ];

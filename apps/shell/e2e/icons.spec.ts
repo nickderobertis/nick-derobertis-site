@@ -45,7 +45,7 @@ for (const route of siteRoutes()) {
   for (const [label, path] of [
     ["host-composed", route.path],
     ["standalone", standalone(route.path)],
-  ] as const) {
+  ] satisfies ReadonlyArray<readonly [string, string]>) {
     test(`/${route.path} ${label} renders only mapped glyphs, never a warning triangle or a phone or map marker`, async ({
       page,
     }) => {
