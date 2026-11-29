@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { remoteContract, siteRoutes } from "@site/e2e-harness";
 import {
@@ -6,9 +5,7 @@ import {
   collectRendered,
   committedDerivativeHashes,
   type PaneRoots,
-  type PendingEntry,
   type Rendered,
-  readPending,
   recordImageResponses,
 } from "./checker";
 
@@ -33,16 +30,12 @@ import {
 
 // Every image a visitor is shown, on every route the shell composes, must be a
 // derivative of an original the live site had. The derivatives are read from
-// the tree, so an image an owner declares tomorrow needs no edit here; the
-// stand-ins the redesign has still to replace are listed per route under
-// pending/, and each list may only shrink.
+// the tree, so an image an owner declares tomorrow needs no edit here, and no
+// stand-in is admitted beside the permanent exemptions the checker names.
 
 // The route inventory is @site/e2e-harness's contract, joined there to the
-// manifest the shell publishes; each route's pending list is named after it.
-const routes = siteRoutes().map(({ path }) => ({
-  path,
-  pending: path === "" ? "home" : path,
-}));
+// manifest the shell publishes.
+const routes = siteRoutes();
 
 const viewports: ReadonlyArray<{
   name: string;
@@ -121,9 +114,6 @@ for (const viewport of viewports)
       page,
     }) => {
       await page.setViewportSize(viewport);
-      const pending: PendingEntry[] = readPending(
-        join(import.meta.dirname, "pending", `${route.pending}.json`),
-      );
       const responses = recordImageResponses(page);
       await page.goto(route.path);
       await page.waitForLoadState("networkidle");
@@ -132,7 +122,6 @@ for (const viewport of viewports)
       const collect = async () =>
         rendered.push(
           ...(await collectRendered(page, {
-            pending,
             roots: homeRoute ? await homeRoots(page) : {},
           })),
         );
@@ -166,7 +155,6 @@ for (const viewport of viewports)
         rendered,
         responses,
         derivatives,
-        pending,
         homeRoute,
       });
       expect([...new Set(failures)]).toEqual([]);

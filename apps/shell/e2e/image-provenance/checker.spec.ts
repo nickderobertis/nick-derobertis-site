@@ -9,8 +9,6 @@ import {
   checkRendered,
   collectRendered,
   type PaneRoots,
-  type PendingEntry,
-  readPending,
   recordImageResponses,
 } from "./checker";
 
@@ -119,7 +117,6 @@ async function inspect(
   page: Page,
   body: string,
   options: {
-    pending?: PendingEntry[];
     roots?: Partial<Record<keyof PaneRoots, string>>;
     homeRoute?: boolean;
     /** How many times the page is collected, as Home is once per slide. */
@@ -147,17 +144,15 @@ async function inspect(
     if (handle) roots[remote] = handle;
   }
   // llmlint: ignore-end[e2e_uses_accessible_selectors]
-  const pending = options.pending ?? [];
   const rendered = [];
   for (let pass = 0; pass < (options.passes ?? 1); pass += 1)
-    rendered.push(...(await collectRendered(page, { pending, roots })));
+    rendered.push(...(await collectRendered(page, { roots })));
   const failures = await checkRendered({
     page,
     route: "/fixture",
     rendered,
     responses,
     derivatives,
-    pending,
     homeRoute: options.homeRoute ?? false,
   });
   return { rendered, failures };
@@ -302,61 +297,6 @@ test.describe("the image-provenance checker refuses", () => {
       "/fixture: body > div.hero: background has a gradient layer linear-gradient(rgb(255, 0, 0), rgb(0, 0, 255))",
     ]);
   });
-
-  test("a pending entry that matches nothing", async ({ page }) => {
-    const failures = await verdict(page, `<p>No stand-ins here.</p>`, {
-      pending: [
-        { selector: ".retired-hero", kind: "gradient", resolution: "banner" },
-      ],
-    });
-    expect(failures).toEqual([
-      "/fixture: pending gradient entry .retired-hero matches no stand-in; delete it from the route's pending list",
-    ]);
-  });
-
-  test("a stand-in its pending entry names under another kind", async ({
-    page,
-  }) => {
-    const failures = await verdict(
-      page,
-      `<div class="hero" style="width:300px;height:120px;background:linear-gradient(red, blue)"></div>`,
-      {
-        pending: [{ selector: ".hero", kind: "inline-svg", resolution: "x" }],
-      },
-    );
-    expect(failures).toHaveLength(2);
-  });
-});
-
-test.describe("a route's pending list", () => {
-  const entry = (selector: string) => ({
-    selector,
-    kind: "gradient",
-    resolution: "banner",
-  });
-
-  test("loads entries whose selectors are CSS selectors", async () => {
-    const file = join(root, "pending-valid.json");
-    await writeFile(
-      file,
-      JSON.stringify([entry(".hero"), entry('img.logo[alt="A logo"]')]),
-    );
-    expect(readPending(file).map(({ selector }) => selector)).toEqual([
-      ".hero",
-      'img.logo[alt="A logo"]',
-    ]);
-  });
-
-  test("refuses an entry whose selector is not a CSS selector, naming it", async () => {
-    const file = join(root, "pending-malformed.json");
-    await writeFile(
-      file,
-      JSON.stringify([entry(".hero"), entry("img.logo[alt=")]),
-    );
-    expect(() => readPending(file)).toThrow(
-      /"img\.logo\[alt=" is not a CSS selector\s*→ at \[1\]\.selector/,
-    );
-  });
 });
 
 test.describe("the image-provenance checker admits", () => {
@@ -376,20 +316,6 @@ test.describe("the image-provenance checker admits", () => {
       ].join(""),
     );
     expect(failures).toEqual([]);
-  });
-
-  test("a stand-in its route's pending list names", async ({ page }) => {
-    expect(
-      await verdict(
-        page,
-        `<div class="hero" style="width:300px;height:120px;background:linear-gradient(red, blue)"></div>`,
-        {
-          pending: [
-            { selector: ".hero", kind: "gradient", resolution: "banner" },
-          ],
-        },
-      ),
-    ).toEqual([]);
   });
 });
 
