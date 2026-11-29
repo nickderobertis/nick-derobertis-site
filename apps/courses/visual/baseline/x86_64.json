@@ -224,7 +224,7 @@
         "state": "loading",
         "viewport": "desktop"
       },
-      "hash": "41bef5937cde59e5d05eb3422af5a67e7f03bac876286ca3cbfa545917be0b1b"
+      "hash": "64435fc6eb80eafd6ee7c78c8d9e25ac1f0636c4e3d2cf2de87564c8fddd1348"
     },
     {
       "name": "courses",
@@ -242,7 +242,7 @@
         "state": "loading",
         "viewport": "tablet"
       },
-      "hash": "4f6a4f0e44b9991221b308e7e8dca208cab2ac579961dcfa1c942bf256efcb49"
+      "hash": "cc448d4b34c1e64d2441c6fdefda0362e4f1fefdc30d20e69201737ab2988df3"
     }
   ]
 }
