@@ -602,6 +602,8 @@ describe("tooling subject inventory", () => {
       "dispatches Nx affected selection and its e2e targets",
     "e2e-project": "dispatches one project's Nx e2e target",
     format: "rewrites the working tree with Biome",
+    "generate-cv-slices":
+      "rewrites the committed CV slices by running only generate-related-software and generate-research-slice, each driven by its own spec",
     gate: "aliases check with no behavior of its own",
     lint: "dispatches the Nx lint and typecheck targets",
     "lint-llm": "hands the whole tree to the pinned llmlint CLI",

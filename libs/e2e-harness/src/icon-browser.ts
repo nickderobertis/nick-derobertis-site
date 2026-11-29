@@ -1,6 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { mappedGlyphNames } from "@site/design-system/icon-glyphs";
-import sharp from "sharp";
 import { parseCssColor, type Rgba } from "./contrast.ts";
 import {
   iconFillProblems,
@@ -139,14 +138,33 @@ export async function computedColour(
 /**
  * The pixels inside an element's box, read against the colour behind it:
  * what is painted, how much of its own extent it covers, and its core colour.
+ * The screenshot is decoded by the browser itself, so no image codec runs in
+ * the workspace.
  */
 export async function measurePaint(
   element: Locator,
   background: Rgba,
 ): Promise<PaintStats> {
   const png = await element.screenshot({ animations: "disabled" });
-  const { data, info } = await sharp(png)
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return paintStats(data, info.width, info.height, info.channels, background);
+  const { data, width, height } = await element
+    .page()
+    .evaluate(async (encoded) => {
+      const bytes = Uint8Array.from(atob(encoded), (char) =>
+        char.charCodeAt(0),
+      );
+      const bitmap = await createImageBitmap(
+        new Blob([bytes], { type: "image/png" }),
+      );
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("no 2D canvas to decode the screenshot");
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height);
+      return {
+        data: [...pixels.data],
+        width: bitmap.width,
+        height: bitmap.height,
+      };
+    }, png.toString("base64"));
+  return paintStats(Uint8Array.from(data), width, height, 4, background);
 }
