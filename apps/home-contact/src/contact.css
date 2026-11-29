@@ -3,14 +3,20 @@
    root and nowhere else in the pane. */
 .contact-pane {
   padding: clamp(4.5rem, 10vw, 7rem) var(--space);
-  background:
-    radial-gradient(circle at 15% 20%, var(--blue), transparent 45%),
+  background-color: var(--navy);
+  background-image:
+    /* A fixed radius, so a tall phone-width band does not spread the glow
+       under its eyebrow. */
+    radial-gradient(
+      circle min(32rem, 70vw) at 12% 18%,
+      var(--blue),
+      transparent
+    ),
     radial-gradient(
       circle at 85% 85%,
       color-mix(in srgb, var(--coral) 35%, transparent),
       transparent 45%
-    ),
-    var(--navy);
+    );
   color: var(--on-dark-text);
   text-align: center;
 }
@@ -74,6 +80,10 @@
 .contact-action-text span {
   color: var(--on-dark-text);
   font-size: 0.95rem;
+}
+/* The muted on-dark text falls just short of AA on the coral fill. */
+.contact-action[data-channel="email"] .contact-action-text span {
+  color: var(--on-dark-heading);
 }
 .contact-arrow {
   flex: none;

@@ -1,4 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
+import { heldDataJourneys } from "@site/e2e-harness";
+
+heldDataJourneys("skills", {
+  url: "**/remotes/skills/**",
+  marker: "Frameworks",
+  content: (page) => page.getByRole("img", { name: "Skills sunburst chart" }),
+});
 
 const renderPaths = [
   { name: "host-composed", url: "" },
@@ -29,6 +36,34 @@ for (const renderPath of renderPaths) {
     await expect(
       page.getByLabel(/category, \d+ skills|, level \d$/),
     ).toHaveCount(199);
+  });
+
+  test(`${renderPath.name} tells a visitor how to use whichever view is showing, as the live site does`, async ({
+    page,
+  }) => {
+    await openSkills(page, renderPath.url);
+    const pane = page.getByRole("region", { name: "Skilled in…" });
+    await expect(
+      pane.getByText(
+        "Browse 198 skills in 7 categories. Click inner categories in the chart to zoom in and out, or click the button below to switch to a dropdown view",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    const options = pane.getByRole("region", { name: "Skills options" });
+    await expect(
+      options.getByRole("heading", { name: "Skills Options" }),
+    ).toBeVisible();
+    await options.getByRole("button", { name: "View Dropdowns" }).click();
+    await expect(
+      pane.getByText(
+        "Browse 198 skills in 7 categories. Click the dropdowns to see nested skills, or click the button below to switch to a sunburst chart view",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await options.getByRole("button", { name: "View Chart" }).click();
+    await expect(
+      page.getByRole("img", { name: "Skills sunburst chart" }),
+    ).toBeVisible();
   });
 
   test(`${renderPath.name} reveals stats on hover and keyboard focus`, async ({

@@ -1,4 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { heldDataJourneys } from "@site/e2e-harness";
+
+heldDataJourneys("awards", {
+  url: "**/cv-data/domains/awards.json*",
+  marker: "GMAT",
+  content: (page) => page.getByRole("region", { name: "Selected awards" }),
+  image: (page) => page.getByRole("img", { name: "Laurel wreath" }),
+});
 
 const renderPaths: readonly { label: string; path: string }[] = [
   { label: "host-composed", path: "" },
@@ -59,6 +67,41 @@ for (const renderPath of renderPaths) {
       await expect(simple).toContainText("2013");
       await expect(simple.getByRole("listitem")).toHaveText([
         "Virginia Commonwealth University",
+      ]);
+    });
+
+    test("marks each award with the live site's laurel, from this remote's own SVG", async ({
+      page,
+    }) => {
+      await page.goto(renderPath.path);
+      const pane = page.getByRole("region", { name: "Selected awards" });
+      await expect(pane.getByRole("article")).toHaveCount(4);
+      for (const card of await pane.getByRole("article").all()) {
+        const laurel = card.getByRole("img", { name: "Laurel wreath" });
+        await laurel.scrollIntoViewIfNeeded();
+        await expect(laurel).toBeVisible();
+        // llmlint: ignore[tests_mirror_real_usage] Whether an image decoded, and which file it decoded, is what naturalWidth and currentSrc report; the image is found by its alt text.
+        await expect
+          .poll(() =>
+            laurel.evaluate(
+              (element: HTMLImageElement) => element.naturalWidth,
+            ),
+          )
+          .toBeGreaterThan(0);
+        expect(
+          await laurel.evaluate(
+            (element: HTMLImageElement) => element.currentSrc,
+          ),
+        ).toMatch(
+          /\/nick-derobertis-site\/remotes\/awards\/laurel\.[0-9a-f]+\.svg$/,
+        );
+      }
+      // The live site's pane, award by award: its title, then its details.
+      await expect(pane.getByRole("heading", { level: 3 })).toHaveText([
+        "Ph.D. Student Teaching Award",
+        "Global Semi-Finalist",
+        "Graduate Management Admission Test (GMAT)",
+        "Finance Student of the Year",
       ]);
     });
 

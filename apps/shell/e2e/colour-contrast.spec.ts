@@ -7,16 +7,9 @@ import {
 } from "@site/e2e-harness";
 import { routeErrorViews } from "./render-paths";
 
-// Home composes the timeline pane, whose own suite carries the same exception.
-const contrastExclusions: Readonly<Record<string, ContrastExclusion[]>> = {
-  "": [
-    {
-      // llmlint: ignore[e2e_uses_accessible_selectors] axe's exclude API takes only a CSS selector, and this names the one pre-existing failure the Home redesign removes; no locator selects anything with it.
-      selector: ".timeline-periods",
-      why: "Each timeline period is filled with its organisation's own colour from the CV data, under white text the timeline pane sets; five of those colours were below 4.5:1 before the refresh. The Home redesign that rebuilds the timeline pane removes it.",
-    },
-  ],
-};
+// No route is excused any element: an exclusion is added here only for a
+// pre-existing failure, naming the change that removes it.
+const contrastExclusions: Readonly<Record<string, ContrastExclusion[]>> = {};
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target

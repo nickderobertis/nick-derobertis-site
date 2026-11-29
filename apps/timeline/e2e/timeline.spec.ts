@@ -1,4 +1,31 @@
 import { expect, type Page, test } from "@playwright/test";
+import {
+  contrastRatio,
+  heldDataJourneys,
+  parseCssColor,
+  white,
+} from "@site/e2e-harness";
+
+heldDataJourneys("timeline", {
+  url: "**/remotes/timeline/**",
+  marker: "Parliament Tutors",
+  content: (page) => page.getByLabel("Education and employment by year"),
+});
+
+// Each organisation the chart rows name, in full on a desktop and in the
+// short form a phone shows.
+const organizations = [
+  ["University of Florida", "UF"],
+  ["Virginia Commonwealth University", "VCU"],
+  ["Spendoso, LLC", "Spendoso"],
+  ["Stealth Mode Startup", "Stealth"],
+  ["Carbon Health Technologies", "CH"],
+  ["Claimfound, Inc.", "CF"],
+  ["Parliament Tutors", "PT"],
+  ["CNC Partners", "CNC"],
+  ["Eastern Virginia Bankshares", "EVB"],
+  ["Federal Reserve Board of Governors", "FRBG"],
+] as const;
 
 const renderPaths = [
   { name: "host-composed", url: "" },
@@ -57,12 +84,118 @@ for (const renderPath of renderPaths) {
     for (const row of timelineRows)
       await expect(page.getByLabel(row, { exact: true })).toBeAttached();
     await expect(page.getByLabel(/ at /)).toHaveCount(timelineRows.length);
-    for (const [row, color] of timelineColors)
-      await expect(page.getByLabel(row, { exact: true })).toHaveCSS(
-        "background-color",
-        color,
-      );
+    // Each bar is its CV colour, darkened only as far as its white label
+    // needs to reach AA: same hue, and unchanged where it already does.
+    for (const [row, cvColor] of timelineColors) {
+      const bar = page.getByLabel(row, { exact: true });
+      // llmlint: ignore[tests_mirror_real_usage] A bar's fill and label colour are computed styles; the bar is found by its accessible name.
+      const painted = await bar.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { fill: style.backgroundColor, label: style.color };
+      });
+      const fill = parseCssColor(painted.fill);
+      const cv = parseCssColor(cvColor);
+      expect(parseCssColor(painted.label)).toEqual(white);
+      expect(contrastRatio(white, fill)).toBeGreaterThanOrEqual(4.5);
+      if (contrastRatio(white, cv) >= 4.5) expect(fill).toEqual(cv);
+      else {
+        const scales = [0, 1, 2]
+          .filter((channel) => (cv[channel] ?? 0) > 0)
+          .map((channel) => (fill[channel] ?? 0) / (cv[channel] ?? 1));
+        for (const scale of scales) {
+          expect(scale).toBeLessThan(1);
+          expect(Math.abs(scale - (scales[0] ?? 0))).toBeLessThan(0.05);
+        }
+      }
+    }
   });
+
+  test(`${renderPath.name} shows the live site's heading and invitation`, async ({
+    page,
+  }) => {
+    await openTimeline(page, renderPath.url);
+    const pane = page.getByRole("region", { name: "Educated and Experienced" });
+    await expect(
+      pane.getByRole("heading", { level: 2, name: "Educated and Experienced" }),
+    ).toBeVisible();
+    await expect(
+      pane.getByText("Hover over positions in the timeline to learn more.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    // Hovering a position names it, as the live site's tooltip did.
+    await expect(
+      page.getByLabel(timelineRows[3], { exact: true }),
+    ).toHaveAttribute("title", timelineRows[3]);
+  });
+
+  test(`${renderPath.name} filter legend reads only its labels`, async ({
+    page,
+  }) => {
+    await openTimeline(page, renderPath.url);
+    const filters = page.getByRole("group", { name: "Filters:" });
+    await expect(filters).toHaveText(
+      /^\s*Filters:\s*Employment\s*Education\s*$/,
+    );
+    // llmlint: ignore[tests_mirror_real_usage] A glyph drawn by CSS generated content is in no text node, so only the legend's pseudo-elements can show whether one is there.
+    const generated = await filters.evaluate((fieldset) =>
+      [...fieldset.querySelectorAll("*")].flatMap((element) =>
+        (["::before", "::after"] as const)
+          .map((pseudo) => getComputedStyle(element, pseudo).content)
+          .filter((content) => content !== "none" && content !== "normal"),
+      ),
+    );
+    expect(generated).toEqual([]);
+  });
+
+  for (const viewport of [
+    { width: 1280, height: 800, names: 0 },
+    { width: 375, height: 812, names: 1 },
+  ] as const)
+    test(`${renderPath.name} clips no organisation beside its icon slot at ${viewport.width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await openTimeline(page, renderPath.url);
+      const chart = page.getByRole("region", {
+        name: "Education and employment by year",
+      });
+      for (const names of organizations) {
+        const label = chart
+          .getByText(names[viewport.names], { exact: true })
+          .filter({ visible: true });
+        await expect(label).toHaveCount(1);
+        // llmlint: ignore[tests_mirror_real_usage] Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
+        const fit = await label.evaluate((element) => {
+          const slot = element.parentElement?.firstElementChild;
+          const own = element.getBoundingClientRect();
+          const beside = slot?.getBoundingClientRect();
+          return {
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            overflow: getComputedStyle(element).textOverflow,
+            slot: beside && {
+              width: beside.width,
+              height: beside.height,
+              ariaHidden: slot?.getAttribute("aria-hidden"),
+              sameRow: beside.top < own.bottom && beside.bottom > own.top,
+              before: beside.right <= own.left,
+            },
+          };
+        });
+        expect(fit.scrollWidth, names[viewport.names]).toBeLessThanOrEqual(
+          fit.clientWidth,
+        );
+        expect(fit.overflow).not.toBe("ellipsis");
+        expect(fit.slot).toEqual({
+          width: 32,
+          height: 32,
+          ariaHidden: "true",
+          sameRow: true,
+          before: true,
+        });
+      }
+    });
 
   test(`${renderPath.name} filters education`, async ({ page }) => {
     await openTimeline(page, renderPath.url);

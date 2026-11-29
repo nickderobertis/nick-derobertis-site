@@ -1,11 +1,40 @@
 import { expect, test } from "@playwright/test";
 import {
+  heldDataJourneys,
   homePaneJourneys,
   paneRenderPaths,
   statefulHomePane,
 } from "@site/e2e-harness";
 
 homePaneJourneys("home-cards");
+
+// The live site's three cards: heading, copy and where each leads.
+const cards = [
+  {
+    title: "Engineering",
+    text: "Whether it is building an application, solving a data science problem, or finding the best way to teach a topic, I optimize my approach and usually build open-source tools along the way.",
+    link: "View Software",
+    href: /\/nick-derobertis-site\/software$/,
+  },
+  {
+    title: "Teaching",
+    text: "I've taught multiple courses at multiple universities. Most recently, I taught Financial Modeling using Python and Excel at the University of Florida.",
+    link: "View Courses",
+    href: /\/nick-derobertis-site\/courses$/,
+  },
+  {
+    title: "Research",
+    text: "I am an empirical researcher working in the finance field. My latest work focuses on central bank intervention in markets and cryptocurrency valuation.",
+    link: "View Research",
+    href: /\/nick-derobertis-site\/research$/,
+  },
+] as const;
+
+heldDataJourneys("home-cards", {
+  url: "**/remotes/home-cards/**",
+  marker: "central bank intervention in markets",
+  content: (page) => page.getByRole("region", { name: "Areas of work" }),
+});
 
 // The primitives this pane composes come from the design system rather than
 // from the pane, and the pane reaches a visitor through two boundaries: its own
@@ -36,6 +65,45 @@ for (const renderPath of paneRenderPaths(pane)) {
     await expect(action).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect(action).toHaveCSS("border-radius", "999px");
     await expect(action).toHaveCSS("border-top-width", "2px");
+  });
+
+  test(`the cards carry the live site's copy around room for their hero icons ${renderPath.name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(renderPath.url);
+    const shell = page.getByRole("region", { name: "Areas of work" });
+    await expect(shell.getByRole("article")).toHaveCount(3);
+    for (const [index, card] of cards.entries()) {
+      const article = shell.getByRole("article").nth(index);
+      await expect(
+        article.getByRole("heading", { level: 2, name: card.title }),
+      ).toBeVisible();
+      await expect(article.getByText(card.text, { exact: true })).toBeVisible();
+      await expect(
+        article.getByRole("link", { name: card.link, exact: true }),
+      ).toHaveAttribute("href", card.href);
+      // The hero icon's slot leads the card at the live site's large size,
+      // up to 80x80 CSS px, and is decoration the heading already names.
+      // llmlint: ignore[tests_mirror_real_usage] The slot is aria-hidden decoration, so its size and place are read from layout rather than from the accessibility tree.
+      const slot = await article.evaluate((element) => {
+        const icon = element.firstElementChild;
+        const box = icon?.getBoundingClientRect();
+        const heading = element.querySelector("h2")?.getBoundingClientRect();
+        return {
+          width: box?.width,
+          height: box?.height,
+          hidden: icon?.getAttribute("aria-hidden"),
+          above: Boolean(box && heading && box.bottom <= heading.top),
+        };
+      });
+      expect(slot).toEqual({
+        width: 80,
+        height: 80,
+        hidden: "true",
+        above: true,
+      });
+    }
   });
 
   test(`the shared action link shows a keyboard visitor where they are ${renderPath.name}`, async ({
