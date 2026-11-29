@@ -57,10 +57,10 @@ test("offers every public channel through one labelled group", () => {
     within(channels)
       .getAllByRole("link")
       .map((link) =>
-        link.querySelector(".contact-icon svg")?.getAttribute("data-icon"),
+        link.querySelector(".contact-action-icon svg")?.getAttribute("data-icon"),
       ),
   ).toEqual(["envelope", "linkedin", "github"]);
-  for (const icon of channels.querySelectorAll(".contact-icon"))
+  for (const icon of channels.querySelectorAll(".contact-action-icon"))
     expect(icon).toHaveAttribute("aria-hidden", "true");
 });
 

@@ -47,7 +47,7 @@ export default function HomeContactPage() {
             href={channel.href}
             key={channel.kind}
           >
-            <span className="contact-icon" aria-hidden="true">
+            <span className="contact-action-icon" aria-hidden="true">
               <Icon name={channelIcons[channel.kind]} />
             </span>
             <span className="contact-action-text">

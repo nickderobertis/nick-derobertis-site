@@ -3,7 +3,7 @@ import {
   softwareProjectBadges,
   softwareProjects,
 } from "@site/data-access-software";
-import { routeJourneys } from "@site/e2e-harness";
+import { expectIconsAudited, routeJourneys } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: software:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
 
@@ -41,6 +41,47 @@ routeJourneys("software", {
 });
 
 for (const renderPath of renderPaths) {
+  test(`${renderPath.name} marks a logo-less card with a microchip and each link with its icon`, async ({
+    page,
+  }) => {
+    await openSoftware(page, renderPath.path);
+    await expect(grid(page).getByRole("article")).toHaveCount(
+      softwareProjects.length,
+    );
+    // Every icon in the grid is a mapped glyph within 32px, filled in one
+    // opaque colour that reads at 3:1 against its surface.
+    await expectIconsAudited(page, grid(page));
+    // llmlint: ignore[e2e_uses_accessible_selectors] Icons are decoration with no role of their own, so each card's are read by the attribute Icon writes; the cards and links holding them are named by role.
+    const rendered = await grid(page)
+      .getByRole("article")
+      .evaluateAll((cards) =>
+        cards.map((card) => ({
+          title: card.querySelector("h2")?.textContent ?? "",
+          chip: card.querySelectorAll(
+            '.software-card-heading svg[data-icon="microchip"]',
+          ).length,
+          links: [...card.querySelectorAll(".software-links a")].map(
+            (link) =>
+              `${link.textContent?.trim()}:${link.querySelector("svg")?.getAttribute("data-icon")}`,
+          ),
+        })),
+      );
+    for (const project of softwareProjects) {
+      const title = project.display_name ?? project.name;
+      const shown = rendered.find((card) => card.title === title);
+      expect(shown, title).toBeDefined();
+      // The microchip stands in only where the CV names no logo.
+      expect(shown?.chip, title).toBe(
+        projectsWithLogos.includes(title) ? 0 : 1,
+      );
+      expect(shown?.links, title).toEqual([
+        ...(project.repository_url ? ["Github:github"] : []),
+        ...(project.docs_url ? ["Docs:book"] : []),
+      ]);
+    }
+    expect(rendered.some(({ chip }) => chip === 1)).toBe(true);
+  });
+
   test(`${renderPath.name} shows the live banner and every project card`, async ({
     page,
   }) => {

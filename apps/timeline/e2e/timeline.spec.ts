@@ -1,6 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
+import { timeline } from "@site/data-access-timeline";
 import {
   contrastRatio,
+  expectIcon,
+  expectIconsAudited,
   heldDataJourneys,
   parseCssColor,
   white,
@@ -339,3 +342,29 @@ test("standalone remote loads the shared design-system foundation", async ({
   await expect(canvas).toHaveCSS("background-color", "rgb(251, 252, 253)");
   await expect(canvas).toHaveCSS("color", "rgb(28, 39, 48)");
 });
+
+for (const renderPath of renderPaths)
+  test(`${renderPath.name} marks education with a graduation cap, employment with a building, and its filter`, async ({
+    page,
+  }) => {
+    await openTimeline(page, renderPath.url);
+    const chart = page.getByLabel("Education and employment by year");
+    await expect(chart).toBeVisible();
+    await expectIcon(
+      page,
+      page.getByRole("group", { name: "Filters:" }),
+      "filter",
+    );
+    const icons = await expectIconsAudited(page, chart);
+    const glyphs = new Set(icons.map(({ glyph }) => glyph));
+    expect(glyphs).toEqual(
+      new Set([
+        ...(timeline.some((entry) => entry.kind === "education")
+          ? ["graduation-cap"]
+          : []),
+        ...(timeline.some((entry) => entry.kind !== "education")
+          ? ["building"]
+          : []),
+      ]),
+    );
+  });

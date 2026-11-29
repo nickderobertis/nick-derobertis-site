@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  expectIconsAudited,
   heldDataJourneys,
   homePaneJourneys,
   paneRenderPaths,
@@ -155,3 +156,25 @@ for (const renderPath of paneRenderPaths(pane)) {
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 }
+
+for (const renderPath of paneRenderPaths(pane))
+  test(`each area of work carries the live site's large hero icon ${renderPath.name}`, async ({
+    page,
+  }) => {
+    await page.goto(renderPath.url);
+    const areas = page.getByRole("region", { name: "Areas of work" });
+    await expect(areas.getByRole("article")).toHaveCount(3);
+    const icons = await expectIconsAudited(page, areas);
+    expect(icons.map(({ glyph, role }) => `${glyph}:${role}`)).toEqual([
+      "gears:card-hero",
+      "graduation-cap:card-hero",
+      "chart-bar:card-hero",
+    ]);
+    for (const icon of icons) {
+      // The live site's cards drew these large: over the 32px every other
+      // icon is held to, and within the 80px a card hero is allowed.
+      expect(icon.width).toBeGreaterThan(32);
+      expect(icon.width).toBeLessThanOrEqual(80);
+      expect(icon.height).toBeLessThanOrEqual(80);
+    }
+  });

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { heldDataJourneys } from "@site/e2e-harness";
+import { cvDataClient } from "@site/data-access-core/bundled";
+import { buildAwardCards } from "@site/data-access-awards";
+import { iconGlyph } from "@site/design-system/icon-glyphs";
+import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -113,6 +116,62 @@ for (const renderPath of renderPaths) {
         "Graduate Management Admission Test (GMAT)",
         "Finance Student of the Year",
       ]);
+    });
+
+    test("marks every award with the icon and the mark the CV names for it", async ({
+      page,
+    }) => {
+      const responses = new Map<string, number>();
+      page.on("response", (response) =>
+        responses.set(response.url(), response.status()),
+      );
+      await page.goto(`${renderPath.path}?awards-view=all`);
+      const pane = page.getByRole("region", { name: "Awards & honors" });
+      const cards = buildAwardCards(cvDataClient.domain("awards"));
+      await expect(pane.getByRole("article")).toHaveCount(cards.length);
+      for (const award of cards) {
+        const card = pane.getByRole("article", { name: award.title });
+        await card.scrollIntoViewIfNeeded();
+        // llmlint: ignore[e2e_uses_accessible_selectors] The emblem is the card's decoration and has no role of its own; its images are still found by their alt text below.
+        const emblem = card.locator(".award-emblem");
+        if (award.iconClass) {
+          const glyph = iconGlyph(award.iconClass)?.glyph.iconName;
+          expect(glyph, `${award.id} names ${award.iconClass}`).toBeDefined();
+          await expectIcon(page, emblem, glyph ?? "");
+        } else await expect(emblem.locator("svg")).toHaveCount(0);
+        const mark = emblem.getByRole("img", { name: `${award.title} logo` });
+        if (!award.logoSource) {
+          await expect(mark).toHaveCount(0);
+          continue;
+        }
+        // The award's own mark renders inside its laurel, from this remote's
+        // derivative of the SVG the CV carries.
+        await expect(mark).toBeVisible();
+        await expect
+          .poll(() =>
+            mark.evaluate((image: HTMLImageElement) => image.naturalWidth),
+          )
+          .toBeGreaterThan(0);
+        const source = await mark.evaluate(
+          (image: HTMLImageElement) => image.currentSrc,
+        );
+        expect(source).toMatch(
+          /\/nick-derobertis-site\/remotes\/awards\/logo-[a-z]+\.[0-9a-f]+\.svg$/,
+        );
+        await expect.poll(() => responses.get(source)).toBe(200);
+        const laurel = await emblem
+          .getByRole("img", { name: "Laurel wreath" })
+          .boundingBox();
+        const box = await mark.boundingBox();
+        expect(box?.x).toBeGreaterThanOrEqual(laurel?.x ?? Infinity);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+          (laurel?.x ?? 0) + (laurel?.width ?? 0),
+        );
+      }
+      // Every award the CV gives an icon or a mark is one this view shows.
+      expect(
+        cards.filter((award) => award.iconClass || award.logoSource).length,
+      ).toBeGreaterThan(0);
     });
 
     test("renders all awards and their statistics", async ({ page }) => {

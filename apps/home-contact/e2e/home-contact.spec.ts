@@ -2,16 +2,17 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   composite,
   contrastRatio,
+  expectIcon,
   heldDataJourneys,
   homePaneJourneys,
   paneRenderPaths,
   parseCssColor,
   privacyProblems,
-  type Rgba,
   refusedContactValues,
   relativeLuminance,
   remoteContract,
   requiredContrast,
+  type Rgba,
 } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
@@ -405,3 +406,27 @@ for (const path of paneRenderPaths(contact))
           ).toBeGreaterThanOrEqual(required);
       }
     });
+
+for (const path of paneRenderPaths(contact))
+  test(`contact action cards carry the live site's envelope, LinkedIn and GitHub glyphs ${path.name}`, async ({
+    page,
+  }) => {
+    await page.goto(path.url);
+    const actions = page.getByRole("navigation", { name: "Contact options" });
+    await expect(actions.getByRole("link")).toHaveCount(3);
+    for (const [name, glyph] of [
+      [/^Email/, "envelope"],
+      [/^LinkedIn/, "linkedin"],
+      [/^GitHub/, "github"],
+    ] as const) {
+      const link = actions.getByRole("link", { name });
+      const icon = await expectIcon(page, link, glyph);
+      // About 1.6em, as the live site's cards drew them, within the 32px cap.
+      expect(icon.width).toBeGreaterThan(20);
+      expect(icon.width).toBeLessThanOrEqual(32);
+    }
+    // llmlint: ignore[e2e_uses_accessible_selectors] Icons have no role of their own; this reads the attribute Icon writes to prove no other glyph is drawn here.
+    await expect(
+      actions.locator('svg[data-icon="phone"], svg[data-icon="location-dot"]'),
+    ).toHaveCount(0);
+  });

@@ -65,8 +65,9 @@
   outline-offset: 3px;
 }
 /* The live site's channel glyphs, at about 1.6em, in the pane's mark colour;
-   white on the coral email card, where that is the card's own text colour. */
-.contact-icon {
+   white on the coral email card, where that is the card's own text colour.
+   Named for this pane alone: the shell's header and footer own .contact-icon. */
+.contact-action-icon {
   --icon-size: 1.6em;
   --icon-color: var(--on-dark-mark);
 
@@ -75,7 +76,7 @@
   width: 1.6em;
   height: 1.6em;
 }
-.contact-action[data-channel="email"] .contact-icon {
+.contact-action[data-channel="email"] .contact-action-icon {
   --icon-color: var(--on-dark-heading);
 }
 .contact-action-text {
