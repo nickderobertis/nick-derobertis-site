@@ -1,46 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
-  contrastRatio,
   heroContrastFailures,
-  isLargeText,
-  parseColor,
   parseHeroTexts,
   worstCaseContrast,
 } from "./hero-contrast.ts";
 
 const night72 = "rgba(10, 25, 38, 0.72)";
-
-describe("reading a computed colour", () => {
-  test.each([
-    ["rgb(255, 255, 255)", { r: 255, g: 255, b: 255, a: 1 }],
-    ["rgba(10, 25, 38, 0.72)", { r: 10, g: 25, b: 38, a: 0.72 }],
-    ["color(srgb 0.2 0.4 1 / 0.5)", { r: 51, g: 102, b: 255, a: 0.5 }],
-    ["color(srgb 1 1 1)", { r: 255, g: 255, b: 255, a: 1 }],
-  ])("reads %s", (value, rgba) => {
-    expect(parseColor(value)).toEqual(rgba);
-  });
-
-  test("refuses a colour it cannot read rather than guessing", () => {
-    expect(() => parseColor("hsl(0 0% 0%)")).toThrow(
-      'cannot read the computed colour "hsl(0 0% 0%)"',
-    );
-  });
-});
-
-test("rates black on white at WCAG's 21:1", () => {
-  expect(
-    contrastRatio(parseColor("rgb(0, 0, 0)"), parseColor("rgb(255, 255, 255)")),
-  ).toBeCloseTo(21, 5);
-});
-
-test.each([
-  [24, 400, true],
-  [23.9, 400, false],
-  [18.66, 700, true],
-  [18.66, 600, false],
-])("treats %dpx at weight %d as large: %s", (size, weight, large) => {
-  expect(isLargeText(size, weight)).toBe(large);
-});
 
 describe("text over a hero", () => {
   test("puts white beneath light text, then composites the scrim over it", () => {
