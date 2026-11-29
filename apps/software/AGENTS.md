@@ -14,5 +14,6 @@ This remote publishes the `/software` route page.
 ## Logos
 
 A card shows only a logo the remote ships as its own derivative. Declare every
-logo the CV names in `src/assets/images.json` with the CV's own source, and map
-it in `src/logos.ts`; `src/logo-originals.spec.ts` names any that is missing.
+logo the CV names in `src/assets/images.json` with the CV's own source — its
+`logo_url`, or `cv:<project name>:logo_base64` — and map that source in
+`src/logos.ts`.

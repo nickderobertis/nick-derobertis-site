@@ -78,7 +78,7 @@ export function routeJourneys(
       const image = heroImage(page);
       await expect(image).toHaveAttribute("loading", "eager");
       await expect(image).toHaveAttribute("fetchpriority", "high");
-      // llmlint: ignore[tests_mirror_real_usage] Whether the photograph decoded, and from which derivative, has no accessible form; the image is still found by the alt text a visitor's assistive technology reads.
+      // llmlint: ignore-block[tests_mirror_real_usage] Whether the photograph decoded, from which derivative and whether it was requested at all has no accessible form, and the acceptance this proves is exactly that provenance; the image is still found by the alt text a visitor's assistive technology reads, on a page reached by a real navigation.
       await expect
         .poll(() =>
           image.evaluate((element: HTMLImageElement) =>
@@ -92,6 +92,7 @@ export function routeJourneys(
       expect(new URL(currentSrc).origin).toBe(new URL(page.url()).origin);
       expect(new URL(currentSrc).pathname).toMatch(derivative);
       expect(requested).toContain(currentSrc);
+      // llmlint: ignore-end[tests_mirror_real_usage]
     });
 
     test(`every word over its hero holds AA contrast through its ${render} path`, async ({

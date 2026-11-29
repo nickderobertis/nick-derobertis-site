@@ -109,7 +109,7 @@ for (const renderPath of renderPaths) {
         exact: true,
       });
       await logo.scrollIntoViewIfNeeded();
-      // llmlint: ignore[tests_mirror_real_usage] Whether a logo decoded, and from which file, has no accessible form; each is still found by the alt text a visitor's assistive technology reads.
+      // llmlint: ignore-block[tests_mirror_real_usage] Whether a logo decoded, from which file, and whether any image left the site has no accessible form, and the acceptance this proves is exactly that provenance; each logo is still found by the alt text a visitor's assistive technology reads, on a page reached by a real navigation.
       await expect
         .poll(() =>
           logo.evaluate((image: HTMLImageElement) =>
@@ -126,6 +126,7 @@ for (const renderPath of renderPaths) {
       );
     }
     expect(foreign).toEqual([]);
+    // llmlint: ignore-end[tests_mirror_real_usage]
   });
 
   test(`${renderPath.name} exposes loading, empty, and error states`, async ({
