@@ -1,11 +1,11 @@
 import type { Award, Awards } from "@site/data-access-core";
 
-const SELECTED_AWARD_IDS = [
+const SELECTED_AWARD_IDS: readonly string[] = [
   "warrington-college-of-business-ph-d-student-teaching-award",
   "cfa-global-investment-research-challenge-global-semi-finalist",
   "graduate-management-admission-test-gmat-score",
   "finance-student-of-the-year",
-] as const;
+];
 
 export interface AwardCardModel {
   readonly id: string;

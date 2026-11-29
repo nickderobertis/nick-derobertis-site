@@ -39,10 +39,11 @@ const organizations: ReadonlyArray<readonly [full: string, short: string]> = [
   ["Federal Reserve Board of Governors", "FRBG"],
 ];
 
-const renderPaths = [
-  { name: "host-composed", url: "" },
-  { name: "standalone remote", url: "remotes/timeline/" },
-] as const;
+const renderPaths: readonly { readonly name: string; readonly url: string }[] =
+  [
+    { name: "host-composed", url: "" },
+    { name: "standalone remote", url: "remotes/timeline/" },
+  ];
 
 const timelineRows = [
   "Ph.D. in Business Administration - Finance and Real Estate at University of Florida, 2014-08-15 to 2021-05-15",
@@ -59,9 +60,9 @@ const timelineRows = [
   "Credit Risk Intern, Banking Supervision & Regulation at Federal Reserve Board of Governors, 2011-05-15 to 2011-08-15",
   "Graduate Assistant at University of Florida, 2014-08-15 to 2021-05-31",
   "Graduate Assistant at Virginia Commonwealth University, 2013-09-01 to 2014-08-15",
-] as const;
+] satisfies readonly [string, ...string[]];
 
-const timelineColors = [
+const timelineColors: readonly (readonly [string, string])[] = [
   [timelineRows[0], "rgb(177, 58, 69)"],
   [timelineRows[1], "rgb(169, 0, 38)"],
   [timelineRows[2], "rgb(169, 79, 200)"],
@@ -76,7 +77,7 @@ const timelineColors = [
   [timelineRows[11], "rgb(255, 183, 227)"],
   [timelineRows[12], "rgb(221, 52, 52)"],
   [timelineRows[13], "rgb(221, 52, 52)"],
-] as const;
+];
 
 async function openTimeline(page: Page, url: string, state?: string) {
   await page.goto(state ? `${url}?timeline-state=${state}` : url);
@@ -245,7 +246,7 @@ for (const renderPath of renderPaths) {
     );
   });
 
-  for (const state of ["empty", "loading", "error"] as const) {
+  for (const state of ["empty", "loading", "error"]) {
     test(`${renderPath.name} presents its ${state} state`, async ({ page }) => {
       await openTimeline(page, renderPath.url, state);
       if (state === "loading") {
