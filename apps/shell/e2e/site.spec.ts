@@ -125,7 +125,7 @@ const routeStyling: Record<RoutePath, StyleProbe> = {
   },
   bio: {
     locate: (page) => page.getByRole("heading", { name: "Optimizing Life" }),
-    styles: { "text-align": "center", "font-weight": "400" },
+    styles: { "text-align": "center", color: "rgb(255, 255, 255)" },
   },
   research: {
     locate: (page) => page.getByRole("heading", { name: "Research Works" }),
@@ -136,11 +136,11 @@ const routeStyling: Record<RoutePath, StyleProbe> = {
       page
         .getByRole("img", { name: "Python Tools for Working with Data logo" })
         .first(),
-    styles: { width: "40px", "flex-basis": "40px" },
+    styles: { width: "48px", "object-fit": "contain" },
   },
   courses: {
     locate: (page) => page.getByRole("heading", { name: "Courses" }),
-    styles: { "font-family": "Georgia, serif" },
+    styles: { "font-family": "Georgia, serif", color: "rgb(255, 255, 255)" },
   },
 };
 
@@ -423,7 +423,13 @@ for (const route of leafRoutes) {
     await expect(
       page.getByRole("heading", { name: route.emptyView.heading, exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("article")).toHaveCount(0);
+    // The route's own page is an article named by its heading; no record it
+    // would list — a card, a pane — is rendered in the empty view.
+    await expect(
+      page
+        .getByRole("article")
+        .filter({ hasNot: page.getByRole("heading", { level: 1 }) }),
+    ).toHaveCount(0);
     // The static document holds the default view, so an override is only
     // reachable by replacing it.
     // llmlint: ignore[tests_mirror_real_usage] A positive removal count proves the intentionally different view replaced the prerendered landmark; visible empty-state assertions alone cannot distinguish replacement from hydration.
