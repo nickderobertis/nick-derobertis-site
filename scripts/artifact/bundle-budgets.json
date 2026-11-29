@@ -20,22 +20,22 @@
     },
     "bio": {
       "entry": {
-        "measuredBytes": 959032,
-        "ceilingBytes": 959512
+        "measuredBytes": 959486,
+        "ceilingBytes": 959966
       },
       "page": {
-        "measuredBytes": 7735,
-        "ceilingBytes": 7739
+        "measuredBytes": 7728,
+        "ceilingBytes": 7732
       }
     },
     "courses": {
       "entry": {
-        "measuredBytes": 1118224,
-        "ceilingBytes": 1118784
+        "measuredBytes": 1118678,
+        "ceilingBytes": 1119238
       },
       "page": {
-        "measuredBytes": 19399,
-        "ceilingBytes": 19409
+        "measuredBytes": 19392,
+        "ceilingBytes": 19402
       }
     },
     "home": {
@@ -90,12 +90,12 @@
     },
     "research": {
       "entry": {
-        "measuredBytes": 1131753,
-        "ceilingBytes": 1132319
+        "measuredBytes": 1132207,
+        "ceilingBytes": 1132774
       },
       "page": {
-        "measuredBytes": 32791,
-        "ceilingBytes": 32808
+        "measuredBytes": 32784,
+        "ceilingBytes": 32801
       }
     },
     "shell": {
@@ -116,12 +116,12 @@
     },
     "software": {
       "entry": {
-        "measuredBytes": 1725645,
-        "ceilingBytes": 1726508
+        "measuredBytes": 1726099,
+        "ceilingBytes": 1726963
       },
       "page": {
-        "measuredBytes": 626781,
-        "ceilingBytes": 627095
+        "measuredBytes": 626774,
+        "ceilingBytes": 627088
       }
     },
     "timeline": {
@@ -141,20 +141,20 @@
       "ceilingBytes": 144369
     },
     "/bio": {
-      "measuredBytes": 7735,
-      "ceilingBytes": 7739
+      "measuredBytes": 7728,
+      "ceilingBytes": 7732
     },
     "/research": {
-      "measuredBytes": 32791,
-      "ceilingBytes": 32808
+      "measuredBytes": 32784,
+      "ceilingBytes": 32801
     },
     "/software": {
-      "measuredBytes": 626781,
-      "ceilingBytes": 627095
+      "measuredBytes": 626774,
+      "ceilingBytes": 627088
     },
     "/courses": {
-      "measuredBytes": 19399,
-      "ceilingBytes": 19409
+      "measuredBytes": 19392,
+      "ceilingBytes": 19402
     }
   }
 }
