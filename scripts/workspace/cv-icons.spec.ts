@@ -142,11 +142,16 @@ describe("the vendored CV's university, award and research-category logos", () =
   });
 
   test("a collection path that selects no record of its kind fails, naming the path", () => {
+    const [university, award, category] = logoOwners;
+    if (!university || !award || !category)
+      throw new Error(
+        "logoOwners must keep its university, award and research category rows",
+      );
     const owners = [
       ...logoOwners,
-      { ...logoOwners[0], collection: "research.universities" },
-      { ...logoOwners[1], collection: "universities" },
-      { ...logoOwners[2], definition: "NoSuchDefinition" },
+      { ...university, collection: "research.universities" },
+      { ...award, collection: "universities" },
+      { ...category, definition: "NoSuchDefinition" },
     ];
     expect(
       unselectedOwnerCollectionProblems(vendored, vendoredSchema, owners),
