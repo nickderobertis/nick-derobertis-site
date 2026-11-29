@@ -91,9 +91,9 @@ describe("SiteLayout", () => {
         },
       ],
     });
-    const [slot] = screen.getAllByTestId("envelope");
-    expect(slot?.parentElement?.className).toBe("contact-icon");
-    expect(slot?.parentElement?.getAttribute("aria-hidden")).toBe("true");
+    const [slotIcon] = screen.getAllByTestId("envelope");
+    expect(slotIcon?.parentElement?.className).toBe("contact-icon");
+    expect(slotIcon?.parentElement?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("folds its links behind a menu that opens, closes, and closes on Escape", async () => {
