@@ -1,11 +1,11 @@
 import type { RelatedSoftware } from "@site/data-access-courses";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; this primitive still must be a static component dependency.
-import { Card } from "@site/design-system";
+import { Card, Icon } from "@site/design-system";
 
 /**
  * The live site's "View related software" row under a course: each project the
  * course names, with its package, name, description and where its code and
- * documentation live.
+ * documentation live, each link marked with the live card's icon.
  */
 export function RelatedSoftwareList({
   courseId,
@@ -36,10 +36,16 @@ export function RelatedSoftwareList({
               {project.repository_url || project.docs_url ? (
                 <div className="course-software-links">
                   {project.repository_url ? (
-                    <a href={project.repository_url}>Github</a>
+                    <a href={project.repository_url}>
+                      <Icon name="fab fa-github" />
+                      Github
+                    </a>
                   ) : null}
                   {project.docs_url ? (
-                    <a href={project.docs_url}>Docs</a>
+                    <a href={project.docs_url}>
+                      <Icon name="fas fa-book" />
+                      Docs
+                    </a>
                   ) : null}
                 </div>
               ) : null}

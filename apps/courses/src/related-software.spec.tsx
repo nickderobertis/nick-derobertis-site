@@ -36,6 +36,12 @@ test("lists each related project with its package, name, description and links",
     "href",
     "https://nickderobertis.github.io/py-finstmt/",
   );
+  expect(
+    within(card).getByRole("link", { name: "Github" }).querySelector("svg"),
+  ).toHaveAttribute("data-icon", "github");
+  expect(
+    within(card).getByRole("link", { name: "Docs" }).querySelector("svg"),
+  ).toHaveAttribute("data-icon", "book");
 });
 
 test("falls back to the project's name and shows only what it records", () => {

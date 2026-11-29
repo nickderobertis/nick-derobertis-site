@@ -390,6 +390,12 @@
   margin-top: auto;
 }
 .course-software-links a {
+  --icon-size: 1rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   flex: 1;
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--line);

@@ -140,6 +140,17 @@ for (const renderPath of renderPaths) {
           "href",
           project.docs_url ?? "",
         );
+        // Each link carries the live card's icon.
+        await expectIcon(
+          page,
+          card.getByRole("link", { name: "Github" }),
+          "github",
+        );
+        await expectIcon(
+          page,
+          card.getByRole("link", { name: "Docs" }),
+          "book",
+        );
       }
     }
   });

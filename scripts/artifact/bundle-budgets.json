@@ -30,12 +30,12 @@
     },
     "courses": {
       "entry": {
-        "measuredBytes": 1151088,
-        "ceilingBytes": 1151664
+        "measuredBytes": 1151174,
+        "ceilingBytes": 1151750
       },
       "page": {
-        "measuredBytes": 24782,
-        "ceilingBytes": 24795
+        "measuredBytes": 24868,
+        "ceilingBytes": 24881
       }
     },
     "home": {
@@ -153,8 +153,8 @@
       "ceilingBytes": 627194
     },
     "/courses": {
-      "measuredBytes": 24782,
-      "ceilingBytes": 24795
+      "measuredBytes": 24868,
+      "ceilingBytes": 24881
     }
   }
 }
