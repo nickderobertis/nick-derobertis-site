@@ -8,6 +8,7 @@ import type {
   Skills,
   SoftwareProjects,
   Timeline,
+  Universities,
 } from "../vendor/codegen";
 import rootSchema from "../vendor/codegen/cv.schema.json" with { type: "json" };
 
@@ -22,6 +23,7 @@ export const domainNames = [
   "skills",
   "software_projects",
   "timeline",
+  "universities",
 ] as const;
 export type CvDomain = (typeof domainNames)[number];
 export interface CvDomains {
@@ -31,6 +33,7 @@ export interface CvDomains {
   skills: Skills;
   software_projects: SoftwareProjects;
   timeline: Timeline;
+  universities: Universities;
 }
 export type CvDomainArtifacts = Record<CvDomain, unknown>;
 
@@ -101,14 +104,14 @@ function domainValidator<Name extends CvDomain>(
 ): ValidateFunction<CvDomains[Name]> {
   const cached = domainValidators.get(name);
   // The map is keyed by domain name and written only below, so an entry under
-  // `name` is that domain's validator; one map cannot hold six payload types.
+  // `name` is that domain's validator; one map cannot hold seven payload types.
   if (cached) return cached as ValidateFunction<CvDomains[Name]>;
   const compiled = validatorEngine().compile<CvDomains[Name]>({
     $defs: rootSchema.$defs,
     ...rootSchema.properties[name],
   });
   // Widened only to store it, for the same reason: the cache is one map over
-  // six payload types, and the read above restores this domain's own.
+  // seven payload types, and the read above restores this domain's own.
   domainValidators.set(name, compiled as ValidateFunction);
   return compiled;
 }

@@ -8,7 +8,7 @@ import artifact from "../../vendor/codegen/domains/courses.json" with {
  * One module per domain, each published on its own subpath, is what lets a
  * feature reach its own slice without reaching any other: a module that
  * imports this one pulls in courses.json alone, where
- * `@site/data-access-core/bundled` pulls in the aggregate and all six domains.
+ * `@site/data-access-core/bundled` pulls in the aggregate and all seven domains.
  *
  * The value is `unknown` because nothing here has checked it. The
  * `data-access-courses` library is what validates it, through

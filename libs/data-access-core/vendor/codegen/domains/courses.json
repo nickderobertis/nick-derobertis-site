@@ -69,11 +69,20 @@
     "long_description": "This course covers the full financial modeling workflow using both Excel and Python. I will try to teach you\nhow to build a model in general, all the way from concept and data collection to the result and visualization,\nand how to complete the various steps in either Excel or Python. My goal is to give you tangible skills which\nwould be applicable in a finance job, and more so than any other course you’ve ever taken. This course will\nbe very challenging for the less technically inclined, but I will try to help everyone succeed.",
     "office_hours": "TBD",
     "office_location": "Stuzin 301A",
-    "periods_taught": ["Fall 2019", "Spring 2020", "Fall 2020"],
+    "periods_taught": [
+      "Fall 2019",
+      "Spring 2020",
+      "Fall 2020"
+    ],
     "prerequisites": {
       "description": "FIN 3403 (Business Finance) is the minimum requirement. It is highly recommended that you have also taken\nFIN 4243 (Debt and Money Markets) and FIN 4504 (Equity and Capital Markets) as we will build models\nbased on the concepts in these courses without a thorough treatment of them. We have a lot to cover already\nin the course and so the finance concepts are not the focus. I can recommend textbooks for any concepts\nwhich you haven’t covered in prior courses, but then you will have a large learning curve.",
-      "recommended_course_ids": ["FIN-4243", "FIN-4504"],
-      "required_course_ids": ["FIN-3403"],
+      "recommended_course_ids": [
+        "FIN-4243",
+        "FIN-4504"
+      ],
+      "required_course_ids": [
+        "FIN-3403"
+      ],
       "technical_skills": [
         "Algebra",
         "Excel",
@@ -219,7 +228,11 @@
         "name": "Finance"
       }
     ],
-    "software_project_ids": ["fin-model-course", "py-finstmt", "sensitivity"],
+    "software_project_ids": [
+      "fin-model-course",
+      "py-finstmt",
+      "sensitivity"
+    ],
     "textbook": {
       "author": "Simon Benninga",
       "description": "Textbook is only recommended. This book is very focused on Excel and we will be using both Excel\nand Python in the course. It is however useful as a reference for the Excel material and generally how\nto build the models.",
@@ -228,7 +241,66 @@
       "title": "Financial Modeling"
     },
     "title": "Financial Modeling",
-    "topics": ["Introduction to Financial Modeling", "Corporate Valuation"],
+    "topics": [
+      {
+        "children": [
+          {
+            "children": [],
+            "title": "Overview"
+          },
+          {
+            "children": [],
+            "title": "Basic technical skills and setup – Excel and Python"
+          },
+          {
+            "children": [],
+            "title": "Time value of money models"
+          },
+          {
+            "children": [],
+            "title": "Basic statistical tools"
+          },
+          {
+            "children": [],
+            "title": "Monte Carlo methods"
+          }
+        ],
+        "title": "Introduction to Financial Modeling"
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "title": "Capital budgeting"
+          },
+          {
+            "children": [],
+            "title": "Estimating beta"
+          },
+          {
+            "children": [],
+            "title": "Estimating market value of debt"
+          },
+          {
+            "children": [],
+            "title": "Weighted average cost of capital (WACC)"
+          },
+          {
+            "children": [],
+            "title": "Free cash flow (FCF)"
+          },
+          {
+            "children": [],
+            "title": "Pro forma financial statements"
+          },
+          {
+            "children": [],
+            "title": "Discounted cash flow (DCF) valuation"
+          }
+        ],
+        "title": "Corporate Valuation"
+      }
+    ],
     "university_id": "uf",
     "university_location": "Gainesville, FL",
     "university_name": "University of Florida",
@@ -243,11 +315,81 @@
     "instructor": "Nick DeRobertis",
     "instructor_email": "derobertisna@ufl.edu",
     "office_location": "Stuzin 301A",
-    "periods_taught": ["Fall 2016", "Spring 2018"],
+    "periods_taught": [
+      "Fall 2016",
+      "Spring 2018"
+    ],
     "resources": [],
     "software_project_ids": [],
     "title": "Debt and Money Markets",
-    "topics": ["Debt Analysis", "Debt Portfolio Management"],
+    "topics": [
+      {
+        "children": [
+          {
+            "children": [],
+            "title": "Time value of money"
+          },
+          {
+            "children": [],
+            "title": "Bond pricing"
+          },
+          {
+            "children": [],
+            "title": "Yield to Maturity"
+          },
+          {
+            "children": [],
+            "title": "Interest Rates"
+          },
+          {
+            "children": [],
+            "title": "Types of debt"
+          },
+          {
+            "children": [],
+            "title": "Risk factors for debt"
+          },
+          {
+            "children": [],
+            "title": "Term structure of interest rates"
+          }
+        ],
+        "title": "Debt Analysis"
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "title": "Duration"
+          },
+          {
+            "children": [],
+            "title": "Immunization"
+          },
+          {
+            "children": [],
+            "title": "Convexity"
+          },
+          {
+            "children": [],
+            "title": "Credit risk analysis"
+          },
+          {
+            "children": [],
+            "title": "Bond options"
+          },
+          {
+            "children": [],
+            "title": "Interest rate swaps"
+          },
+          {
+            "children": [],
+            "title": "Credit default swaps"
+          }
+        ],
+        "title": "Debt Portfolio Management"
+      }
+    ],
     "university_id": "uf",
     "university_location": "Gainesville, FL",
     "university_name": "University of Florida"
@@ -260,11 +402,43 @@
     "instructor": "Nick DeRobertis",
     "instructor_email": "derobertisna@ufl.edu",
     "office_location": "Stuzin 301A",
-    "periods_taught": ["Spring 2014"],
+    "periods_taught": [
+      "Spring 2014"
+    ],
     "resources": [],
     "software_project_ids": [],
     "title": "Financial Management Lab",
-    "topics": ["Excel"],
+    "topics": [
+      {
+        "children": [
+          {
+            "children": [],
+            "title": "Cell references"
+          },
+          {
+            "children": [],
+            "title": "Formulas"
+          },
+          {
+            "children": [],
+            "title": "Pivot tables"
+          },
+          {
+            "children": [],
+            "title": "Iteration"
+          },
+          {
+            "children": [],
+            "title": "Macros"
+          },
+          {
+            "children": [],
+            "title": "Regressions"
+          }
+        ],
+        "title": "Excel"
+      }
+    ],
     "university_id": "vcu",
     "university_location": "Richmond, VA",
     "university_name": "Virginia Commonwealth University"

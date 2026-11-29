@@ -2,94 +2,117 @@
   "categories": [
     {
       "id": "alternative-assets",
+      "logo_fa_icon_class_str": "fab fa-ethereum",
       "name": "Alternative Assets"
     },
     {
       "id": "crypto-assets",
+      "logo_fa_icon_class_str": "fab fa-bitcoin",
       "name": "Crypto-assets"
     },
     {
       "id": "asset-pricing",
+      "logo_fa_icon_class_str": "fas fa-search-dollar",
       "name": "Asset Pricing"
     },
     {
       "id": "portfolio-analysis",
+      "logo_svg_text": "<svg\n   xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\n   xmlns:cc=\"http://creativecommons.org/ns#\"\n   xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"\n   xmlns:svg=\"http://www.w3.org/2000/svg\"\n   xmlns=\"http://www.w3.org/2000/svg\"\n   xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd\"\n   xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n   width=\"220.09035mm\"\n   height=\"220.8463mm\"\n   viewBox=\"0 0 220.09035 220.8463\"\n   version=\"1.1\"\n   id=\"svg8\"\n   inkscape:version=\"0.92.5 (2060ec1f9f, 2020-04-08)\"\n   sodipodi:docname=\"portfolio-analysis-logo.svg\">\n  <style\n     id=\"style-portfolio-analysis-logo\">\n.portfolio-analysis-logo {\n    stroke-linejoin:miter;\n    stroke-opacity:1;\n    stroke:#000000;\n    stroke-linecap:butt;\n    stroke-dasharray:none;\n    stroke-miterlimit:4;\n    stroke-width:14.11111111;\n}\n.portfolio-analysis-logo-fill {\n      fill: #000000;\n}\n  </style>\n  <defs\n     id=\"defs2\" />\n  <sodipodi:namedview\n     id=\"base\"\n     pagecolor=\"#ffffff\"\n     bordercolor=\"#666666\"\n     borderopacity=\"1.0\"\n     inkscape:pageopacity=\"0.0\"\n     inkscape:pageshadow=\"2\"\n     inkscape:zoom=\"0.35\"\n     inkscape:cx=\"-1106.3954\"\n     inkscape:cy=\"359.60464\"\n     inkscape:document-units=\"mm\"\n     inkscape:current-layer=\"layer1\"\n     showgrid=\"false\"\n     inkscape:window-width=\"1920\"\n     inkscape:window-height=\"1163\"\n     inkscape:window-x=\"1920\"\n     inkscape:window-y=\"0\"\n     inkscape:window-maximized=\"1\" />\n  <metadata\n     id=\"metadata5\">\n    <rdf:RDF>\n      <cc:Work\n         rdf:about=\"\">\n        <dc:format>image/svg+xml</dc:format>\n        <dc:type\n           rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" />\n        <dc:title />\n      </cc:Work>\n    </rdf:RDF>\n  </metadata>\n  <g\n     inkscape:label=\"Layer 1\"\n     inkscape:groupmode=\"layer\"\n     id=\"layer1\"\n     transform=\"translate(1.7096781,-32.203863)\">\n    <path\n       class=\"portfolio-analysis-logo\"\n       inkscape:connector-curvature=\"0\"\n       id=\"path815\"\n       d=\"m 96.005952,216.11309 c 0,0 -74.083333,-67.27976 86.178568,-92.22619\"\n       style=\"fill:none\" />\n    <path\n       class=\"portfolio-analysis-logo\"\n       inkscape:connector-curvature=\"0\"\n       id=\"path817\"\n       d=\"M 19.654762,207.79762 172.35714,92.892855\"\n       style=\"fill:none\" />\n    <path\n       class=\"portfolio-analysis-logo\"\n       inkscape:connector-curvature=\"0\"\n       id=\"path819\"\n       d=\"m 17.386905,52.82738 2.267857,181.42857 c -4.535714,0.75595 179.160718,0.75595 179.160718,0.75595\"\n       style=\"fill:none\" />\n    <path\n       class=\"portfolio-analysis-logo portfolio-analysis-logo-fill\"\n       inkscape:connector-curvature=\"0\"\n       id=\"path821\"\n       d=\"m 23.099638,53.356547 h -11.53357 l 5.766786,-8.542502 z\"\n       />\n    <path\n       class=\"portfolio-analysis-logo portfolio-analysis-logo-fill\"\n       inkscape:connector-curvature=\"0\"\n       id=\"path821-3\"\n       d=\"m 197.22797,239.77443 v -11.53357 l 8.54251,5.76679 z\"\n       />\n  </g>\n</svg>\n",
       "name": "Portfolio Analysis"
     },
     {
       "id": "investor-attention",
+      "logo_fa_icon_class_str": "fas fa-exclamation",
       "name": "Investor Attention"
     },
     {
       "id": "investor-sentiment",
+      "logo_fa_icon_class_str": "far fa-smile",
       "name": "Investor Sentiment"
     },
     {
       "id": "market-intervention",
+      "logo_fa_icon_class_str": "fas fa-hand-holding-usd",
       "name": "Market Intervention"
     },
     {
       "id": "monetary-policy",
+      "logo_fa_icon_class_str": "fas fa-money-bill-alt",
       "name": "Monetary Policy"
     },
     {
       "id": "international-finance",
+      "logo_fa_icon_class_str": "fas fa-globe-americas",
       "name": "International Finance"
     },
     {
       "id": "behavioral-finance",
+      "logo_fa_icon_class_str": "fas fa-brain",
       "name": "Behavioral Finance"
     },
     {
       "id": "options",
+      "logo_svg_text": "<svg\n   xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\n   xmlns:cc=\"http://creativecommons.org/ns#\"\n   xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"\n   xmlns:svg=\"http://www.w3.org/2000/svg\"\n   xmlns=\"http://www.w3.org/2000/svg\"\n   xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd\"\n   xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n   width=\"210mm\"\n   height=\"297mm\"\n   viewBox=\"0 0 210 297\"\n   version=\"1.1\"\n   id=\"svg8\"\n   inkscape:version=\"0.92.5 (2060ec1f9f, 2020-04-08)\"\n   sodipodi:docname=\"call-option-logo.svg\">\n  <style\n     id=\"style-call-option-logo\">\n.call-option-logo-fill {\n      fill: #000000;\n}\n.call-option-logo-stroke {\n      stroke: #000000;\n}\n  </style>\n  <defs\n     id=\"defs2\" />\n  <sodipodi:namedview\n     id=\"base\"\n     pagecolor=\"#ffffff\"\n     bordercolor=\"#666666\"\n     borderopacity=\"1.0\"\n     inkscape:pageopacity=\"0.0\"\n     inkscape:pageshadow=\"2\"\n     inkscape:zoom=\"0.35\"\n     inkscape:cx=\"-608.57142\"\n     inkscape:cy=\"537.14286\"\n     inkscape:document-units=\"mm\"\n     inkscape:current-layer=\"layer1\"\n     showgrid=\"false\"\n     inkscape:window-width=\"1920\"\n     inkscape:window-height=\"1163\"\n     inkscape:window-x=\"1920\"\n     inkscape:window-y=\"0\"\n     inkscape:window-maximized=\"1\" />\n  <metadata\n     id=\"metadata5\">\n    <rdf:RDF>\n      <cc:Work\n         rdf:about=\"\">\n        <dc:format>image/svg+xml</dc:format>\n        <dc:type\n           rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" />\n        <dc:title />\n      </cc:Work>\n    </rdf:RDF>\n  </metadata>\n  <g\n     inkscape:label=\"Layer 1\"\n     inkscape:groupmode=\"layer\"\n     id=\"layer1\">\n    <path\n       class=\"call-option-logo-stroke\"\n       style=\"fill:none;stroke-width:21.16666667;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1\"\n       d=\"m 5.291667,204.01785 132.291663,-0.75596 55.94048,-65.0119 v 0 0\"\n       id=\"path815\"\n       inkscape:connector-curvature=\"0\" />\n    <path\n       class=\"call-option-logo-fill call-option-logo-stroke\"\n       style=\"stroke-width:5.29166667;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1;stroke-miterlimit:4;stroke-dasharray:none\"\n       d=\"m 193.52381,138.24999 9.07143,12.09525 V 122.375 l -22.67858,7.55952 13.60715,8.31547\"\n       id=\"path817\"\n       inkscape:connector-curvature=\"0\" />\n  </g>\n</svg>\n",
       "name": "Options"
     },
     {
       "id": "volatility",
+      "logo_svg_text": "<svg\n   xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\n   xmlns:cc=\"http://creativecommons.org/ns#\"\n   xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"\n   xmlns:svg=\"http://www.w3.org/2000/svg\"\n   xmlns=\"http://www.w3.org/2000/svg\"\n   xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd\"\n   xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n   viewBox=\"0 0 13.528551 11.053934\"\n   version=\"1.1\"\n   id=\"svg11\"\n   sodipodi:docname=\"sigma-lower.svg\"\n   width=\"13.528551\"\n   height=\"11.053934\"\n   inkscape:version=\"0.92.5 (2060ec1f9f, 2020-04-08)\">\n  <metadata\n     id=\"metadata15\">\n    <rdf:RDF>\n      <cc:Work\n         rdf:about=\"\">\n        <dc:format>image/svg+xml</dc:format>\n        <dc:type\n           rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" />\n      </cc:Work>\n    </rdf:RDF>\n  </metadata>\n  <sodipodi:namedview\n     pagecolor=\"#ffffff\"\n     bordercolor=\"#666666\"\n     borderopacity=\"1\"\n     objecttolerance=\"10\"\n     gridtolerance=\"10\"\n     guidetolerance=\"10\"\n     inkscape:pageopacity=\"0\"\n     inkscape:pageshadow=\"2\"\n     inkscape:window-width=\"1848\"\n     inkscape:window-height=\"1016\"\n     id=\"namedview13\"\n     showgrid=\"false\"\n     inkscape:zoom=\"26.700352\"\n     inkscape:cx=\"8.2736893\"\n     inkscape:cy=\"-0.1264626\"\n     inkscape:window-x=\"72\"\n     inkscape:window-y=\"147\"\n     inkscape:window-maximized=\"1\"\n     inkscape:current-layer=\"svg11\" />\n    <style\n     id=\"style-sigma-lower-logo\">\n.sigma-lower-logo-fill {\n      fill: #000000;\n}\n  </style>\n  <title\n     id=\"title6\">sigma</title>\n  <g\n     id=\"rulers\"\n     transform=\"translate(-18.622976,-22.0176)\"\n     style=\"fill:#000000\">\n    <path\n       class=\"sigma-lower-logo-fill\"\n       d=\"m 22.45,33.0684 a 3.6166,3.6166 0 0 1 -2.7749,-1.125 3.9782,3.9782 0 0 1 -1.05,-2.8252 6.8346,6.8346 0 0 1 0.625,-2.75 8.2388,8.2388 0 0 1 1.7251,-2.45 6.95,6.95 0 0 1 2.375,-1.55 4.6984,4.6984 0 0 1 1.35,-0.3252 q 0.0242,-0.0249 3.5,-0.0254 h 3.45 a 0.8713,0.8713 0 0 1 0.5,0.75 0.9991,0.9991 0 0 1 -0.7749,1.0254 12.22,12.22 0 0 1 -1.625,0.05 h -1.5 l 0.125,0.25 a 4.9,4.9 0 0 1 0.45,2.125 6.7573,6.7573 0 0 1 -2.1253,4.9246 6.4486,6.4486 0 0 1 -3.2251,1.8008 4.9114,4.9114 0 0 1 -1.0249,0.125 z m 4.4248,-7.2256 q 0,-2 -2.125,-2 A 3.3787,3.3787 0 0 0 22.2,24.918 a 7.2316,7.2316 0 0 0 -1.5,3.4248 7.4767,7.4767 0 0 0 -0.2,1.5254 2.43,2.43 0 0 0 0.5376,1.6621 1.9028,1.9028 0 0 0 1.5127,0.6123 3.3729,3.3729 0 0 0 2.4746,-1.1748 7.2516,7.2516 0 0 0 1.5752,-3.3 8.6272,8.6272 0 0 0 0.2749,-1.825 z\"\n       id=\"path8\"\n       inkscape:connector-curvature=\"0\"\n    />\n  </g>\n</svg>\n",
       "name": "Volatility"
     },
     {
       "id": "informed-trading",
+      "logo_fa_icon_class_str": "far fa-lightbulb",
       "name": "Informed Trading"
     },
     {
       "id": "liquidity",
+      "logo_fa_icon_class_str": "fas fa-tint",
       "name": "Liquidity"
     },
     {
       "id": "corporate-financing",
+      "logo_fa_icon_class_str": "fas fa-money-check-alt",
       "name": "Corporate Financing"
     },
     {
       "id": "equity",
+      "logo_fa_icon_class_str": "fas fa-handshake",
       "name": "Equity"
     },
     {
       "id": "debt",
+      "logo_fa_icon_class_str": "fas fa-university",
       "name": "Debt"
     },
     {
       "id": "executive-compensation",
+      "logo_fa_icon_class_str": "fas fa-money-bill-alt",
       "name": "Executive Compensation"
     },
     {
       "id": "investor-scrutiny",
+      "logo_fa_icon_class_str": "fas fa-bullhorn",
       "name": "Investor Scrutiny"
     },
     {
       "id": "regulation",
+      "logo_fa_icon_class_str": "fas fa-gavel",
       "name": "Regulation"
     },
     {
       "id": "insider-trading",
+      "logo_svg_text": "<svg\n   xmlns:osb=\"http://www.openswatchbook.org/uri/2009/osb\"\n   xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\n   xmlns:cc=\"http://creativecommons.org/ns#\"\n   xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"\n   xmlns:svg=\"http://www.w3.org/2000/svg\"\n   xmlns=\"http://www.w3.org/2000/svg\"\n   xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd\"\n   xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n   aria-hidden=\"true\"\n   focusable=\"false\"\n   data-prefix=\"fas\"\n   data-icon=\"male\"\n   class=\"svg-inline--fa fa-male fa-w-6\"\n   role=\"img\"\n   viewBox=\"0 0 294.59708 602.17657\"\n   version=\"1.1\"\n   id=\"svg4\"\n   sodipodi:docname=\"insider.svg\"\n   width=\"294.59708\"\n   height=\"602.17657\"\n   inkscape:version=\"0.92.5 (2060ec1f9f, 2020-04-08)\">\n  <metadata\n     id=\"metadata10\">\n    <rdf:RDF>\n      <cc:Work\n         rdf:about=\"\">\n        <dc:format>image/svg+xml</dc:format>\n        <dc:type\n           rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" />\n      </cc:Work>\n    </rdf:RDF>\n  </metadata>\n    <style\n     id=\"style-insider-logo\">\n.insider-logo-fill {\n      fill: #000000;\n}\n.insider-logo-stroke {\n      stroke: #000000;\n}\n  </style>\n  <defs\n     id=\"defs8\">\n    <linearGradient\n       id=\"linearGradient821\"\n       osb:paint=\"solid\">\n      <stop\n         style=\"stop-color:#000000;stop-opacity:1;\"\n         offset=\"0\"\n         id=\"stop819\" />\n    </linearGradient>\n  </defs>\n  <sodipodi:namedview\n     pagecolor=\"#ffffff\"\n     bordercolor=\"#666666\"\n     borderopacity=\"1\"\n     objecttolerance=\"10\"\n     gridtolerance=\"10\"\n     guidetolerance=\"10\"\n     inkscape:pageopacity=\"0\"\n     inkscape:pageshadow=\"2\"\n     inkscape:window-width=\"1848\"\n     inkscape:window-height=\"1016\"\n     id=\"namedview6\"\n     showgrid=\"false\"\n     inkscape:zoom=\"1.3037281\"\n     inkscape:cx=\"-26.221308\"\n     inkscape:cy=\"139.3913\"\n     inkscape:window-x=\"72\"\n     inkscape:window-y=\"147\"\n     inkscape:window-maximized=\"1\"\n     inkscape:current-layer=\"svg4\" />\n  <path\n     d=\"m 147.41968,44.126133 c 35.346,0 64,28.654 64,63.999997 0,35.34601 -28.654,64.00001 -64,64.00001 -35.346,0 -64.000001,-28.654 -64.000001,-64.00001 0,-35.345997 28.654001,-63.999997 64.000001,-63.999997 m 48,144.000007 h -11.36 c -22.711,10.443 -49.59,10.894 -73.28,0 H 99.419679 c -26.51,0 -48,21.49 -48,48 v 136 c 0,13.255 10.745,24 24,24 h 16 v 136 c 0,13.255 10.745001,24 24.000001,24 h 64 c 13.255,0 24,-10.745 24,-24 v -136 h 16 c 13.255,0 24,-10.745 24,-24 v -136 c 0,-26.51 -21.49,-48 -48,-48 z\"\n     id=\"path2\"\n     inkscape:connector-curvature=\"0\"\n     class=\"insider-logo-fill\"\n     />\n  <rect\n     style=\"opacity:1;fill:none;fill-opacity:1;stroke-width:20.45032501;stroke-miterlimit:4;stroke-dasharray:none\"\n     class=\"insider-logo-stroke\"\n     id=\"rect817\"\n     width=\"274.14676\"\n     height=\"581.72626\"\n     x=\"10.225163\"\n     y=\"10.225163\" />\n</svg>\n",
       "name": "Insider Trading"
     },
     {
       "id": "short-sales",
+      "logo_svg_text": "<svg\n   xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\n   xmlns:cc=\"http://creativecommons.org/ns#\"\n   xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"\n   xmlns:svg=\"http://www.w3.org/2000/svg\"\n   xmlns=\"http://www.w3.org/2000/svg\"\n   xmlns:sodipodi=\"http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd\"\n   xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n   aria-hidden=\"true\"\n   focusable=\"false\"\n   data-prefix=\"fas\"\n   data-icon=\"chart-line\"\n   role=\"img\"\n   viewBox=\"0 0 512 384\"\n   version=\"1.1\"\n   id=\"svg4\"\n   sodipodi:docname=\"chart-line-down.svg\"\n   width=\"512\"\n   height=\"384\"\n   inkscape:version=\"0.92.5 (2060ec1f9f, 2020-04-08)\">\n  <metadata\n     id=\"metadata10\">\n    <rdf:RDF>\n      <cc:Work\n         rdf:about=\"\">\n        <dc:format>image/svg+xml</dc:format>\n        <dc:type\n           rdf:resource=\"http://purl.org/dc/dcmitype/StillImage\" />\n      </cc:Work>\n    </rdf:RDF>\n  </metadata>\n  <style\n     id=\"style-chart-line-down-logo\">\n.chart-line-down-logo-fill {\n      fill: #000000;\n}\n  </style>\n  <defs\n     id=\"defs8\">\n    <clipPath\n       clipPathUnits=\"userSpaceOnUse\"\n       id=\"clipPath876\">\n      <path\n         inkscape:connector-curvature=\"0\"\n         style=\"fill:currentColor\"\n         d=\"m -222.10169,214.77966 h -432 V -89.220339 c 0,-8.84 -7.16,-16.000001 -16,-16.000001 h -32 c -8.84,0 -16,7.160001 -16,16.000001 V 246.77966 c 0,17.67 14.33,32 32,32 h 464 c 8.84,0 16,-7.16 16,-16 v -32 c 0,-8.84 -7.16,-16 -16,-16 z m -32,-287.999999 h -118.06 c -21.38,0 -32.09,25.85 -16.97,40.97 l 32.4,32.40000002 -73.37,73.37999998 -73.37,-73.36999998 c -12.5,-12.50000002 -32.76,-12.50000002 -45.25,0 l -68.69,68.68999998 c -6.25,6.25 -6.25,16.38 0,22.63 l 22.62,22.619999 c 6.25,6.25 16.38,6.25 22.63,0 l 46.06,-46.069999 73.37,73.369999 c 12.5,12.5 32.76,12.5 45.25,0 l 96,-95.999999 32.4,32.4 c 15.12,15.12 40.97,4.41 40.97,-16.97 v -118.05 c 0.01,-8.84 -7.15,-16 -15.99,-16 z\"\n         id=\"path878\" />\n    </clipPath>\n    <clipPath\n       clipPathUnits=\"userSpaceOnUse\"\n       id=\"clipPath909\">\n      <g\n         id=\"g915\">\n        <rect\n           y=\"347.11865\"\n           x=\"-170.13832\"\n           height=\"384\"\n           width=\"725.52814\"\n           id=\"rect911\"\n           style=\"opacity:1;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:13.88527584;stroke-miterlimit:4;stroke-dasharray:none\" />\n        <rect\n           y=\"-266.84744\"\n           x=\"-232.13559\"\n           height=\"824.4068\"\n           width=\"314.57626\"\n           id=\"rect913\"\n           style=\"opacity:1;fill:#000000;fill-opacity:1;stroke:#000000;stroke-width:11.33858299;stroke-miterlimit:4;stroke-dasharray:none\" />\n      </g>\n    </clipPath>\n  </defs>\n  <sodipodi:namedview\n     pagecolor=\"#ffffff\"\n     bordercolor=\"#666666\"\n     borderopacity=\"1\"\n     objecttolerance=\"10\"\n     gridtolerance=\"10\"\n     guidetolerance=\"10\"\n     inkscape:pageopacity=\"0\"\n     inkscape:pageshadow=\"2\"\n     inkscape:window-width=\"1920\"\n     inkscape:window-height=\"1163\"\n     id=\"namedview6\"\n     showgrid=\"false\"\n     inkscape:zoom=\"0.4609375\"\n     inkscape:cx=\"256\"\n     inkscape:cy=\"192\"\n     inkscape:window-x=\"1920\"\n     inkscape:window-y=\"0\"\n     inkscape:window-maximized=\"1\"\n     inkscape:current-layer=\"svg4\" />\n  <path\n     d=\"M 496,384 H 64 V 80 C 64,71.16 56.84,64 48,64 H 16 C 7.16,64 0,71.16 0,80 v 336 c 0,17.67 14.33,32 32,32 h 464 c 8.84,0 16,-7.16 16,-16 v -32 c 0,-8.84 -7.16,-16 -16,-16 z M 464,96 H 345.94 c -21.38,0 -32.09,25.85 -16.97,40.97 l 32.4,32.4 -73.37,73.38 -73.37,-73.37 c -12.5,-12.5 -32.76,-12.5 -45.25,0 l -68.69,68.69 c -6.25,6.25 -6.25,16.38 0,22.63 l 22.62,22.62 c 6.25,6.25 16.38,6.25 22.63,0 l 46.06,-46.07 73.37,73.37 c 12.5,12.5 32.76,12.5 45.25,0 l 96,-96 32.4,32.4 c 15.12,15.12 40.97,4.41 40.97,-16.97 V 112 C 480,103.16 472.84,96 464,96 Z\"\n     id=\"path2\"\n     clip-path=\"url(#clipPath909)\"\n     inkscape:connector-curvature=\"0\"\n     class=\"chart-line-down-logo-fill\"\n     transform=\"translate(0,-64)\" />\n  <rect\n     style=\"opacity:1;fill-opacity:1;stroke:#000000;stroke-width:11.33858299;stroke-miterlimit:4;stroke-dasharray:none\"\n     class=\"chart-line-down-logo-fill\"\n     id=\"rect834\"\n     width=\"410.03391\"\n     height=\"334.10168\"\n     x=\"-631.32202\"\n     y=\"-156.20337\"\n     inkscape:transform-center-x=\"377.49154\"\n     inkscape:transform-center-y=\"-470.77966\"\n     clip-path=\"url(#clipPath876)\"\n     transform=\"matrix(1,0,0,-1,718.10169,196.01966)\" />\n</svg>\n",
       "name": "Short Sales"
     },
     {
       "id": "information-transmission",
+      "logo_fa_icon_class_str": "fas fa-exchange-alt",
       "name": "Information Transmission"
     }
   ],
@@ -445,7 +468,10 @@
         "monetary-policy",
         "international-finance"
       ],
-      "coauthor_ids": ["andy-naranjo", "mahendrarajah-nimalendran"],
+      "coauthor_ids": [
+        "andy-naranjo",
+        "mahendrarajah-nimalendran"
+      ],
       "description": "\n            As part of their market intervention strategy, the Bank of Japan (BOJ) has been purchasing \n            shares of ETFs tracking Japan’s major stock indices, reaching as much as ¥16.3 trillion\n            in holdings by December of 2017. We show that firms that end up with high BOJ ownership\n            have 1.78% higher daily returns and alpha of 0.29% in the window of (-1, 1) around BOJ purchase \n            days compared to firms with no ownership. We further show that there are significant\n            price distortion effects as the BOJ purchases assets proportionally to their index weighting\n            and not their market value. We analyze the Nikkei 225 as a price-weighted target index,\n            and provide evidence that firms with high price-weightings but low market capitalization\n            out-perform by 9.12% annually compared to the average firm. We show evidence that this\n            out-performance is due to higher Bank of Japan ownership.\n            ",
       "id": "government-equity-capital-market-intervention-and-stock-returns",
       "notes": [
@@ -736,7 +762,11 @@
         "informed-trading",
         "liquidity"
       ],
-      "coauthor_ids": ["yong-jin", "mahendrarajah-nimalendran", "sugata-ray"],
+      "coauthor_ids": [
+        "yong-jin",
+        "mahendrarajah-nimalendran",
+        "sugata-ray"
+      ],
       "description": "\n            To gain a better understanding of the role of information in the price discovery\n            of stock and option markets,  \n            we propose and estimate a joint structural model of trading in both markets, yielding\n            correlated directional informed trading in both markets, informed\n            volatility trading in the option market, and correlated (buy/sell) liquidity trades in both\n            markets. The model parameters and the probabilities of informed and liquidity trading in\n            both markets are estimated using signed high frequency stock and options trading data for\n            different option contracts. We find that moneyness and maturity play an important role in\n            informed trading and on the microstructure price discovery of the stock and options markets.\n            Further, we find the high frequency informed trading measures in the options market spike just \n            before earnings announcements and remain high for a few days after the announcement.\n            ",
       "id": "ospin-informed-trading-in-options-and-stock-markets",
       "notes": [
@@ -986,7 +1016,10 @@
         "international-finance",
         "volatility"
       ],
-      "coauthor_ids": ["andy-naranjo", "mahendrarajah-nimalendran"],
+      "coauthor_ids": [
+        "andy-naranjo",
+        "mahendrarajah-nimalendran"
+      ],
       "description": "\n            Bank of Japan (BOJ) ETF purchases have resulted in the BOJ owning more than 60% of total outstanding \n            ETFs by December of 2017. Considering such a large volume of purchases, we focus on liquidity effects in \n            both the ETF market and the market for the\n            underlying shares. Further, as the BOJ is only purchasing \n            and not selling, we examine how downside volatility decreases.\n            ",
       "id": "does-government-equity-market-intervention-affect-liquidity-and-volatility",
       "notes": [],
@@ -1003,7 +1036,10 @@
         "equity",
         "debt"
       ],
-      "coauthor_ids": ["andy-naranjo", "mahendrarajah-nimalendran"],
+      "coauthor_ids": [
+        "andy-naranjo",
+        "mahendrarajah-nimalendran"
+      ],
       "description": "\n            We show in prior work that\n            stock prices of the underlying firms increase in response to Bank of Japan (BOJ) purchases of ETFs of major\n            stock indices. Considering a higher share value, firms should\n            be more likely to choose equity than debt when raising capital. This effect may be mediated by the low\n            cost of debt during this time period.\n            ",
       "id": "the-effect-of-equity-market-intervention-on-corporate-financing",
       "notes": [],
@@ -1017,7 +1053,9 @@
         "investor-scrutiny",
         "regulation"
       ],
-      "coauthor_ids": ["corbin-fox"],
+      "coauthor_ids": [
+        "corbin-fox"
+      ],
       "description": "\n            In the United States, there has been a trend towards increased public scrutiny of CEO pay, in both the \n            press and in regulation. As far as regulation, first companies had to release a summary table of \n            compensation, then \"Say on Pay\" legislation was introduced so that shareholders vote to approve the CEO\n            compensation. We examine the quantity and quality of CEOs that move from the public sector to the \n            private sector, using regulatory changes as exogenous shocks. \n            ",
       "id": "how-do-ceos-respond-to-public-and-investor-scrutiny",
       "notes": [],
@@ -1031,7 +1069,9 @@
         "short-sales",
         "information-transmission"
       ],
-      "coauthor_ids": ["corbin-fox"],
+      "coauthor_ids": [
+        "corbin-fox"
+      ],
       "description": "\n            Differing groups of investors, such as insiders, short-sellers, and analysts, have different information \n            sets on which to trade. While the use and transmission of information by insiders has been extensively \n            studied, there is a lack of research on how insiders learn from external investors such as short-sellers.\n            We examine the response of insider trading to surprises in short interest.\n            ",
       "id": "do-insiders-learn-from-short-sellers",
       "notes": [],

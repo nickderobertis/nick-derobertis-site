@@ -1,9 +1,13 @@
 # CV data artifacts
 
-These files are the committed `codegen/` output from
-`nickderobertis/derobertis-cv` commit
-`2dc93d5a799243224592f6a22a9a822ace8057ee`. They are vendored because the
-currently published package contains metadata only.
+`codegen/` is the `dist/codegen/` directory of the npm package
+`@nickderobertis/cv-data` at version `2.0.0`, copied verbatim from that
+version's published tarball (`npm pack @nickderobertis/cv-data@2.0.0`). Its
+`cv.json` is `schema_version` 4. Nothing here is edited by hand: to move to a
+new release, replace this directory with that release's `dist/codegen/` files
+and record the new version here.
 
-TODO: replace this directory with `@nickderobertis/cv-data` imports once the
-npm package publishes its generated JSON, schema, and TypeScript declarations.
+The files are vendored rather than imported because the site's validators,
+domain types and per-domain subpaths are built from this directory as it
+stands; `src/validators.ts` derives every domain from `codegen/cv.schema.json`
+and `codegen/index.d.ts`.

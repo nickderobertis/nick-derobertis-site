@@ -162,3 +162,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+/*
+ * One Font Awesome glyph (`Icon`). Its box is square and sized from the type
+ * scale, capped at 32x32 CSS px, so a glyph wider than it is tall shrinks to
+ * fit rather than overflowing the cap. It fills with the text colour around
+ * it; a surface whose marks take their own token sets `--icon-color`, and a
+ * slot that wants a different size sets `--icon-size`, to a token.
+ */
+.site-icon {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--icon-size, var(--step-1));
+  block-size: var(--icon-size, var(--step-1));
+  max-inline-size: 2rem;
+  max-block-size: 2rem;
+  color: var(--icon-color, currentcolor);
+  fill: currentcolor;
+  opacity: 1;
+  vertical-align: middle;
+}
+/* Home's three feature cards: the live site's large card icons, up to 80px. */
+.site-icon[data-icon-role="card-hero"] {
+  inline-size: calc(var(--step-3) * 1.25);
+  block-size: calc(var(--step-3) * 1.25);
+  max-inline-size: 5rem;
+  max-block-size: 5rem;
+}

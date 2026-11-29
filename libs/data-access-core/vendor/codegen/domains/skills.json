@@ -44,7 +44,9 @@
       "data science": 5,
       "economist": 5
     },
-    "related_skill_ids": ["data-science"]
+    "related_skill_ids": [
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -69,7 +71,9 @@
       "data science": 5,
       "economist": 5
     },
-    "related_skill_ids": ["data-science"]
+    "related_skill_ids": [
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -99,7 +103,9 @@
     "priority_overrides": {
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -146,7 +152,9 @@
     "name": "Frameworks",
     "priority": 3,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -170,7 +178,9 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -181,7 +191,9 @@
     "name": "Communication",
     "priority": 3,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -192,7 +204,9 @@
     "name": "critical thinking",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -203,7 +217,9 @@
     "name": "multitasking",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -214,7 +230,9 @@
     "name": "work ethic",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -227,7 +245,9 @@
     "priority_overrides": {
       "academic": 5
     },
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -238,7 +258,9 @@
     "name": "attention to detail",
     "priority": 3,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -280,7 +302,9 @@
       "data science": 4,
       "economist": 4
     },
-    "related_skill_ids": ["data-science"]
+    "related_skill_ids": [
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -291,7 +315,9 @@
     "name": "Collaboration",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -302,7 +328,9 @@
     "name": "Entrepreneurship",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -327,7 +355,11 @@
       "data science": 3,
       "tech company": 4
     },
-    "related_skill_ids": ["programming", "presentation", "typesetting"]
+    "related_skill_ids": [
+      "programming",
+      "presentation",
+      "typesetting"
+    ]
   },
   {
     "children": [],
@@ -363,7 +395,10 @@
     "priority_overrides": {
       "academic": 3
     },
-    "related_skill_ids": ["programming", "collaboration"]
+    "related_skill_ids": [
+      "programming",
+      "collaboration"
+    ]
   },
   {
     "children": [],
@@ -391,7 +426,10 @@
     "name": "Data Science",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming", "research"]
+    "related_skill_ids": [
+      "programming",
+      "research"
+    ]
   },
   {
     "children": [],
@@ -431,7 +469,9 @@
     "name": "Python",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -457,7 +497,10 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["databases", "programming"]
+    "related_skill_ids": [
+      "databases",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -729,7 +772,9 @@
     "priority_overrides": {
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -787,7 +832,9 @@
     "name": "Databases",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -812,7 +859,9 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -934,7 +983,9 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -977,7 +1028,9 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1002,7 +1055,9 @@
       "data science": 5,
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1033,7 +1088,9 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1059,7 +1116,10 @@
       "asset management company": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["remote-development", "programming"]
+    "related_skill_ids": [
+      "remote-development",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1082,7 +1142,9 @@
     "primary_category_id": "other",
     "priority": 3,
     "priority_overrides": {},
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -1118,7 +1180,11 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming", "automation", "automated-testing"]
+    "related_skill_ids": [
+      "programming",
+      "automation",
+      "automated-testing"
+    ]
   },
   {
     "children": [],
@@ -1148,7 +1214,10 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["dev-ops", "web-development"]
+    "related_skill_ids": [
+      "dev-ops",
+      "web-development"
+    ]
   },
   {
     "children": [],
@@ -1173,7 +1242,9 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["dev-ops"]
+    "related_skill_ids": [
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -1229,7 +1300,10 @@
       "data science": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["operating-systems", "other"]
+    "related_skill_ids": [
+      "operating-systems",
+      "other"
+    ]
   },
   {
     "children": [],
@@ -1266,7 +1340,10 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["operating-systems", "other"]
+    "related_skill_ids": [
+      "operating-systems",
+      "other"
+    ]
   },
   {
     "children": [],
@@ -1288,7 +1365,10 @@
     "name": "Typesetting",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["presentation", "soft-skills"]
+    "related_skill_ids": [
+      "presentation",
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -1299,7 +1379,9 @@
     "name": "leadership",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -1310,7 +1392,9 @@
     "name": "organization",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -1321,7 +1405,10 @@
     "name": "Writing",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["presentation", "soft-skills"]
+    "related_skill_ids": [
+      "presentation",
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -1359,7 +1446,9 @@
       "economist": 5,
       "tech company": 5
     },
-    "related_skill_ids": ["data-science"]
+    "related_skill_ids": [
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -1384,7 +1473,9 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1397,7 +1488,9 @@
     "priority_overrides": {
       "tech company": 5
     },
-    "related_skill_ids": ["soft-skills"]
+    "related_skill_ids": [
+      "soft-skills"
+    ]
   },
   {
     "children": [],
@@ -1422,7 +1515,9 @@
       "data science": 3,
       "tech company": 4
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1446,7 +1541,10 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming", "automation"]
+    "related_skill_ids": [
+      "programming",
+      "automation"
+    ]
   },
   {
     "children": [],
@@ -1470,7 +1568,11 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming", "presentation", "typesetting"]
+    "related_skill_ids": [
+      "programming",
+      "presentation",
+      "typesetting"
+    ]
   },
   {
     "children": [],
@@ -1500,7 +1602,9 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1559,7 +1663,9 @@
     "name": "JavaScript",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1594,7 +1700,10 @@
     "primary_category_id": "programming",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["javascript", "programming"]
+    "related_skill_ids": [
+      "javascript",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1623,7 +1732,11 @@
     "primary_category_id": "programming",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming", "java", "programming"]
+    "related_skill_ids": [
+      "programming",
+      "java",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1665,7 +1778,10 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["dev-ops", "web-development"]
+    "related_skill_ids": [
+      "dev-ops",
+      "web-development"
+    ]
   },
   {
     "children": [],
@@ -1697,7 +1813,10 @@
       "data science": 2,
       "tech company": 3
     },
-    "related_skill_ids": ["web-development", "programming"]
+    "related_skill_ids": [
+      "web-development",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1727,7 +1846,9 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1752,7 +1873,10 @@
       "data science": 4,
       "economist": 4
     },
-    "related_skill_ids": ["data-science", "presentation"]
+    "related_skill_ids": [
+      "data-science",
+      "presentation"
+    ]
   },
   {
     "children": [],
@@ -1775,7 +1899,10 @@
     "primary_category_id": "programming",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["databases", "programming"]
+    "related_skill_ids": [
+      "databases",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -1802,7 +1929,10 @@
       "economist": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["databases", "frameworks"]
+    "related_skill_ids": [
+      "databases",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -1839,7 +1969,10 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["databases", "frameworks"]
+    "related_skill_ids": [
+      "databases",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -2084,7 +2217,10 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["dev-ops", "web-development"]
+    "related_skill_ids": [
+      "dev-ops",
+      "web-development"
+    ]
   },
   {
     "children": [],
@@ -2106,7 +2242,9 @@
     "name": "Docker",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["dev-ops"]
+    "related_skill_ids": [
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -2130,7 +2268,9 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["dev-ops"]
+    "related_skill_ids": [
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -2153,7 +2293,11 @@
     "primary_category_id": "presentation",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["typesetting", "research", "presentation"]
+    "related_skill_ids": [
+      "typesetting",
+      "research",
+      "presentation"
+    ]
   },
   {
     "children": [],
@@ -2175,7 +2319,9 @@
     "name": "Stata",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -2200,7 +2346,10 @@
     "priority_overrides": {
       "tech company": 5
     },
-    "related_skill_ids": ["version-control", "programming"]
+    "related_skill_ids": [
+      "version-control",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -2232,7 +2381,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "server-administration", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "server-administration",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -2264,7 +2417,11 @@
       "data science": 3,
       "tech company": 4
     },
-    "related_skill_ids": ["web-development", "collaboration", "other"]
+    "related_skill_ids": [
+      "web-development",
+      "collaboration",
+      "other"
+    ]
   },
   {
     "children": [],
@@ -2296,7 +2453,10 @@
       "data science": 2,
       "tech company": 3
     },
-    "related_skill_ids": ["ides", "programming"]
+    "related_skill_ids": [
+      "ides",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -2322,7 +2482,10 @@
       "data science": 2,
       "tech company": 3
     },
-    "related_skill_ids": ["ides", "programming"]
+    "related_skill_ids": [
+      "ides",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -2348,7 +2511,10 @@
       "data science": 2,
       "tech company": 3
     },
-    "related_skill_ids": ["ides", "programming"]
+    "related_skill_ids": [
+      "ides",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -2404,7 +2570,10 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["ci-cd", "dev-ops"]
+    "related_skill_ids": [
+      "ci-cd",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -2431,7 +2600,10 @@
       "economist": 5,
       "tech company": 5
     },
-    "related_skill_ids": ["statistics", "data-science"]
+    "related_skill_ids": [
+      "statistics",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -2443,7 +2615,9 @@
     "primary_category_id": "other",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -2455,7 +2629,9 @@
     "primary_category_id": "other",
     "priority": 2,
     "priority_overrides": {},
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -2593,7 +2769,12 @@
       "economist": 4,
       "tech company": 4
     },
-    "related_skill_ids": ["frameworks", "python", "data-science", "ides"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "data-science",
+      "ides"
+    ]
   },
   {
     "children": [],
@@ -2619,7 +2800,12 @@
       "economist": 4,
       "tech company": 4
     },
-    "related_skill_ids": ["frameworks", "python", "data-science", "plotting"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "data-science",
+      "plotting"
+    ]
   },
   {
     "children": [],
@@ -2718,7 +2904,11 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["frameworks", "python", "asynchronous-programming"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "asynchronous-programming"
+    ]
   },
   {
     "children": [],
@@ -2775,7 +2965,11 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "web-scraping", "python"]
+    "related_skill_ids": [
+      "frameworks",
+      "web-scraping",
+      "python"
+    ]
   },
   {
     "children": [],
@@ -2866,7 +3060,11 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "parsing", "python"]
+    "related_skill_ids": [
+      "frameworks",
+      "parsing",
+      "python"
+    ]
   },
   {
     "children": [],
@@ -2988,7 +3186,11 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "python", "templating"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "templating"
+    ]
   },
   {
     "children": [],
@@ -3012,7 +3214,11 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["frameworks", "python", "automated-testing"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "automated-testing"
+    ]
   },
   {
     "children": [],
@@ -3037,7 +3243,12 @@
       "data science": 2,
       "tech company": 2
     },
-    "related_skill_ids": ["frameworks", "python", "excel", "automation"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "excel",
+      "automation"
+    ]
   },
   {
     "children": [],
@@ -3049,7 +3260,9 @@
     "primary_category_id": "other",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -3102,7 +3315,9 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -3126,7 +3341,10 @@
     "priority_overrides": {
       "tech company": 5
     },
-    "related_skill_ids": ["programming", "software-architecture"]
+    "related_skill_ids": [
+      "programming",
+      "software-architecture"
+    ]
   },
   {
     "children": [],
@@ -3215,7 +3433,10 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["programming", "security"]
+    "related_skill_ids": [
+      "programming",
+      "security"
+    ]
   },
   {
     "children": [],
@@ -3246,7 +3467,9 @@
       "data science": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["dev-ops"]
+    "related_skill_ids": [
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3277,7 +3500,10 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["operating-systems", "other"]
+    "related_skill_ids": [
+      "operating-systems",
+      "other"
+    ]
   },
   {
     "children": [],
@@ -3303,7 +3529,10 @@
       "data science": 5,
       "economist": 5
     },
-    "related_skill_ids": ["statistics", "data-science"]
+    "related_skill_ids": [
+      "statistics",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -3329,7 +3558,10 @@
       "academic": 2,
       "asset management company": 3
     },
-    "related_skill_ids": ["time-series", "data-science"]
+    "related_skill_ids": [
+      "time-series",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -3351,7 +3583,9 @@
     "name": "machine learning",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["data-science"]
+    "related_skill_ids": [
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -3380,7 +3614,11 @@
     "primary_category_id": "programming",
     "priority": 3,
     "priority_overrides": {},
-    "related_skill_ids": ["programming", "java", "programming"]
+    "related_skill_ids": [
+      "programming",
+      "java",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -3411,7 +3649,11 @@
       "data science": 5,
       "tech company": 5
     },
-    "related_skill_ids": ["dev-ops", "web-development", "remote-development"]
+    "related_skill_ids": [
+      "dev-ops",
+      "web-development",
+      "remote-development"
+    ]
   },
   {
     "children": [],
@@ -3435,7 +3677,9 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["dev-ops"]
+    "related_skill_ids": [
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3447,7 +3691,9 @@
     "primary_category_id": "other",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -3473,7 +3719,10 @@
       "data science": 4,
       "economist": 3
     },
-    "related_skill_ids": ["visualization", "data-science"]
+    "related_skill_ids": [
+      "visualization",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -3781,7 +4030,9 @@
     "name": "SAS",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -3805,7 +4056,9 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -3837,7 +4090,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "databases", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "databases",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3869,7 +4126,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "networking", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "networking",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3901,7 +4162,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "networking", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "networking",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3933,7 +4198,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "databases", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "databases",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3965,7 +4234,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "databases", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "databases",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -3997,7 +4270,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "collaboration", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "collaboration",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4029,7 +4306,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "application-monitoring", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "application-monitoring",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4061,7 +4342,11 @@
       "data science": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "server-administration", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "server-administration",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4086,7 +4371,11 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "access-control", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "access-control",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4111,7 +4400,11 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["aws", "access-control", "dev-ops"]
+    "related_skill_ids": [
+      "aws",
+      "access-control",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4242,7 +4535,10 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["server-administration", "dev-ops"]
+    "related_skill_ids": [
+      "server-administration",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4269,7 +4565,10 @@
       "data science": 4,
       "tech company": 5
     },
-    "related_skill_ids": ["ci-cd", "dev-ops"]
+    "related_skill_ids": [
+      "ci-cd",
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4296,7 +4595,10 @@
       "economist": 4,
       "tech company": 4
     },
-    "related_skill_ids": ["machine-learning", "data-science"]
+    "related_skill_ids": [
+      "machine-learning",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -4323,7 +4625,10 @@
       "economist": 4,
       "tech company": 4
     },
-    "related_skill_ids": ["machine-learning", "data-science"]
+    "related_skill_ids": [
+      "machine-learning",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -4354,7 +4659,9 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -4380,7 +4687,10 @@
       "data science": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["css", "frameworks"]
+    "related_skill_ids": [
+      "css",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -4406,7 +4716,12 @@
       "data science": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["css", "javascript", "frameworks", "frameworks"]
+    "related_skill_ids": [
+      "css",
+      "javascript",
+      "frameworks",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -4501,7 +4816,12 @@
       "economist": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "python", "data-science", "plotting"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "data-science",
+      "plotting"
+    ]
   },
   {
     "children": [],
@@ -4527,7 +4847,12 @@
       "economist": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "python", "data-science", "plotting"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "data-science",
+      "plotting"
+    ]
   },
   {
     "children": [],
@@ -4553,7 +4878,12 @@
       "economist": 3,
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "python", "data-science", "plotting"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "data-science",
+      "plotting"
+    ]
   },
   {
     "children": [],
@@ -4761,7 +5091,11 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["frameworks", "python", "cli-development"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "cli-development"
+    ]
   },
   {
     "children": [],
@@ -4785,7 +5119,11 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["frameworks", "python", "cli-development"]
+    "related_skill_ids": [
+      "frameworks",
+      "python",
+      "cli-development"
+    ]
   },
   {
     "children": [],
@@ -4809,7 +5147,9 @@
     "priority_overrides": {
       "data science": 4
     },
-    "related_skill_ids": ["data-science"]
+    "related_skill_ids": [
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -4833,7 +5173,10 @@
     "primary_category_id": "iot",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["iot", "iot"]
+    "related_skill_ids": [
+      "iot",
+      "iot"
+    ]
   },
   {
     "children": [],
@@ -4857,7 +5200,10 @@
     "primary_category_id": "iot",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["iot", "iot"]
+    "related_skill_ids": [
+      "iot",
+      "iot"
+    ]
   },
   {
     "children": [],
@@ -4881,7 +5227,10 @@
     "primary_category_id": "iot",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["iot", "iot"]
+    "related_skill_ids": [
+      "iot",
+      "iot"
+    ]
   },
   {
     "children": [],
@@ -4905,7 +5254,10 @@
     "primary_category_id": "iot",
     "priority": 1,
     "priority_overrides": {},
-    "related_skill_ids": ["iot", "iot"]
+    "related_skill_ids": [
+      "iot",
+      "iot"
+    ]
   },
   {
     "children": [],
@@ -4930,7 +5282,9 @@
       "data science": 3,
       "tech company": 5
     },
-    "related_skill_ids": ["dev-ops"]
+    "related_skill_ids": [
+      "dev-ops"
+    ]
   },
   {
     "children": [],
@@ -4955,7 +5309,10 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["programming", "programming"]
+    "related_skill_ids": [
+      "programming",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -4981,7 +5338,10 @@
     "priority_overrides": {
       "tech company": 4
     },
-    "related_skill_ids": ["web-development", "programming"]
+    "related_skill_ids": [
+      "web-development",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -5068,7 +5428,11 @@
     "priority_overrides": {
       "tech company": 5
     },
-    "related_skill_ids": ["frameworks", "front-end-development", "frameworks"]
+    "related_skill_ids": [
+      "frameworks",
+      "front-end-development",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -5090,7 +5454,9 @@
     "name": "R",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -5113,7 +5479,10 @@
     "primary_category_id": "programming",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["databases", "programming"]
+    "related_skill_ids": [
+      "databases",
+      "programming"
+    ]
   },
   {
     "children": [],
@@ -5177,7 +5546,10 @@
       "economist": 4,
       "tech company": 4
     },
-    "related_skill_ids": ["machine-learning", "data-science"]
+    "related_skill_ids": [
+      "machine-learning",
+      "data-science"
+    ]
   },
   {
     "children": [],
@@ -5203,7 +5575,12 @@
       "data science": 3,
       "tech company": 4
     },
-    "related_skill_ids": ["css", "javascript", "frameworks", "frameworks"]
+    "related_skill_ids": [
+      "css",
+      "javascript",
+      "frameworks",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -5229,7 +5606,11 @@
       "data science": 3,
       "tech company": 4
     },
-    "related_skill_ids": ["javascript", "frameworks", "frameworks"]
+    "related_skill_ids": [
+      "javascript",
+      "frameworks",
+      "frameworks"
+    ]
   },
   {
     "children": [],
@@ -5319,7 +5700,10 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["frameworks", "kotlin"]
+    "related_skill_ids": [
+      "frameworks",
+      "kotlin"
+    ]
   },
   {
     "children": [],
@@ -5344,7 +5728,11 @@
     "priority_overrides": {
       "tech company": 3
     },
-    "related_skill_ids": ["frameworks", "parsing", "python"]
+    "related_skill_ids": [
+      "frameworks",
+      "parsing",
+      "python"
+    ]
   },
   {
     "children": [],
@@ -5431,7 +5819,10 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["frameworks", "application-monitoring"]
+    "related_skill_ids": [
+      "frameworks",
+      "application-monitoring"
+    ]
   },
   {
     "children": [],
@@ -5455,7 +5846,11 @@
     "priority_overrides": {
       "tech company": 2
     },
-    "related_skill_ids": ["frameworks", "application-monitoring", "databases"]
+    "related_skill_ids": [
+      "frameworks",
+      "application-monitoring",
+      "databases"
+    ]
   },
   {
     "children": [],
@@ -5481,7 +5876,9 @@
       "academic": 3,
       "asset management company": 4
     },
-    "related_skill_ids": ["other"]
+    "related_skill_ids": [
+      "other"
+    ]
   },
   {
     "children": [],
@@ -5503,7 +5900,9 @@
     "name": "MATLAB",
     "priority": 5,
     "priority_overrides": {},
-    "related_skill_ids": ["programming"]
+    "related_skill_ids": [
+      "programming"
+    ]
   },
   {
     "children": [],

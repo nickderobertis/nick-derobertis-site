@@ -23,8 +23,8 @@ function checkCommittedData(): CvDataClient {
 }
 
 describe("bundled CV data", () => {
-  it("loads the committed root and six real domains", () => {
-    expect(cvDataClient.root().schema_version).toBe(3);
+  it("loads the committed root and seven real domains", () => {
+    expect(cvDataClient.root().schema_version).toBe(4);
     expect(cvDataClient.schema()).toMatchObject({ type: "object" });
     expect(cvDataClient.domain("awards")).toHaveLength(7);
     expect(cvDataClient.domain("courses")).toHaveLength(3);
@@ -32,6 +32,10 @@ describe("bundled CV data", () => {
     expect(cvDataClient.domain("skills")).toHaveLength(200);
     expect(cvDataClient.domain("software_projects")).toHaveLength(72);
     expect(cvDataClient.domain("timeline")).toHaveLength(14);
+    expect(cvDataClient.domain("universities").map(({ id }) => id)).toEqual([
+      "uf",
+      "vcu",
+    ]);
   });
 
   it("accepts every committed domain file against the schema and the aggregate", () => {
