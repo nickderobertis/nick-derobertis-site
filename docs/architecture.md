@@ -154,6 +154,17 @@ URLs lack a derivative of any image its owners declare. The
 `route-image-transfer-bytes` budget in `scripts/perf/budgets.yaml` holds the
 heaviest route's figure.
 
+`tooling-perf:lighthouse` measures each route's four Lighthouse category
+scores in the mobile and desktop presets, as the median of five runs against
+the same served artifact, into `dist/telemetry/tooling-perf/lighthouse-scores.json`.
+On the affected tier it measures only the routes Nx reports affected —
+a route's remote, the remotes it composes, their graph dependencies and the
+host's libraries — or every route when the host's own files change; the full
+sweep measures all five. The `lighthouse-*` budgets beside the image budget
+hold a floor per route, preset and category, each stating its basis, and
+`lighthouse-wall-seconds` holds the measurement's own cost; the budgets of a
+route the range did not reach are excluded by its `lighthouse-route-*` label.
+
 <!-- llmlint: ignore-end[contracts_have_one_source_or_a_drift_gate] -->
 
 ## Static hosting and data
