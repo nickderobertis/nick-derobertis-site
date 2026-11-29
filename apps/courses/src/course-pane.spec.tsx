@@ -178,3 +178,28 @@ test("rates a course out of five when the CV records no maximum", () => {
   expect(within(card()).getByText("University of Florida")).toBeInTheDocument();
   expect(card().querySelector(".course-location")).not.toBeInTheDocument();
 });
+
+test("closes with the software the course is taught with, as the live site did", () => {
+  render(<CoursePane course={courseById("FIN-4934")} dark={false} />);
+
+  const software = within(card()).getByRole("region", {
+    name: "View related software",
+  });
+  expect(
+    within(software)
+      .getAllByRole("heading", { level: 4 })
+      .map((heading) => heading.textContent),
+  ).toEqual([
+    "Financial Modeling Course",
+    "Python Financial Statement Tools",
+    "Python Sensitivity Analysis",
+  ]);
+});
+
+test("shows no related software for a course that names none", () => {
+  render(<CoursePane course={courseById("FIN-4243")} dark />);
+
+  expect(
+    within(card()).queryByRole("region", { name: "View related software" }),
+  ).not.toBeInTheDocument();
+});

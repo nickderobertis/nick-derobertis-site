@@ -137,6 +137,14 @@ optimize-images *args:
     @# llmlint: ignore[changed_behavior_has_e2e] This developer CLI has no browser interface: it writes committed build inputs before anything is built. optimize-images.spec.ts drives this exact recipe as a real subprocess over fixture originals through writing, every --check refusal and the refused upscale, and the shell's image-provenance journey drives the derivatives it wrote in a real browser.
     @node scripts/assets/optimize-images.mjs "$@" || { echo "optimize-images: fix what the reason above names, then rerun just optimize-images $*" >&2; exit 1; }
 
+# Rewrite the related-software slice the courses pane reads from the vendored
+# CV domains, or with `--output <path>` write it there instead. Run it after
+# re-vendoring the CV data; the slice's spec fails until the committed file
+# matches.
+generate-related-software *args:
+    @# llmlint: ignore[changed_behavior_has_e2e] This developer CLI has no browser interface: it writes a committed data slice before anything is built. scripts/workspace/related-software.spec.ts drives this recipe as a real subprocess over the vendored CV data, and the courses journeys render the slice it wrote in a real browser through both render paths.
+    @node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON libs/data-access-courses/scripts/generate-related-software.ts "$@" || { echo "generate-related-software: the slice could not be derived from the vendored CV domains; fix what the reason above names, then rerun just generate-related-software" >&2; exit 1; }
+
 upgrade:
     log=$(mktemp); trap 'rm -f "$log"' EXIT; bun update --latest --recursive >"$log" 2>&1 || { cat "$log" >&2; echo "upgrade: dependency update failed; resolve the reported registry or dependency conflict, then rerun just upgrade" >&2; exit 1; }
     just check

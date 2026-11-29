@@ -1,6 +1,8 @@
 import type { Course } from "@site/data-access-core";
 
 export { courses } from "./data";
+export type { RelatedSoftware } from "./derive-related-software";
+export { relatedSoftware, relatedSoftwareFor } from "./related-software";
 
 export interface CourseDetailsModel {
   gradingCategories: [string, number][];

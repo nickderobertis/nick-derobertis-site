@@ -1,0 +1,29 @@
+[
+  {
+    "id": "fin-model-course",
+    "name": "fin-model-course",
+    "display_name": "Financial Modeling Course",
+    "package_name": "fin_model_course",
+    "description": "Financial modeling course using Python and Excel.",
+    "repository_url": "https://github.com/nickderobertis/fin-model-course",
+    "docs_url": "https://nickderobertis.github.io/fin-model-course/"
+  },
+  {
+    "id": "py-finstmt",
+    "name": "py-finstmt",
+    "display_name": "Python Financial Statement Tools",
+    "package_name": "finstmt",
+    "description": "Work with financial statement data in Python. Can calculate free cash flows and help project\nfinancial statements, automatically balancing the balance sheet.",
+    "repository_url": "https://github.com/nickderobertis/py-finstmt",
+    "docs_url": "https://nickderobertis.github.io/py-finstmt/"
+  },
+  {
+    "id": "sensitivity",
+    "name": "sensitivity",
+    "display_name": "Python Sensitivity Analysis",
+    "package_name": "sensitivity",
+    "description": "Python sensitivity analysis - run models with varying inputs to produce \nvisualizations including gradient DataFrames and hex-bin plots",
+    "repository_url": "https://github.com/nickderobertis/sensitivity",
+    "docs_url": "https://nickderobertis.github.io/sensitivity/"
+  }
+]

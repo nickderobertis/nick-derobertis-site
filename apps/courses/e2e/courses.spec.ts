@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { courses } from "@site/data-access-courses";
+import { courses, relatedSoftwareFor } from "@site/data-access-courses";
 import { routeJourneys } from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This workspace keeps each app's browser journeys on that app's own Nx e2e target by design (CLAUDE.md, Journeys), and the journeys still drive the built artifact: courses:e2e depends on shell:prerender, so both render paths these tests open are the composed production bundle Pages publishes, never a development server. Splitting a separate e2e project out is a workspace-wide restructuring this change does not make.
@@ -92,6 +92,54 @@ for (const renderPath of renderPaths) {
       "href",
       "https://nickderobertis.github.io/fin-model-course",
     );
+  });
+
+  test(`${renderPath.name} closes each course with the software it is taught with`, async ({
+    page,
+  }) => {
+    await openCourses(page, renderPath.path);
+    const withSoftware = courses.filter(
+      (course) => relatedSoftwareFor(course).length > 0,
+    );
+    expect(withSoftware.map(({ title }) => title)).toEqual([
+      "Financial Modeling",
+    ]);
+
+    for (const course of courses) {
+      const section = pane(page, course.title).getByRole("region", {
+        name: "View related software",
+      });
+      const projects = relatedSoftwareFor(course);
+      if (projects.length === 0) {
+        await expect(section).toHaveCount(0);
+        continue;
+      }
+      await expect(section.getByRole("listitem")).toHaveCount(projects.length);
+      for (const project of projects) {
+        const title = project.display_name ?? project.name;
+        const card = section.getByRole("listitem", {
+          name: title,
+          exact: true,
+        });
+        await expect(
+          card.getByRole("heading", { level: 4, name: title }),
+        ).toBeVisible();
+        await expect(
+          card.getByText(project.package_name ?? project.name, { exact: true }),
+        ).toBeVisible();
+        if (project.description)
+          await expect(card).toContainText(
+            project.description.replace(/\s+/g, " ").trim(),
+          );
+        await expect(
+          card.getByRole("link", { name: "Github" }),
+        ).toHaveAttribute("href", project.repository_url ?? "");
+        await expect(card.getByRole("link", { name: "Docs" })).toHaveAttribute(
+          "href",
+          project.docs_url ?? "",
+        );
+      }
+    }
   });
 
   test(`${renderPath.name} reads a dark pane in the on-dark tokens with its university on a light plate`, async ({
@@ -195,7 +243,11 @@ for (const renderPath of renderPaths) {
     await page.setViewportSize({ width: 390, height: 844 });
     await openCourses(page, renderPath.path);
     const course = pane(page, "Financial Modeling");
-    const title = course.getByRole("heading", { name: "Financial Modeling" });
+    const title = course.getByRole("heading", {
+      level: 2,
+      name: "Financial Modeling",
+      exact: true,
+    });
     const topics = course.getByLabel("Financial Modeling topics");
     const mobileTitle = await title.boundingBox();
     const mobileTopics = await topics.boundingBox();

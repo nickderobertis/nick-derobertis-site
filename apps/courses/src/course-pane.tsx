@@ -1,13 +1,17 @@
 import type { Course } from "@site/data-access-core";
-import { buildCourseDetails } from "@site/data-access-courses";
+import {
+  buildCourseDetails,
+  relatedSoftwareFor,
+} from "@site/data-access-courses";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- The app deliberately initializes this shared library asynchronously at startup; these primitives still must be static component dependencies.
 import { ActionLink, Card } from "@site/design-system";
 import { CourseDetails } from "./course-details";
+import { RelatedSoftwareList } from "./related-software";
 
 /**
  * One course as the live site's pane showed it: its title and code, what it
  * covers, when it was taught, how students rated it, where, its website, and
- * the topics it covers. Every second pane is dark, and everything on it reads
+ * the topics it covers, then the software it is taught with. Every second pane is dark, and everything on it reads
  * in the on-dark tokens; the university's mark sits on its own light plate.
  */
 export function CoursePane({
@@ -19,6 +23,7 @@ export function CoursePane({
 }) {
   const titleId = `course-${course.id}`;
   const { hasDetails } = buildCourseDetails(course);
+  const software = relatedSoftwareFor(course);
   return (
     <Card
       className={dark ? "course-card course-card-dark" : "course-card"}
@@ -89,6 +94,9 @@ export function CoursePane({
           </section>
         ) : null}
       </div>
+      {software.length ? (
+        <RelatedSoftwareList courseId={titleId} projects={software} />
+      ) : null}
       {hasDetails ? (
         <details className="course-more" id={`${titleId}-details`}>
           <summary>Explore {course.title} details</summary>
