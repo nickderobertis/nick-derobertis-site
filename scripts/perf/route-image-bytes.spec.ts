@@ -16,11 +16,40 @@ import { z } from "zod";
  * registered `budgets.yaml` checked by the pinned onebudgetspec, whose command
  * runs route-image-bytes.mjs over the telemetry the real-browser audit writes.
  * Each scenario lays the registered file and the script beside a telemetry
- * fixture at the paths the budget names, so only the figure varies.
+ * fixture at the paths the budget names, so only the figure varies. Every
+ * figure is placed relative to the threshold onebudgetspec reads from that
+ * registered file, so the spec holds no number of its own.
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
 const telemetryPath = "dist/telemetry/tooling-perf/route-image-bytes.json";
+const budgetId = "route-image-transfer-bytes";
+const listReport = z.object({
+  budgets: z.array(
+    z.object({ id: z.string(), threshold: z.number().int().positive() }),
+  ),
+});
+
+/** The registered budget's threshold, as onebudgetspec reads it from its file. */
+function registeredThreshold() {
+  const result = spawnSync(
+    "bun",
+    ["x", "onebudgetspec", "list", "scripts/perf/budgets.yaml", "--json"],
+    { cwd: workspace, encoding: "utf8" },
+  );
+  const budget = listReport
+    .parse(JSON.parse(result.stdout))
+    .budgets.find(({ id }) => id === budgetId);
+  if (budget === undefined) {
+    throw new Error(`scripts/perf/budgets.yaml registers no ${budgetId}`);
+  }
+  return budget.threshold;
+}
+
+const threshold = registeredThreshold();
+const withinBytes = threshold - 1;
+const overBytes = threshold + 1;
+
 const checkReport = z.object({
   results: z.array(
     z.object({
@@ -46,9 +75,12 @@ const telemetry = (homeBytes: number) => ({
   schemaVersion: 1,
   routes: {
     "/": routeImages(homeBytes, "teaching-banner-1280.0123456789abcdef.avif"),
-    "/bio": routeImages(90_000, "story-cover-1920.0123456789abcdef.avif"),
+    "/bio": routeImages(
+      Math.floor(homeBytes / 3),
+      "story-cover-1920.0123456789abcdef.avif",
+    ),
     "/research": routeImages(
-      120_000,
+      Math.floor(homeBytes / 2),
       "research-banner-1920.0123456789abcdef.avif",
     ),
   },
@@ -90,29 +122,29 @@ function check(root: string) {
 describe("route-image-transfer-bytes", () => {
   it("is within its threshold when the heaviest route is, reporting every route", () => {
     const { status, budget } = check(
-      budgetTree(JSON.stringify(telemetry(400_000))),
+      budgetTree(JSON.stringify(telemetry(withinBytes))),
     );
 
     expect(status).toBe(0);
     expect(budget).toMatchObject({
-      id: "route-image-transfer-bytes",
+      id: budgetId,
       verdict: "within",
-      actual: 400_000,
-      threshold: 614_400,
+      actual: withinBytes,
+      threshold,
     });
     expect(JSON.parse(budget?.detail ?? "")).toEqual({
       heaviestRoute: "/",
-      routes: telemetry(400_000).routes,
+      routes: telemetry(withinBytes).routes,
     });
   });
 
   it("is over its threshold when the heaviest route is, naming that route", () => {
     const { status, budget } = check(
-      budgetTree(JSON.stringify(telemetry(700_000))),
+      budgetTree(JSON.stringify(telemetry(overBytes))),
     );
 
     expect(status).toBe(1);
-    expect(budget).toMatchObject({ verdict: "over", actual: 700_000 });
+    expect(budget).toMatchObject({ verdict: "over", actual: overBytes });
     expect(JSON.parse(budget?.detail ?? "")).toMatchObject({
       heaviestRoute: "/",
     });
@@ -145,7 +177,7 @@ describe("route-image-transfer-bytes", () => {
   });
 
   it("prints the figure on one line outside a budget check", () => {
-    const root = budgetTree(JSON.stringify(telemetry(400_000)));
+    const root = budgetTree(JSON.stringify(telemetry(withinBytes)));
     const result = spawnSync(
       process.execPath,
       [
@@ -156,6 +188,8 @@ describe("route-image-transfer-bytes", () => {
     );
 
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toBe("400000 image bytes on /, the heaviest route\n");
+    expect(result.stdout).toBe(
+      `${withinBytes} image bytes on /, the heaviest route\n`,
+    );
   });
 });
