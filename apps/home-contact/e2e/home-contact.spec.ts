@@ -13,7 +13,6 @@ import {
   remoteContract,
   requiredContrast,
 } from "@site/e2e-harness";
-import sharp from "sharp";
 
 homePaneJourneys("home-contact");
 
@@ -352,17 +351,30 @@ for (const path of paneRenderPaths(contact))
           const { x, y, width, height } = range.getBoundingClientRect();
           return { x, y, width, height };
         });
-        const { data, info } = await sharp(await page.screenshot({ clip }))
-          .removeAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true });
+        // The capture is decoded by the browser itself, so the journey reads
+        // painted pixels without pulling an image codec into the workspace.
+        const pixels = await page.evaluate(
+          async (png) => {
+            const bitmap = await createImageBitmap(
+              await (await fetch(`data:image/png;base64,${png}`)).blob(),
+            );
+            const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+            const context = canvas.getContext("2d");
+            context?.drawImage(bitmap, 0, 0);
+            return Array.from(
+              context?.getImageData(0, 0, bitmap.width, bitmap.height).data ??
+                [],
+            );
+          },
+          (await page.screenshot({ clip })).toString("base64"),
+        );
         let lightest: Rgba = [0, 0, 0, 1];
         let darkest: Rgba = [255, 255, 255, 1];
-        for (let offset = 0; offset < data.length; offset += info.channels) {
+        for (let offset = 0; offset < pixels.length; offset += 4) {
           const pixel: Rgba = [
-            data[offset] ?? 0,
-            data[offset + 1] ?? 0,
-            data[offset + 2] ?? 0,
+            pixels[offset] ?? 0,
+            pixels[offset + 1] ?? 0,
+            pixels[offset + 2] ?? 0,
             1,
           ];
           if (relativeLuminance(pixel) > relativeLuminance(lightest))
