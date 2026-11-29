@@ -147,7 +147,8 @@
   margin-left: 0.15rem;
   font-size: var(--step-1);
 }
-.course-university {
+/* The plate and name read top-down, unlike the score above its label. */
+.course-facts .course-university {
   flex-direction: column;
 }
 .course-university-name {
