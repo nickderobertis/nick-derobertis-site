@@ -122,6 +122,8 @@ async function inspect(
     pending?: PendingEntry[];
     roots?: Partial<Record<keyof PaneRoots, string>>;
     homeRoute?: boolean;
+    /** How many times the page is collected, as Home is once per slide. */
+    passes?: number;
   } = {},
 ) {
   const file = `page-${createHash("sha256").update(body).digest("hex").slice(0, 12)}.html`;
@@ -146,7 +148,9 @@ async function inspect(
   }
   // llmlint: ignore-end[e2e_uses_accessible_selectors]
   const pending = options.pending ?? [];
-  const rendered = await collectRendered(page, { pending, roots });
+  const rendered = [];
+  for (let pass = 0; pass < (options.passes ?? 1); pass += 1)
+    rendered.push(...(await collectRendered(page, { pending, roots })));
   const failures = await checkRendered({
     page,
     route: "/fixture",
@@ -437,6 +441,31 @@ test.describe("the home-contact pane's glows", () => {
     expect(
       await verdict(page, contact(twoGlows), { roots, homeRoute: true }),
     ).toEqual([]);
+  });
+
+  test("admit the same two layers collected over several passes, as Home is once per carousel slide", async ({
+    page,
+  }) => {
+    expect(
+      await verdict(page, contact(twoGlows), {
+        roots,
+        homeRoute: true,
+        passes: 5,
+      }),
+    ).toEqual([]);
+  });
+
+  test("refuse three distinct layers however many passes collect them", async ({
+    page,
+  }) => {
+    const failures = await verdict(
+      page,
+      contact(
+        `background: ${glow("20% 30%")}, ${glow("80% 70%")}, ${glow("50% 50%")}, #102030;`,
+      ),
+      { roots, homeRoute: true, passes: 5 },
+    );
+    expect(new Set(failures).size).toBe(3);
   });
 
   test("refuse a linear-gradient() on that root", async ({ page }) => {
