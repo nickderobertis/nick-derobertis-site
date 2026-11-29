@@ -7,7 +7,7 @@ const scenarios = standardVisualScenarios({
   query: (state) => `?state=${state}`,
   target: (page, state) =>
     state === "happy"
-      ? page.getByRole("heading", { name: "Who am I?" })
+      ? page.getByRole("region", { name: "Who am I?" })
       : state === "loading"
         ? page
             .getByRole("status", { name: "Loading story", exact: true })
