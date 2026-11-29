@@ -37,7 +37,7 @@ function entities(cv: unknown): Entity[] {
  * where to add the row. `Icon` draws nothing for such a class, so without this
  * a re-vendor naming a new icon would quietly render no icon at all.
  */
-export function unmappedIconClasses(
+export function unmappedIconClassProblems(
   cv: unknown,
   isMapped: (iconClass: string) => boolean,
 ): string[] {
@@ -123,7 +123,7 @@ function collection(cv: unknown, dotted: string): unknown[] {
  * add one. A page renders only a logo its remote ships as a derivative, so a
  * logo the CV gains without an original would otherwise render nothing.
  */
-export function undeclaredCvLogos(
+export function undeclaredCvLogoProblems(
   cv: unknown,
   sources: (owner: string) => ReadonlySet<string>,
 ): string[] {

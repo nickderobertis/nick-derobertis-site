@@ -97,12 +97,14 @@ describe("icon glyphs", () => {
         icon({ opacity: 0.6 }),
         icon({ fill: "rgb(204, 204, 204)" }),
         icon({ background: "transparent" }),
+        icon({ background: "rgba(255, 255, 255, 0.5)" }),
       ]),
     ).toEqual([
       'li "Liquidity": droplet has no painted fill (none)',
       'li "Liquidity": droplet is not fully opaque (fill rgba(15, 42, 63, 0.5), opacity 1)',
       'li "Liquidity": droplet is not fully opaque (fill rgb(15, 42, 63), opacity 0.6)',
       'li "Liquidity": droplet reads at 1.61:1 against rgb(255, 255, 255), under 3:1',
+      'li "Liquidity": droplet sits on no opaque background',
       'li "Liquidity": droplet sits on no opaque background',
     ]);
   });

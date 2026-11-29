@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import {
   cvIconClasses,
   declaredSources,
-  undeclaredCvLogos,
-  unmappedIconClasses,
+  undeclaredCvLogoProblems,
+  unmappedIconClassProblems,
 } from "./cv-icons";
 
 // llmlint: ignore-block[boundary_inputs_validated] The vendored CV is read here only to be walked for the icon classes and logos it names; data-access-core's validators are what hold it to its schema, in bundled.spec.ts.
@@ -16,7 +16,7 @@ const vendored: unknown = JSON.parse(
 
 describe("the vendored CV's icon classes", () => {
   test("each maps to a glyph in the design system's one table", () => {
-    expect(unmappedIconClasses(vendored, isIconClass)).toEqual([]);
+    expect(unmappedIconClassProblems(vendored, isIconClass)).toEqual([]);
   });
 
   test("are the ones the table records for them", () => {
@@ -36,11 +36,11 @@ describe("the vendored CV's icon classes", () => {
       },
       awards: [{ id: "no-icon" }],
     };
-    expect(unmappedIconClasses(fixture, isIconClass)).toEqual([
+    expect(unmappedIconClassProblems(fixture, isIconClass)).toEqual([
       'research.categories[1] "fixture-category" names the icon class "fas fa-rocket", which the glyph table in libs/design-system/src/icon-glyphs.ts does not map. Add a row mapping "fas fa-rocket" to a glyph @fortawesome/free-solid-svg-icons or @fortawesome/free-brands-svg-icons exports, with the reason beside it if that glyph is a substitute.',
     ]);
     expect(
-      unmappedIconClasses(
+      unmappedIconClassProblems(
         [{ logo_fa_icon_class_str: "fas fa-x" }],
         () => false,
       ),
@@ -53,7 +53,9 @@ describe("the vendored CV's icon classes", () => {
 describe("the vendored CV's university, award and research-category logos", () => {
   test("each has a declared original in the app that shows it", () => {
     expect(
-      undeclaredCvLogos(vendored, (owner) => declaredSources(".", owner)),
+      undeclaredCvLogoProblems(vendored, (owner) =>
+        declaredSources(".", owner),
+      ),
     ).toEqual([]);
   });
 
@@ -71,13 +73,15 @@ describe("the vendored CV's university, award and research-category logos", () =
     };
     const declared = (owner: string) =>
       new Set(owner === "apps/courses" ? ["cv:uf:logo_base64"] : []);
-    expect(undeclaredCvLogos(fixture, declared)).toEqual([
+    expect(undeclaredCvLogoProblems(fixture, declared)).toEqual([
       'university "fsu" names its logo_base64 logo, but apps/courses/src/assets/images.json declares no original with the source "cv:fsu:logo_base64". To add it, decode that image into apps/courses/src/assets/originals/, declare it in images.json with "source": "cv:fsu:logo_base64", run just optimize-images, and map that source to the generated module in apps/courses/src/logos.ts.',
       'award "fixture-award" names its logo_svg_text logo, but apps/awards/src/assets/images.json declares no original with the source "cv:fixture-award:logo_svg_text". To add it, write that SVG text, unchanged, into apps/awards/src/assets/originals/, declare it in images.json with "source": "cv:fixture-award:logo_svg_text", run just optimize-images, and map that source to the generated module in apps/awards/src/logos.ts.',
       'research category "fixture-category" names its logo_svg_text logo, but apps/research/src/assets/images.json declares no original with the source "cv:fixture-category:logo_svg_text". To add it, write that SVG text, unchanged, into apps/research/src/assets/originals/, declare it in images.json with "source": "cv:fixture-category:logo_svg_text", run just optimize-images, and map that source to the generated module in apps/research/src/logos.ts.',
     ]);
-    expect(undeclaredCvLogos({ research: 3 }, declared)).toEqual([]);
-    expect(undeclaredCvLogos({ awards: [null, 1] }, declared)).toEqual([]);
+    expect(undeclaredCvLogoProblems({ research: 3 }, declared)).toEqual([]);
+    expect(undeclaredCvLogoProblems({ awards: [null, 1] }, declared)).toEqual(
+      [],
+    );
     expect(declaredSources(".", "apps/no-such-app").size).toBe(0);
   });
 });

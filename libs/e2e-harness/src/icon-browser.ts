@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { mappedGlyphNames } from "@site/design-system/icon-glyphs";
-import { parseCssColor, type Rgba } from "./contrast.ts";
+import { compositeBackgrounds, parseCssColor, type Rgba } from "./contrast.ts";
 import {
   iconFillProblems,
   iconGlyphProblems,
@@ -16,46 +16,15 @@ import {
 /**
  * Every `svg[data-icon]` inside `root` (the whole document when omitted), as
  * the page rendered it: its glyph, its box, its path's computed fill, the
- * opacity it inherits and the opaque colour behind it.
+ * opacity it inherits and the opaque colour its ancestors' backgrounds
+ * composite to behind it.
  */
 export async function collectIcons(
   page: Page,
   root?: Locator,
 ): Promise<RenderedIcon[]> {
   const scope = root ?? page.locator("body");
-  return scope.evaluate((element) => {
-    const parse = (value: string): [number, number, number, number] => {
-      const match =
-        /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?/.exec(
-          value,
-        );
-      return match
-        ? [
-            Number(match[1]),
-            Number(match[2]),
-            Number(match[3]),
-            match[4] === undefined ? 1 : Number(match[4]),
-          ]
-        : [0, 0, 0, 0];
-    };
-    const background = (node: Element) => {
-      // Composite every painted ancestor's background, nearest first, until an
-      // opaque one is reached; the page's own canvas is white beneath all.
-      const layers: [number, number, number, number][] = [];
-      for (let at: Element | null = node; at; at = at.parentElement) {
-        const colour = parse(getComputedStyle(at).backgroundColor);
-        if (colour[3] > 0) layers.push(colour);
-        if (colour[3] >= 1) break;
-      }
-      let result: [number, number, number] = [255, 255, 255];
-      for (const [red, green, blue, alpha] of layers.reverse())
-        result = [
-          red * alpha + result[0] * (1 - alpha),
-          green * alpha + result[1] * (1 - alpha),
-          blue * alpha + result[2] * (1 - alpha),
-        ];
-      return `rgb(${result.map(Math.round).join(", ")})`;
-    };
+  const icons = await scope.evaluate((element) => {
     const where = (node: Element) => {
       const labelled = node.closest(
         "[aria-label], [aria-labelledby], h1, h2, h3, h4, h5, a, li, legend",
@@ -71,8 +40,12 @@ export async function collectIcons(
     return [...element.querySelectorAll("svg[data-icon]")].map((svg) => {
       const box = svg.getBoundingClientRect();
       let opacity = 1;
-      for (let at: Element | null = svg; at; at = at.parentElement)
-        opacity *= Number(getComputedStyle(at).opacity);
+      const backgrounds: string[] = [];
+      for (let at: Element | null = svg; at; at = at.parentElement) {
+        const style = getComputedStyle(at);
+        opacity *= Number(style.opacity);
+        backgrounds.push(style.backgroundColor);
+      }
       const path = svg.querySelector("path") ?? svg;
       return {
         where: where(svg),
@@ -83,10 +56,22 @@ export async function collectIcons(
         height: box.height,
         fill: getComputedStyle(path).fill,
         opacity,
-        background: background(svg),
+        backgrounds,
       };
     });
   });
+  return icons.map(({ backgrounds, ...icon }) => ({
+    ...icon,
+    background: cssRgb(
+      compositeBackgrounds(
+        backgrounds.filter((fill) => fill !== "transparent").map(parseCssColor),
+      ),
+    ),
+  }));
+}
+
+function cssRgb(colour: Rgba): string {
+  return `rgb(${colour.slice(0, 3).map(Math.round).join(", ")})`;
 }
 
 /**
@@ -170,16 +155,19 @@ export async function measurePaint(
   return paintStats(Uint8Array.from(data), width, height, 4, background);
 }
 
-/** The opaque colour behind an element: its nearest painted ancestor's fill. */
+/**
+ * The opaque colour behind an element: every painted ancestor's background,
+ * nearest first, composited down to one opaque colour over the page's canvas.
+ */
 export async function opaqueBackground(element: Locator): Promise<Rgba> {
-  return parseCssColor(
-    await element.evaluate((node) => {
-      for (let at = node.parentElement; at; at = at.parentElement) {
-        const fill = getComputedStyle(at).backgroundColor;
-        if (fill !== "rgba(0, 0, 0, 0)" && fill !== "transparent") return fill;
-      }
-      return "rgb(255, 255, 255)";
-    }),
+  const layers = await element.evaluate((node) => {
+    const fills: string[] = [];
+    for (let at = node.parentElement; at; at = at.parentElement)
+      fills.push(getComputedStyle(at).backgroundColor);
+    return fills;
+  });
+  return compositeBackgrounds(
+    layers.filter((fill) => fill !== "transparent").map(parseCssColor),
   );
 }
 

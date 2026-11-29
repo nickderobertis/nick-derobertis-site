@@ -73,6 +73,20 @@ export function composite(top: Rgba, bottom: Rgba): Rgba {
   ];
 }
 
+/**
+ * The opaque colour a stack of element backgrounds paints, nearest first: each
+ * translucent layer composited over the next until an opaque one is reached,
+ * over the page's white canvas beneath them all.
+ */
+export function compositeBackgrounds(layers: readonly Rgba[]): Rgba {
+  const opaqueAt = layers.findIndex((layer) => layer[3] >= 1);
+  const painted = opaqueAt === -1 ? layers : layers.slice(0, opaqueAt + 1);
+  return painted.reduceRight<Rgba>(
+    (beneath, layer) => composite(layer, beneath),
+    white,
+  );
+}
+
 /** WCAG relative luminance of an opaque colour. */
 export function relativeLuminance(color: Rgba): number {
   const linear = (channel: number) => {

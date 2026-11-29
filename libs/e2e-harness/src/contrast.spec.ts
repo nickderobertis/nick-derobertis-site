@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import {
   black,
   composite,
+  compositeBackgrounds,
   contrastRatio,
   hexColour,
   parseCssColor,
@@ -31,6 +32,20 @@ test("refuses a colour it cannot rate", () => {
 test("composites a translucent layer over an opaque one", () => {
   expect(composite([0, 0, 0, 0.5], white)).toEqual([127.5, 127.5, 127.5, 1]);
   expect(composite([10, 20, 30, 1], white)).toEqual([10, 20, 30, 1]);
+});
+
+test("composites translucent backgrounds down to an opaque colour", () => {
+  expect(compositeBackgrounds([])).toEqual(white);
+  expect(compositeBackgrounds([[0, 0, 0, 0.5]])).toEqual([
+    127.5, 127.5, 127.5, 1,
+  ]);
+  expect(
+    compositeBackgrounds([
+      [0, 0, 0, 0.5],
+      [10, 20, 30, 1],
+      [255, 0, 0, 1],
+    ]),
+  ).toEqual([5, 10, 15, 1]);
 });
 
 test("rates contrast the way WCAG does, in either order", () => {

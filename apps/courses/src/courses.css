@@ -194,11 +194,11 @@
   color: var(--navy);
   background: var(--logo-plate);
 }
-/* The live site's university logos stood 40px tall; each is its derivative's
-   shape, filled with the plate's navy. */
+/* Each logo stands at the live site's height, which `universityLogoHeight` in
+   logos.ts sets inline; it is its derivative's shape, filled with the plate's
+   navy. */
 .course-university-logo {
   display: block;
-  height: 40px;
   background-color: currentcolor;
   mask: var(--mark-image) center / contain no-repeat;
 }

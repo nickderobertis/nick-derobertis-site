@@ -7,7 +7,7 @@ import {
 import { ActionLink, Card, Icon, isIconClass } from "@site/design-system";
 import type { CSSProperties } from "react";
 import { CourseDetails } from "./course-details";
-import { logoMaskImage, universityLogo } from "./logos";
+import { logoMaskImage, universityLogo, universityLogoHeight } from "./logos";
 import { RelatedSoftwareList } from "./related-software";
 
 /**
@@ -75,9 +75,12 @@ export function CoursePane({
                         aria-label={`${course.university_name} logo`}
                         style={
                           // React types `style` without custom properties;
-                          // the mask reads this one knob.
+                          // the mask reads this one knob. The height is set
+                          // here rather than in the stylesheet, so logos.ts
+                          // is its one source.
                           {
                             "--mark-image": logoMaskImage(logo),
+                            height: universityLogoHeight,
                             aspectRatio: `${logo.width} / ${logo.height}`,
                           } as CSSProperties
                         }

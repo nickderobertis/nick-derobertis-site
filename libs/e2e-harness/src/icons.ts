@@ -81,7 +81,8 @@ export function iconSizeProblems(icons: readonly RenderedIcon[]): string[] {
   });
 }
 
-function opaque(colour: string): Rgba | undefined {
+/** A computed colour as RGBA, or `undefined` where it names no sRGB colour. */
+function parsedColour(colour: string): Rgba | undefined {
   try {
     return parseCssColor(colour);
   } catch {
@@ -96,14 +97,15 @@ function opaque(colour: string): Rgba | undefined {
 export function iconFillProblems(icons: readonly RenderedIcon[]): string[] {
   return icons.flatMap((icon) => {
     const at = `${icon.where}: ${icon.glyph}`;
-    const fill = opaque(icon.fill);
+    const fill = parsedColour(icon.fill);
     if (!fill) return [`${at} has no painted fill (${icon.fill})`];
     if (fill[3] < 1 || icon.opacity < 1)
       return [
         `${at} is not fully opaque (fill ${icon.fill}, opacity ${icon.opacity})`,
       ];
-    const background = opaque(icon.background);
-    if (!background) return [`${at} sits on no opaque background`];
+    const background = parsedColour(icon.background);
+    if (!background || background[3] < 1)
+      return [`${at} sits on no opaque background`];
     const ratio = contrastRatio(fill, background);
     return ratio < 3
       ? [

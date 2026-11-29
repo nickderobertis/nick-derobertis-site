@@ -58,6 +58,8 @@ test("names the university and where it teaches the course", () => {
   });
   // Drawn as a mask of this remote's own derivatives, in the plate's colour.
   expect(logo.getAttribute("style")).toMatch(/image-set\(.*logo-vcu-136/);
+  // At the height logos.ts gives it, its one source.
+  expect(logo.style.height).toBe("40px");
   expect(logo).toHaveClass("course-university-logo");
   expect(logo.closest(".course-university-plate")).not.toBeNull();
 });
