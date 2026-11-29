@@ -24,6 +24,12 @@ if (!output)
   fail(
     "--output needs a path; pass one, or omit it to write libs/data-access-courses/src/related-software.json",
   );
+// The slice is JSON, and an argument that reads as another flag or carries a
+// NUL is a mistyped command line rather than somewhere to write it.
+if (!/\.json$/.test(output) || output.startsWith("-") || output.includes("\0"))
+  fail(
+    `--output must name a .json file, not ${JSON.stringify(output)}; pass one, then rerun`,
+  );
 
 /** One vendored domain, read and held to the CV schema before it is used. */
 function domain<Name extends "courses" | "software_projects">(name: Name) {

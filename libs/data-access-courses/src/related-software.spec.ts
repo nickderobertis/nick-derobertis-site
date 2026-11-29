@@ -62,6 +62,24 @@ describe("the committed related-software slice", () => {
   });
 });
 
+test.each(["slice.txt", "--help"])(
+  "refuses an --output of %s, which names no JSON file",
+  (output) => {
+    const run = spawnSync(
+      process.execPath,
+      [
+        "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+        generator,
+        "--output",
+        output,
+      ],
+      { encoding: "utf8" },
+    );
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain("--output must name a .json file");
+  },
+);
+
 describe("a course's related software", () => {
   test("lists the projects the course names, in its order", () => {
     expect(
