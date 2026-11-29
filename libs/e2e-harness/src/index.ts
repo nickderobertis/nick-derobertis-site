@@ -25,6 +25,31 @@ export {
   paneRenderPaths,
 } from "./home-panes.ts";
 export {
+  collectIcons,
+  computedColour,
+  expectIcon,
+  expectIconsAudited,
+  measurePaint,
+} from "./icon-browser.ts";
+export {
+  type ExpectedTopic,
+  filledGlyphProblems,
+  iconFillProblems,
+  iconGlyphProblems,
+  iconSizeLimit,
+  iconSizeProblems,
+  minimumGlyphFill,
+  type PaintStats,
+  paintStats,
+  type RenderedIcon,
+  type RenderedTopic,
+  refusedContactGlyphs,
+  sameColour,
+  solidMarkProblems,
+  topicMismatches,
+  warningTriangle,
+} from "./icons.ts";
+export {
   hoverUntilPreloading,
   hoverUntilRemoteRequested,
   navLink,

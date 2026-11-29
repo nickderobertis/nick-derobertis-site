@@ -88,6 +88,14 @@
   font-size: var(--step-1);
   line-height: 1.55;
 }
+/* Before the dark pane's heading rule, so a dark pane's topics heading reads
+   in its on-dark token like every other heading there. */
+.course-topics h3 {
+  margin: 0 0 1.25rem;
+  color: var(--navy);
+  text-align: center;
+  font: 400 var(--step-2) / 1.2 var(--font-serif);
+}
 .course-card-dark h2,
 .course-card-dark h3 {
   color: var(--on-dark-heading);
@@ -210,12 +218,6 @@
 }
 .course-card-dark .course-action {
   --action-focus-ring: var(--on-dark-heading);
-}
-.course-topics h3 {
-  margin: 0 0 1.25rem;
-  color: var(--navy);
-  text-align: center;
-  font: 400 var(--step-2) / 1.2 var(--font-serif);
 }
 .course-topics ul {
   display: grid;
