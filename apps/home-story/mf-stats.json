@@ -36,19 +36,19 @@
         "js": {
           "async": [],
           "sync": [
-            "27.48279570bea60a1a.js"
+            "805.857d5eaf700760fd.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "27.1575c1a66dee297e.css"
+            "805.eeb8d27e03553ff1.css"
           ]
         }
       },
       "usedIn": [
-        "./Skeleton",
-        "./Page"
+        "./Page",
+        "./Skeleton"
       ],
       "usedExports": [],
       "fallback": ""
@@ -66,13 +66,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.0e0451a3638d616f.js"
+            "main.a508ca11f465798e.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.84bab73e16d1dbd9.css"
+            "main.31b4acc9af999c70.css"
           ]
         }
       },
@@ -93,13 +93,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.0e0451a3638d616f.js"
+            "main.a508ca11f465798e.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.84bab73e16d1dbd9.css"
+            "main.31b4acc9af999c70.css"
           ]
         }
       },
@@ -150,14 +150,16 @@
           "sync": [
             "__federation_expose_Page.35a6428d4c2e9881.js"
           ],
-          "async": []
+          "async": [
+            "6.64ed325042473d55.js"
+          ]
         },
         "css": {
           "sync": [
             "__federation_expose_Page.4bc5e9f2d5e62a77.css"
           ],
           "async": [
-            "27.1575c1a66dee297e.css"
+            "805.eeb8d27e03553ff1.css"
           ]
         }
       }
@@ -175,14 +177,16 @@
           "sync": [
             "__federation_expose_Skeleton.b8cc87afcf213037.js"
           ],
-          "async": []
+          "async": [
+            "6.64ed325042473d55.js"
+          ]
         },
         "css": {
           "sync": [
             "__federation_expose_Skeleton.4bc5e9f2d5e62a77.css"
           ],
           "async": [
-            "27.1575c1a66dee297e.css"
+            "805.eeb8d27e03553ff1.css"
           ]
         }
       }
