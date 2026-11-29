@@ -54,13 +54,13 @@
         "js": {
           "async": [],
           "sync": [
-            "258.4aacae04a07d8bd7.js"
+            "27.dbfedec42db3ae66.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "258.8322fa65b04fa79d.css"
+            "27.1575c1a66dee297e.css"
           ]
         }
       },
@@ -77,13 +77,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.9708944653ec288c.js"
+            "main.a7e32d0513a84b3d.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.3491930e5910d2bf.css"
+            "main.13a9982ffdf002aa.css"
           ]
         }
       },
@@ -100,13 +100,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.9708944653ec288c.js"
+            "main.a7e32d0513a84b3d.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.3491930e5910d2bf.css"
+            "main.13a9982ffdf002aa.css"
           ]
         }
       },
@@ -130,10 +130,10 @@
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.67cb0f7d1775cec1.css"
+            "__federation_expose_Page.e8547820f2d6d77d.css"
           ],
           "async": [
-            "258.8322fa65b04fa79d.css"
+            "27.1575c1a66dee297e.css"
           ]
         }
       },
@@ -151,10 +151,10 @@
         },
         "css": {
           "sync": [
-            "__federation_expose_Skeleton.67cb0f7d1775cec1.css"
+            "__federation_expose_Skeleton.e8547820f2d6d77d.css"
           ],
           "async": [
-            "258.8322fa65b04fa79d.css"
+            "27.1575c1a66dee297e.css"
           ]
         }
       },
