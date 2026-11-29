@@ -9,12 +9,6 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # The just-installer spec reads the latest release from the GitHub API, which
-    # refuses unauthenticated requests from shared runner addresses once their
-    # rate limit is spent; install-just.sh sends this read-only token when set.
-    env:
-      # llmlint: ignore[changed_behavior_has_e2e] This CI-only credential for a tooling download has no browser interface; ci-tools-contract.spec.ts drives the real installer, which forwards it, against the live API.
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
