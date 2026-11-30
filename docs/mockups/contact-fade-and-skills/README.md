@@ -25,8 +25,8 @@ recommending either. It ends with the gaps, numbered, as candidate fixes.
   - Option B is reproduced exactly as the earlier mock-ups wrote it, on today's
     build.
 - **Skills captures** are of the live site (https://nickderobertis.com) and of
-  the redesign as it is built now, with no overlay CSS. They were taken on the
-  same day with the same browser.
+  the redesign as it is built now, with no overlay CSS. Each live and
+  redesign pair was taken on the same day with the same browser.
   - Each is cropped to the Skills section, plus whatever the interaction adds
     to it (an open dropdown menu or a tooltip).
   - The live site's header is fixed to the top of the window. Every live crop
@@ -88,8 +88,8 @@ recommending either. It ends with the gaps, numbered, as candidate fixes.
     is the grey-blue "mud".
 - **Phone width:** every contact variant was checked for sideways overflow at
   375px. The document's scroll width stayed at exactly 375px in all of them.
-- **Format and size:** WebP at quality 72. There are **82 images, 2,735
-  KiB in total** (2,800,414 bytes).
+- **Format and size:** WebP at quality 72. There are **105 images, 2,890
+  KiB in total** (2,958,886 bytes).
 - **Private details:** no image shows a phone number, a postal address or a map.
   - **Checked at capture time:** for every image, the script scanned what was
     rendered inside the crop as it was captured, including any open menu or
@@ -102,6 +102,18 @@ recommending either. It ends with the gaps, numbered, as candidate fixes.
     them.
   - The live site's own contact section, and its header with the phone icon,
     are outside every crop.
+  - **Live menu samples:** the longest live menus run past the Skills section
+    and lie over the page below it. So each live sample image in "A
+    representative sample of options" had two further checks at capture time:
+    - Every point of the crop, on an 8px grid, was checked to be topmost on the
+      Skills section (the open menu).
+    - The crop was then shot again with everything outside the Skills section
+      hidden, and the two shots had to be identical pixel for pixel. All 21
+      were.
+    - Two of them, Frameworks → Vercel and Dev-Ops → CloudFormation, sit over
+      the live contact section. Its text lies under the opaque menu inside
+      those crops, so the text scan alone flagged them. The identical-pixels
+      check shows that none of it reaches the image.
 
 ---
 
@@ -604,39 +616,375 @@ Overall:
   opens on Frameworks and @graphql-codegen, and each category opens on its
   alphabetically first skill.
 
-### Every option, checked: does choosing it update the view?
+### Every option, chosen by real input: does it update the chart?
 
-Each option was chosen by script on each site, and the script checked what
-changed.
+Every option was **selected through the page's own controls by real input**, and
+the chart was compared before and after. A script drove the real pointer and
+keyboard, but nothing was selected programmatically: no `selectOption`, no
+dispatched events, no element clicks without a pointer.
+
+- **Redesign, every option (199):** the 7 Category options and all 192 Skill
+  options across the 7 categories.
+  - For each option, a real click on **View Dropdowns** mounts the selects on
+    their default (Frameworks and @graphql-codegen). A real click opens the
+    Category select, then Home, the Down arrow the right number of times and
+    Enter choose the category. The Skill select is chosen the same way.
+  - The script then confirmed that the select shows the option and read the
+    facts box under the selects.
+  - A real click on **View Chart** then shows the chart, and the script recorded
+    its SVG markup (coordinates rounded to 0.01) and its pixels.
+  - Both are compared with the chart reached by the same View Dropdowns, View
+    Chart path with nothing chosen.
+- **Live site, a sample (24 selections):** the default, first, middle and last
+  option of each dropdown.
+  - **The dropdowns:** the live dropdown view's category rows (7), and each
+    category's own menu (its direct children: Programming 53, Data Science 27,
+    Frameworks 66, Dev-Ops 31, Presentation 9, Other 12, IoT 4).
+  - **The sample:** the default is nothing open, the view as it loads. Then
+    first, middle (row ⌈n/2⌉) and last of each. That is Programming, Dev-Ops and
+    IoT for the category rows, and three rows for each of the seven menus.
+  - **The selection:** each sample began from a fresh load of
+    https://nickderobertis.com. A real click on View Dropdowns came first, and
+    for a menu row a real click on its category row. The real mouse wheel then
+    scrolled the row into view, and the script waited for the live page's
+    smooth scrolling to stop. It confirmed the row was the element under the
+    pointer, then pressed and released the real mouse button on it.
+  - **The chart:** before and after the click, the script recorded the chart's
+    Plotly sunburst markup (coordinates rounded to 0.1) while it was hidden.
+    After a real click on View Chart it recorded the markup again, with the
+    chart's pixels. Both were compared with the chart reached by the same View
+    Dropdowns, View Chart path in the same load before anything was chosen.
+- **Why the live check is a sample:**
+  - The live tree has 1,262 rows over six levels. On the live page, opening a
+    menu covers the rows below it, and a click on an end point closes every
+    menu. So each selection has to start from a fresh load of the full live
+    site, with its smooth scrolling allowed to settle at every step.
+  - It is also the production site, which this check should not load over a
+    thousand times.
+  - The full live option list is compared as text in the section above, so the
+    sample only has to show how a selection behaves. Nested menus below the
+    first level are not sampled.
+- **Control, so a "no" means no change:** on the live site a real click on the
+  Programming segment changed both the markup and the pixels. On the redesign
+  the "Explore IoT category" button did the same.
+
+| Result | Live site (sample of 24) | Redesign (all 199) |
+|---|---|---|
+| **The selection took** | 24 of 24: each category click opened its menu, each branch click opened that row's menu, and each end-point click closed every menu | 199 of 199: the select shows the option chosen |
+| **The view under the dropdowns updated** | 24 of 24 changed which menus are open (rows carry their own bars and hours, so there is no separate facts box) | 199 of 199 show the chosen skill's facts. 197 differ from the default; the other 2 are the defaults themselves (Category **Frameworks** and Skill **@graphql-codegen**), whose facts are already shown |
+| **The chart updated** | **0 of 24.** The hidden chart did not change, and View Chart shows the default chart | **0 of 199.** View Chart shows the default chart |
+
+**Options where selection fails to update the chart:**
+
+- **Redesign:** all 199, listed one per row in the blocks below. Each block
+  also gives the facts box the selection showed.
+- **Live site:** all 24 sampled options, in the table below.
+- **On both sites the dropdowns and the chart are independent.** A dropdown
+  selection never reaches the chart: it changes only the dropdown view. Neither
+  site claims otherwise. The live description says "Click the dropdowns to see
+  nested skills". The redesign's description says the same, and the redesign
+  has no nested skills to see.
+
+Live sample, by real pointer:
+
+| Dropdown | Sample | Option | Kind | Dropdown view after the click | Chart changed |
+|---|---|---|---|---|---|
+| Category rows | first (1 of 7) | Programming | category | Programming open (was nothing open) | **no** |
+| Category rows | middle (4 of 7) | Dev-Ops | category | Dev-Ops open (was nothing open) | **no** |
+| Category rows | last (7 of 7) | IoT | category | IoT open (was nothing open) | **no** |
+| Programming menu | first (1 of 53) | Software Development | branch | Programming → Software Development open (was Programming open) | **no** |
+| Programming menu | middle (27 of 53) | Documentation | branch | Programming → Documentation open (was Programming open) | **no** |
+| Programming menu | last (53 of 53) | MATLAB | end point | nothing open (was Programming open) | **no** |
+| Data Science menu | first (1 of 27) | Statistics | branch | Data Science → Statistics open (was Data Science open) | **no** |
+| Data Science menu | middle (14 of 27) | Time-Series | branch | Data Science → Time-Series open (was Data Science open) | **no** |
+| Data Science menu | last (27 of 27) | Deep Learning | end point | nothing open (was Data Science open) | **no** |
+| Frameworks menu | first (1 of 66) | pandas | end point | nothing open (was Frameworks open) | **no** |
+| Frameworks menu | middle (33 of 66) | Vercel | end point | nothing open (was Frameworks open) | **no** |
+| Frameworks menu | last (66 of 66) | Prometheus | end point | nothing open (was Frameworks open) | **no** |
+| Dev-Ops menu | first (1 of 31) | Server Administration | branch | Dev-Ops → Server Administration open (was Dev-Ops open) | **no** |
+| Dev-Ops menu | middle (16 of 31) | VPC | end point | nothing open (was Dev-Ops open) | **no** |
+| Dev-Ops menu | last (31 of 31) | CloudFormation | end point | nothing open (was Dev-Ops open) | **no** |
+| Presentation menu | first (1 of 9) | Templating | branch | Presentation → Templating open (was Presentation open) | **no** |
+| Presentation menu | middle (5 of 9) | Documentation | branch | Presentation → Documentation open (was Presentation open) | **no** |
+| Presentation menu | last (9 of 9) | HTML | end point | nothing open (was Presentation open) | **no** |
+| Other menu | first (1 of 12) | Excel | branch | Other → Excel open (was Other open) | **no** |
+| Other menu | middle (6 of 12) | Project Management | end point | nothing open (was Other open) | **no** |
+| Other menu | last (12 of 12) | Bloomberg Terminal | end point | nothing open (was Other open) | **no** |
+| IoT menu | first (1 of 4) | Circuit Python | end point | nothing open (was IoT open) | **no** |
+| IoT menu | middle (2 of 4) | Embedded Devices | end point | nothing open (was IoT open) | **no** |
+| IoT menu | last (4 of 4) | Smart Home Automation | end point | nothing open (was IoT open) | **no** |
+
+Redesign, every option, by real click and keys:
+
+<details><summary><strong>Frameworks</strong>: the category option and its 64 skills, 65 options; chart changed for 0 of 65</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **Frameworks** (default) | yes | @graphql-codegen · Proficient · Est. Hours: 239 · First used: 5 years ago | **no** |
+| @graphql-codegen (default) | yes | @graphql-codegen · Proficient · Est. Hours: 239 · First used: 5 years ago | **no** |
+| Airflow | yes | Airflow · Advanced · Est. Hours: 642 · First used: 3 years ago | **no** |
+| Angular | yes | Angular · Advanced · Est. Hours: 735 · First used: 10 years ago | **no** |
+| Babel | yes | Babel · Familiar · Est. Hours: 3 · First used: 6 years ago | **no** |
+| Beautiful Soup | yes | Beautiful Soup · Familiar · Est. Hours: 73 · First used: 11 years ago | **no** |
+| Bootstrap | yes | Bootstrap · Proficient · Est. Hours: 124 · First used: 6 years ago | **no** |
+| Celery | yes | Celery · Advanced · Est. Hours: 397 · First used: 8 years ago | **no** |
+| Compodoc | yes | Compodoc · Proficient · Est. Hours: 25 · First used: 10 years ago | **no** |
+| Cypress | yes | Cypress · Proficient · Est. Hours: 83 · First used: 3 years ago | **no** |
+| Dash | yes | Dash · Familiar · Est. Hours: 30 · First used: 7 years ago | **no** |
+| Detekt | yes | Detekt · Familiar · Est. Hours: 239 · First used: 5 years ago | **no** |
+| DGS | yes | DGS · Proficient · Est. Hours: 955 · First used: 5 years ago | **no** |
+| Django | yes | Django · Familiar · Est. Hours: 45 · First used: 10 years ago | **no** |
+| ESLint | yes | ESLint · Proficient · Est. Hours: 27 · First used: 5 years ago | **no** |
+| FastAPI | yes | FastAPI · High Aptitude · Est. Hours: 3,136 · First used: 6 years ago | **no** |
+| fire | yes | fire · Proficient · Est. Hours: 10 · First used: 8 years ago | **no** |
+| Flask | yes | Flask · High Aptitude · Est. Hours: 1,225 · First used: 10 years ago | **no** |
+| GeoPandas | yes | GeoPandas · Advanced · Est. Hours: 60 · First used: 6 years ago | **no** |
+| Google Charts | yes | Google Charts · Proficient · Est. Hours: 62 · First used: 6 years ago | **no** |
+| Google Maps API | yes | Google Maps API · Proficient · Est. Hours: 133 · First used: 6 years ago | **no** |
+| Grafana | yes | Grafana · Familiar · Est. Hours: 45 · First used: 8 years ago | **no** |
+| GraphQL | yes | GraphQL · Advanced · Est. Hours: 1,672 · First used: 5 years ago | **no** |
+| HoloViews | yes | HoloViews · Proficient · Est. Hours: 37 · First used: 7 years ago | **no** |
+| Jest | yes | Jest · Advanced · Est. Hours: 1,374 · First used: 5 years ago | **no** |
+| Jinja2 | yes | Jinja2 · Advanced · Est. Hours: 260 · First used: 10 years ago | **no** |
+| jQuery | yes | jQuery · Familiar · Est. Hours: 25 · First used: 10 years ago | **no** |
+| Jupyter | yes | Jupyter · Advanced · Est. Hours: 1,835 · First used: 11 years ago | **no** |
+| lxml | yes | lxml · Advanced · Est. Hours: 142 · First used: 11 years ago | **no** |
+| Material Design | yes | Material Design · Familiar · Est. Hours: 74 · First used: 6 years ago | **no** |
+| Matplotlib | yes | Matplotlib · Advanced · Est. Hours: 234 · First used: 11 years ago | **no** |
+| NextJS | yes | NextJS · Advanced · Est. Hours: 2,047 · First used: 4 years ago | **no** |
+| NumPy | yes | NumPy · Advanced · Est. Hours: 379 · First used: 11 years ago | **no** |
+| pandas | yes | pandas · High Aptitude · Est. Hours: 2,208 · First used: 11 years ago | **no** |
+| Panel | yes | Panel · Advanced · Est. Hours: 1,116 · First used: 6 years ago | **no** |
+| Pelican | yes | Pelican · Proficient · Est. Hours: 30 · First used: 7 years ago | **no** |
+| Playwright | yes | Playwright · Advanced · Est. Hours: 684 · First used: 4 years ago | **no** |
+| Plotly | yes | Plotly · Proficient · Est. Hours: 62 · First used: 6 years ago | **no** |
+| PostgreSQL | yes | PostgreSQL · Advanced · Est. Hours: 718 · First used: 10 years ago | **no** |
+| Prometheus | yes | Prometheus · Familiar · Est. Hours: 45 · First used: 8 years ago | **no** |
+| pydantic | yes | pydantic · High Aptitude · Est. Hours: 235 · First used: 7 years ago | **no** |
+| pytest | yes | pytest · Advanced · Est. Hours: 446 · First used: 8 years ago | **no** |
+| Qt | yes | Qt · Familiar · Est. Hours: 10 · First used: 5 years ago | **no** |
+| React | yes | React · Advanced · Est. Hours: 3,913 · First used: 6 years ago | **no** |
+| React Native | yes | React Native · Advanced · Est. Hours: 4,123 · First used: 5 years ago | **no** |
+| Redis | yes | Redis · Advanced · Est. Hours: 89 · First used: 8 years ago | **no** |
+| Requests | yes | Requests · Advanced · Est. Hours: 260 · First used: 10 years ago | **no** |
+| Sass | yes | Sass · Proficient · Est. Hours: 320 · First used: 6 years ago | **no** |
+| scikit-learn | yes | scikit-learn · Proficient · Est. Hours: 138 · First used: 10 years ago | **no** |
+| SciPy | yes | SciPy · Proficient · Est. Hours: 91 · First used: 11 years ago | **no** |
+| Selenium | yes | Selenium · Advanced · Est. Hours: 293 · First used: 11 years ago | **no** |
+| Sphinx | yes | Sphinx · Advanced · Est. Hours: 186 · First used: 7 years ago | **no** |
+| Spring Boot | yes | Spring Boot · Familiar · Est. Hours: 239 · First used: 5 years ago | **no** |
+| SQLAlchemy | yes | SQLAlchemy · High Aptitude · Est. Hours: 1,362 · First used: 10 years ago | **no** |
+| Storybook | yes | Storybook · Proficient · Est. Hours: 147 · First used: 5 years ago | **no** |
+| Streamlit | yes | Streamlit · Advanced · Est. Hours: 290 · First used: 4 years ago | **no** |
+| Svelte | yes | Svelte · Proficient · Est. Hours: 40 · First used: 5 years ago | **no** |
+| SymPy | yes | SymPy · Advanced · Est. Hours: 135 · First used: 10 years ago | **no** |
+| typer | yes | typer · Proficient · Est. Hours: 34 · First used: 6 years ago | **no** |
+| Uvicorn | yes | Uvicorn · Proficient · Est. Hours: 42 · First used: 6 years ago | **no** |
+| Vite | yes | Vite · Familiar · Est. Hours: 27 · First used: 4 years ago | **no** |
+| vitest | yes | vitest · Proficient · Est. Hours: 32 · First used: 4 years ago | **no** |
+| Wagtail | yes | Wagtail · Familiar · Est. Hours: 34 · First used: 8 years ago | **no** |
+| Webpack | yes | Webpack · Proficient · Est. Hours: 30 · First used: 6 years ago | **no** |
+| xlwings | yes | xlwings · Advanced · Est. Hours: 40 · First used: 7 years ago | **no** |
+
+</details>
+
+<details><summary><strong>Programming</strong>: the category option and its 49 skills, 50 options; chart changed for 0 of 50</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **Programming** | yes | Asynchronous Programming · Advanced · Est. Hours: 1,677 · First used: 9 years ago | **no** |
+| Asynchronous Programming | yes | Asynchronous Programming · Advanced · Est. Hours: 1,677 · First used: 9 years ago | **no** |
+| Automated testing | yes | Automated testing · Advanced · Est. Hours: 5,076 · First used: 8 years ago | **no** |
+| automation | yes | automation · High Aptitude · Est. Hours: 1,448 · First used: 14 years ago | **no** |
+| Back-end Development | yes | Back-end Development · High Aptitude · Est. Hours: 9,990 · First used: 14 years ago | **no** |
+| Bash | yes | Bash · Proficient · Est. Hours: 260 · First used: 10 years ago | **no** |
+| Browser automation | yes | Browser automation · Advanced · Est. Hours: 841 · First used: 10 years ago | **no** |
+| Browser Extension Development | yes | Browser Extension Development · Proficient · Est. Hours: 174 · First used: 3 years ago | **no** |
+| CLI Development | yes | CLI Development · Proficient · Est. Hours: 520 · First used: 10 years ago | **no** |
+| CMS | yes | CMS · Advanced · Est. Hours: 99 · First used: 8 years ago | **no** |
+| Cryptography | yes | Cryptography · Proficient · Est. Hours: 78 · First used: 10 years ago | **no** |
+| Databases | yes | Databases · Advanced · Est. Hours: 1,388 · First used: 13 years ago | **no** |
+| Debugging | yes | Debugging · Advanced · Est. Hours: 1,448 · First used: 14 years ago | **no** |
+| Distributed Computing | yes | Distributed Computing · Advanced · Est. Hours: 284 · First used: 11 years ago | **no** |
+| documentation | yes | documentation · Advanced · Est. Hours: 520 · First used: 10 years ago | **no** |
+| ETL | yes | ETL · Advanced · Est. Hours: 694 · First used: 13 years ago | **no** |
+| Front-end Development | yes | Front-end Development · Advanced · Est. Hours: 3,974 · First used: 10 years ago | **no** |
+| Git | yes | Git · Advanced · Est. Hours: 542 · First used: 10 years ago | **no** |
+| gRPC/protobuf | yes | gRPC/protobuf · Proficient · Est. Hours: 478 · First used: 5 years ago | **no** |
+| IDEA | yes | IDEA · Advanced · Est. Hours: 4,123 · First used: 5 years ago | **no** |
+| IDEs | yes | IDEs · Advanced · Est. Hours: 15,129 · First used: 10 years ago | **no** |
+| Java | yes | Java · Familiar · Est. Hours: 137 · First used: 5 years ago | **no** |
+| JavaScript | yes | JavaScript · Advanced · Est. Hours: 5,103 · First used: 10 years ago | **no** |
+| Kotlin | yes | Kotlin · Proficient · Est. Hours: 1,212 · First used: 5 years ago | **no** |
+| MATLAB | yes | MATLAB · Novice · Est. Hours: 20 · First used: 13 years ago | **no** |
+| migrations | yes | migrations · High Aptitude · Est. Hours: 260 · First used: 10 years ago | **no** |
+| Mobile Development | yes | Mobile Development · Proficient · Est. Hours: 4,123 · First used: 5 years ago | **no** |
+| NoSQL | yes | NoSQL · Familiar · Est. Hours: 130 · First used: 10 years ago | **no** |
+| Open-Source Development | yes | Open-Source Development · High Aptitude · Est. Hours: 1,286 · First used: 11 years ago | **no** |
+| Parallelism | yes | Parallelism · Advanced · Est. Hours: 284 · First used: 11 years ago | **no** |
+| Parsing | yes | Parsing · Advanced · Est. Hours: 594 · First used: 11 years ago | **no** |
+| performance optimization | yes | performance optimization · Advanced · Est. Hours: 1,295 · First used: 10 years ago | **no** |
+| PyCharm | yes | PyCharm · Advanced · Est. Hours: 6,883 · First used: 10 years ago | **no** |
+| Python | yes | Python · High Aptitude · Est. Hours: 12,290 · First used: 11 years ago | **no** |
+| R | yes | R · Familiar · Est. Hours: 30 · First used: 11 years ago | **no** |
+| Remote development | yes | Remote development · Proficient · Est. Hours: 260 · First used: 10 years ago | **no** |
+| SAS | yes | SAS · Proficient · Est. Hours: 400 · First used: 11 years ago | **no** |
+| Scala | yes | Scala · Advanced · Est. Hours: 1,554 · First used: 5 years ago | **no** |
+| Security | yes | Security · Proficient · Est. Hours: 1,040 · First used: 10 years ago | **no** |
+| SEO | yes | SEO · Familiar · Est. Hours: 86 · First used: 8 years ago | **no** |
+| software architecture | yes | software architecture · Advanced · Est. Hours: 3,996 · First used: 14 years ago | **no** |
+| software development | yes | software development · High Aptitude · Est. Hours: 17,231 · First used: 14 years ago | **no** |
+| SQL | yes | SQL · Advanced · Est. Hours: 598 · First used: 11 years ago | **no** |
+| Stata | yes | Stata · Advanced · Est. Hours: 800 · First used: 14 years ago | **no** |
+| templating | yes | templating · High Aptitude · Est. Hours: 520 · First used: 10 years ago | **no** |
+| TypeScript | yes | TypeScript · Advanced · Est. Hours: 6,137 · First used: 10 years ago | **no** |
+| Version Control | yes | Version Control · Advanced · Est. Hours: 542 · First used: 10 years ago | **no** |
+| VS Code | yes | VS Code · Advanced · Est. Hours: 3,937 · First used: 7 years ago | **no** |
+| Web Development | yes | Web Development · Advanced · Est. Hours: 6,573 · First used: 10 years ago | **no** |
+| Web-scraping | yes | Web-scraping · Advanced · Est. Hours: 572 · First used: 11 years ago | **no** |
+
+</details>
+
+<details><summary><strong>Dev-Ops</strong>: the category option and its 30 skills, 31 options; chart changed for 0 of 31</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **Dev-Ops** | yes | access control · Advanced · Est. Hours: 631 · First used: 10 years ago | **no** |
+| access control | yes | access control · Advanced · Est. Hours: 631 · First used: 10 years ago | **no** |
+| API Gateway | yes | API Gateway · Proficient · Est. Hours: 134 · First used: 3 years ago | **no** |
+| application monitoring | yes | application monitoring · Familiar · Est. Hours: 130 · First used: 10 years ago | **no** |
+| AWS | yes | AWS · Proficient · Est. Hours: 300 · First used: 10 years ago | **no** |
+| CDK | yes | CDK · Proficient · Est. Hours: 40 · First used: 6 years ago | **no** |
+| CI/CD | yes | CI/CD · Advanced · Est. Hours: 520 · First used: 10 years ago | **no** |
+| CloudFormation | yes | CloudFormation · Familiar · Est. Hours: 50 · First used: 10 years ago | **no** |
+| CloudWatch | yes | CloudWatch · Proficient · Est. Hours: 89 · First used: 10 years ago | **no** |
+| Cognito | yes | Cognito · Proficient · Est. Hours: 134 · First used: 3 years ago | **no** |
+| Docker | yes | Docker · Advanced · Est. Hours: 1,040 · First used: 10 years ago | **no** |
+| EC2 | yes | EC2 · Advanced · Est. Hours: 150 · First used: 10 years ago | **no** |
+| ECS | yes | ECS · Proficient · Est. Hours: 59 · First used: 6 years ago | **no** |
+| ElastiCache | yes | ElastiCache · Proficient · Est. Hours: 136 · First used: 10 years ago | **no** |
+| Github Actions | yes | Github Actions · Advanced · Est. Hours: 172 · First used: 7 years ago | **no** |
+| Gitlab CI | yes | Gitlab CI · Proficient · Est. Hours: 198 · First used: 10 years ago | **no** |
+| IAM | yes | IAM · Proficient · Est. Hours: 64 · First used: 10 years ago | **no** |
+| microservices | yes | microservices · Proficient · Est. Hours: 550 · First used: 5 years ago | **no** |
+| Monorepo Tooling | yes | Monorepo Tooling · Advanced · Est. Hours: 119 · First used: 5 years ago | **no** |
+| networking | yes | networking · Proficient · Est. Hours: 75 · First used: 10 years ago | **no** |
+| Nginx | yes | Nginx · Proficient · Est. Hours: 75 · First used: 10 years ago | **no** |
+| RDS | yes | RDS · Proficient · Est. Hours: 89 · First used: 10 years ago | **no** |
+| Route53 | yes | Route53 · Proficient · Est. Hours: 27 · First used: 10 years ago | **no** |
+| S3 | yes | S3 · Proficient · Est. Hours: 89 · First used: 10 years ago | **no** |
+| semantic-release | yes | semantic-release · Advanced · Est. Hours: 37 · First used: 4 years ago | **no** |
+| server administration | yes | server administration · Advanced · Est. Hours: 150 · First used: 10 years ago | **no** |
+| Stripe | yes | Stripe · Advanced · Est. Hours: 583 · First used: 3 years ago | **no** |
+| Terraform | yes | Terraform · Proficient · Est. Hours: 203 · First used: 4 years ago | **no** |
+| Terragrunt | yes | Terragrunt · Proficient · Est. Hours: 203 · First used: 4 years ago | **no** |
+| Vercel | yes | Vercel · Proficient · Est. Hours: 528 · First used: 4 years ago | **no** |
+| VPC | yes | VPC · Proficient · Est. Hours: 89 · First used: 10 years ago | **no** |
+
+</details>
+
+<details><summary><strong>Data Science</strong>: the category option and its 15 skills, 16 options; chart changed for 0 of 16</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **Data Science** | yes | Data Analysis · High Aptitude · Est. Hours: 1,588 · First used: 15 years ago | **no** |
+| Data Analysis | yes | Data Analysis · High Aptitude · Est. Hours: 1,588 · First used: 15 years ago | **no** |
+| data munging | yes | data munging · High Aptitude · Est. Hours: 2,082 · First used: 13 years ago | **no** |
+| deep learning | yes | deep learning · Familiar · Est. Hours: 110 · First used: 10 years ago | **no** |
+| dimensionality reduction | yes | dimensionality reduction · Proficient · Est. Hours: 55 · First used: 10 years ago | **no** |
+| econometrics | yes | econometrics · Advanced · Est. Hours: 1,448 · First used: 14 years ago | **no** |
+| empirical research | yes | empirical research · High Aptitude · Est. Hours: 10,797 · First used: 14 years ago | **no** |
+| Forecasting | yes | Forecasting · Proficient · Est. Hours: 672 · First used: 13 years ago | **no** |
+| geovisualization | yes | geovisualization · Proficient · Est. Hours: 117 · First used: 6 years ago | **no** |
+| machine learning | yes | machine learning · Proficient · Est. Hours: 275 · First used: 10 years ago | **no** |
+| Modeling | yes | Modeling · Advanced · Est. Hours: 1,615 · First used: 16 years ago | **no** |
+| numerical optimization | yes | numerical optimization · Proficient · Est. Hours: 100 · First used: 13 years ago | **no** |
+| Statistics | yes | Statistics · High Aptitude · Est. Hours: 1,441 · First used: 14 years ago | **no** |
+| supervised learning | yes | supervised learning · Proficient · Est. Hours: 165 · First used: 10 years ago | **no** |
+| Time-Series | yes | Time-Series · Proficient · Est. Hours: 672 · First used: 13 years ago | **no** |
+| visualization | yes | visualization · Advanced · Est. Hours: 397 · First used: 15 years ago | **no** |
+
+</details>
+
+<details><summary><strong>Other</strong>: the category option and its 24 skills, 25 options; chart changed for 0 of 25</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **Other** | yes | attention to detail · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| attention to detail | yes | attention to detail · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| Bloomberg terminal | yes | Bloomberg terminal · Familiar · Est. Hours: 40 · First used: 15 years ago | **no** |
+| Collaboration | yes | Collaboration · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| Communication | yes | Communication · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| computer hardware | yes | computer hardware · Proficient · Hours not recorded · First use not recorded | **no** |
+| critical thinking | yes | critical thinking · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| Entrepreneurship | yes | Entrepreneurship · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| Excel | yes | Excel · Advanced · Est. Hours: 1,089 · First used: 21 years ago | **no** |
+| JIRA | yes | JIRA · Advanced · Est. Hours: 627 · First used: 10 years ago | **no** |
+| leadership | yes | leadership · Advanced · Hours not recorded · First use not recorded | **no** |
+| Linux | yes | Linux · Advanced · Est. Hours: 13,271 · First used: 22 years ago | **no** |
+| Mac | yes | Mac · Proficient · Est. Hours: 14,800 · First used: 5 years ago | **no** |
+| multitasking | yes | multitasking · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| operating systems | yes | operating systems · Proficient · Hours not recorded · First use not recorded | **no** |
+| organization | yes | organization · Advanced · Hours not recorded · First use not recorded | **no** |
+| Product Management | yes | Product Management · Advanced · Hours not recorded · First use not recorded | **no** |
+| project management | yes | project management · Advanced · Hours not recorded · First use not recorded | **no** |
+| Quality assurance | yes | Quality assurance · Proficient · Est. Hours: 931 · First used: 9 years ago | **no** |
+| release management | yes | release management · Advanced · Hours not recorded · First use not recorded | **no** |
+| Research | yes | Research · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| teaching | yes | teaching · High Aptitude · Hours not recorded · First use not recorded | **no** |
+| technical specifications | yes | technical specifications · Advanced · Est. Hours: 550 · First used: 5 years ago | **no** |
+| Windows | yes | Windows · Advanced · Est. Hours: 35,626 · First used: 26 years ago | **no** |
+| work ethic | yes | work ethic · High Aptitude · Hours not recorded · First use not recorded | **no** |
+
+</details>
+
+<details><summary><strong>presentation</strong>: the category option and its 6 skills, 7 options; chart changed for 0 of 7</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **presentation** | yes | CSS · Advanced · Est. Hours: 520 · First used: 10 years ago | **no** |
+| CSS | yes | CSS · Advanced · Est. Hours: 520 · First used: 10 years ago | **no** |
+| HTML | yes | HTML · Advanced · Est. Hours: 1,040 · First used: 10 years ago | **no** |
+| LaTeX | yes | LaTeX · Advanced · Est. Hours: 598 · First used: 11 years ago | **no** |
+| plotting | yes | plotting · Advanced · Est. Hours: 397 · First used: 15 years ago | **no** |
+| Typesetting | yes | Typesetting · Advanced · Hours not recorded · First use not recorded | **no** |
+| Writing | yes | Writing · Advanced · Hours not recorded · First use not recorded | **no** |
+
+</details>
+
+<details><summary><strong>IoT</strong>: the category option and its 4 skills, 5 options; chart changed for 0 of 5</summary>
+
+| Option chosen | Select shows | Facts box shows | Chart changed |
+|---|---|---|---|
+| Category: **IoT** | yes | Circuit Python · Proficient · Est. Hours: 66 · First used: 5 years ago | **no** |
+| Circuit Python | yes | Circuit Python · Proficient · Est. Hours: 66 · First used: 5 years ago | **no** |
+| embedded devices | yes | embedded devices · Proficient · Est. Hours: 44 · First used: 5 years ago | **no** |
+| sensors | yes | sensors · Proficient · Est. Hours: 44 · First used: 5 years ago | **no** |
+| smart home automation | yes | smart home automation · Proficient · Est. Hours: 109 · First used: 5 years ago | **no** |
+
+</details>
+The chart's own controls were checked the same way, by real pointer, on all
+seven categories:
 
 | Check | Live site | Redesign |
 |---|---|---|
-| **Dropdown options** | All 141 branch rows open their own menu, with every child row shown. The other 1,121 rows are end points: the row already shows its bar and hours, and a click has nothing further to open. | All 199 options (7 categories and every skill in each) update the facts box to the chosen skill: 0 failures. |
-| **Chart categories, by pointer click on the segment** | All 7 zoom in, and a click on the centre zooms back out. | **None of the 7 zoom.** A click on any category segment leaves the chart unchanged. |
-| **Chart categories, by the redesign's buttons** | (no such buttons) | All 7 "Explore … category" buttons zoom in, and "Zoom out" returns. |
-| **A dropdown choice carried over to the chart** | No: after opening any category in the dropdown view, View Chart shows the full chart. | No: after choosing any category, View Chart shows the full chart. |
-
-- **The one option kind that fails to update the view** is the redesign's chart
-  segments: none of the 7 category segments responds to a click.
-- **Live end-point rows, under a real pointer:**
-  - In the sample below, each real click on an end point (Migrations, MATLAB)
-    closed every menu, returning the panel to rest.
-  - Each real click on a branch (Asynchronous Programming, Documentation,
-    Web-Scraping) opened that row's own menu, and the script confirmed the
-    pointer was over that row when it pressed.
-  - A scripted click cannot stand in for this: it left the parent menus open
-    where a real click closes them.
-  - The live page scrolls smoothly, so a click made while it is still scrolling
-    lands on a different row. Every sample click here waited for scrolling to
-    stop.
+| **A pointer click on a category segment** | 7 of 7 zoom in, and a click on the centre zooms back out (7 of 7) | **0 of 7 zoom.** The chart's markup is unchanged after the click |
+| **The redesign's "Explore … category" buttons** | (no such buttons) | 7 of 7 zoom in, and "Zoom out" restores the chart (7 of 7) |
 
 ### A representative sample of options, on both sites (desktop)
 
-The images below sample Programming, the largest category, at the first, middle
-and last option of each site's list, with the same skill shown on the other
-site. On the live site the pointer rests on the row inside the open Programming
-menu. On the redesign the skill was chosen in the Skill select by a real click
-and the arrow keys.
+Every dropdown is sampled at its default, first, middle and last option, the
+same option on both sites. The default (nothing open on the live site, Frameworks
+and @graphql-codegen on the redesign) is "View Dropdowns" above. The first row of
+each category's menu, and every category in the category rows, are in "Each
+category in the dropdowns" above. Programming, the largest category, is sampled
+below at the first, middle and last option of **each** site's list; the other
+six categories at the live menu's middle and last row.
+
+On the live site the pointer rests on the row inside the open menu; each image
+is cropped to the menu panel around it. On the redesign the skill was chosen in
+the Skill select by a real click and the arrow keys, in whichever category the
+redesign files it.
 
 | Sample | Live site | Redesign |
 |---|---|---|
@@ -645,6 +993,23 @@ and the arrow keys.
 | **Redesign first and default (1st of 49): Asynchronous Programming** (live row 19 of 53; a branch; Est. Hours: 1,768, First used: 10 years ago) | ![Live, pointer on Asynchronous Programming in the open Programming menu](skills-sample-live-programming-asynchronous-programming.webp) | ![Redesign, Asynchronous Programming chosen](skills-re-programming-asynchronous-programming.webp) Asynchronous Programming · Advanced · Est. Hours: 1,677 · First used: 9 years ago |
 | **Redesign middle (25th of 49): Migrations** (live row 5 of 53; an end point; Est. Hours: 269, First used: 10 years ago) | ![Live, pointer on Migrations in the open Programming menu](skills-sample-live-programming-migrations.webp) | ![Redesign, migrations chosen](skills-re-programming-migrations.webp) migrations · High Aptitude · Est. Hours: 260 · First used: 10 years ago |
 | **Redesign last (49th of 49): Web-Scraping** (live row 26 of 53; a branch; Est. Hours: 590, First used: 11 years ago) | ![Live, pointer on Web-Scraping in the open Programming menu](skills-sample-live-programming-web-scraping.webp) | ![Redesign, Web-scraping chosen](skills-re-programming-web-scraping.webp) Web-scraping · Advanced · Est. Hours: 572 · First used: 11 years ago |
+
+The other six categories, at the live menu's middle and last row:
+
+| Sample | Live site | Redesign |
+|---|---|---|
+| **Data Science, middle (14 of 27): Time-Series** (live: a branch; Est. Hours: 690, First used: 13 years ago) | ![Live, pointer on Time-Series in the open Data Science menu](skills-sample-live-data-science-time-series.webp) | ![Redesign, Time-Series chosen](skills-re-data-science-time-series.webp) Time-Series · Proficient · Est. Hours: 672 · First used: 13 years ago |
+| **Data Science, last (27 of 27): Deep Learning** (live: an end point; Est. Hours: 114, First used: 11 years ago) | ![Live, pointer on Deep Learning in the open Data Science menu](skills-sample-live-data-science-deep-learning.webp) | ![Redesign, deep learning chosen](skills-re-data-science-deep-learning.webp) deep learning · Familiar · Est. Hours: 110 · First used: 10 years ago |
+| **Frameworks, middle (33 of 66): Vercel** (live: an end point; Est. Hours: 547, First used: 4 years ago) (filed under Dev-Ops on the redesign) | ![Live, pointer on Vercel in the open Frameworks menu](skills-sample-live-frameworks-vercel.webp) | ![Redesign, Vercel chosen](skills-re-dev-ops-vercel.webp) Vercel · Proficient · Est. Hours: 528 · First used: 4 years ago |
+| **Frameworks, last (66 of 66): Prometheus** (live: an end point; Est. Hours: 46, First used: 9 years ago) | ![Live, pointer on Prometheus in the open Frameworks menu](skills-sample-live-frameworks-prometheus.webp) | ![Redesign, Prometheus chosen](skills-re-frameworks-prometheus.webp) Prometheus · Familiar · Est. Hours: 45 · First used: 8 years ago |
+| **Dev-Ops, middle (16 of 31): VPC** (live: an end point; Est. Hours: 91, First used: 10 years ago) | ![Live, pointer on VPC in the open Dev-Ops menu](skills-sample-live-dev-ops-vpc.webp) | ![Redesign, VPC chosen](skills-re-dev-ops-vpc.webp) VPC · Proficient · Est. Hours: 89 · First used: 10 years ago |
+| **Dev-Ops, last (31 of 31): CloudFormation** (live: an end point; Est. Hours: 51, First used: 10 years ago) | ![Live, pointer on CloudFormation in the open Dev-Ops menu](skills-sample-live-dev-ops-cloudformation.webp) | ![Redesign, CloudFormation chosen](skills-re-dev-ops-cloudformation.webp) CloudFormation · Familiar · Est. Hours: 50 · First used: 10 years ago |
+| **Presentation, middle (5 of 9): Documentation** (live: a branch; Est. Hours: 538, First used: 10 years ago) (filed under Programming on the redesign) | ![Live, pointer on Documentation in the open Presentation menu](skills-sample-live-presentation-documentation.webp) | ![Redesign, documentation chosen](skills-re-programming-documentation.webp) documentation · Advanced · Est. Hours: 520 · First used: 10 years ago |
+| **Presentation, last (9 of 9): HTML** (live: an end point; Est. Hours: 1,077, First used: 10 years ago) | ![Live, pointer on HTML in the open Presentation menu](skills-sample-live-presentation-html.webp) | ![Redesign, HTML chosen](skills-re-presentation-html.webp) HTML · Advanced · Est. Hours: 1,040 · First used: 10 years ago |
+| **Other, middle (6 of 12): Project Management** (live: an end point, with no hours line) | ![Live, pointer on Project Management in the open Other menu](skills-sample-live-other-project-management.webp) | ![Redesign, project management chosen](skills-re-other-project-management.webp) project management · Advanced · Hours not recorded · First use not recorded |
+| **Other, last (12 of 12): Bloomberg Terminal** (live: an end point; Est. Hours: 40, First used: 16 years ago) | ![Live, pointer on Bloomberg Terminal in the open Other menu](skills-sample-live-other-bloomberg-terminal.webp) | ![Redesign, Bloomberg terminal chosen](skills-re-other-bloomberg-terminal.webp) Bloomberg terminal · Familiar · Est. Hours: 40 · First used: 15 years ago |
+| **IoT, middle (2 of 4): Embedded Devices** (live: an end point; Est. Hours: 44, First used: 5 months ago) | ![Live, pointer on Embedded Devices in the open IoT menu](skills-sample-live-iot-embedded-devices.webp) | ![Redesign, embedded devices chosen](skills-re-iot-embedded-devices.webp) embedded devices · Proficient · Est. Hours: 44 · First used: 5 years ago |
+| **IoT, last (4 of 4): Smart Home Automation** (live: an end point; Est. Hours: 109, First used: 5 months ago) | ![Live, pointer on Smart Home Automation in the open IoT menu](skills-sample-live-iot-smart-home-automation.webp) | ![Redesign, smart home automation chosen](skills-re-iot-smart-home-automation.webp) smart home automation · Proficient · Est. Hours: 109 · First used: 5 years ago |
 
 - **Software Development** (the live list's first option) is shown in "The
   nested level" below.
