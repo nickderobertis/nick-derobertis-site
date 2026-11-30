@@ -36,19 +36,19 @@
         "js": {
           "async": [],
           "sync": [
-            "805.e8e81e812b2dfa00.js"
+            "805.865a189cba75d3b0.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "805.eeb8d27e03553ff1.css"
+            "805.96a436512a272ef6.css"
           ]
         }
       },
       "usedIn": [
-        "./Page",
-        "./Skeleton"
+        "./Skeleton",
+        "./Page"
       ],
       "usedExports": [],
       "fallback": ""
@@ -66,13 +66,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.ef3a53f061613818.js"
+            "main.adec852deb8a924f.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.f7f222dd19fe4295.css"
+            "main.d51159fd10fc29e7.css"
           ]
         }
       },
@@ -93,13 +93,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.ef3a53f061613818.js"
+            "main.adec852deb8a924f.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.f7f222dd19fe4295.css"
+            "main.d51159fd10fc29e7.css"
           ]
         }
       },
@@ -155,7 +155,7 @@
             "__federation_expose_Page.f65d830f78d2d7f3.js"
           ],
           "async": [
-            "6.6f670563383f8d1d.js"
+            "6.61256fcc888e995f.js"
           ]
         },
         "css": {
@@ -163,7 +163,7 @@
             "__federation_expose_Page.207883ea9d0ee7ca.css"
           ],
           "async": [
-            "805.eeb8d27e03553ff1.css"
+            "805.96a436512a272ef6.css"
           ]
         }
       }
@@ -182,7 +182,7 @@
             "__federation_expose_Skeleton.ce57ecb6e3d97cda.js"
           ],
           "async": [
-            "6.6f670563383f8d1d.js"
+            "6.61256fcc888e995f.js"
           ]
         },
         "css": {
@@ -190,7 +190,7 @@
             "__federation_expose_Skeleton.207883ea9d0ee7ca.css"
           ],
           "async": [
-            "805.eeb8d27e03553ff1.css"
+            "805.96a436512a272ef6.css"
           ]
         }
       }
