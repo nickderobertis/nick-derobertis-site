@@ -166,7 +166,13 @@ for (const renderPath of renderPaths) {
     ).toBeVisible();
     for (const row of timelineRows)
       await expect(page.getByLabel(row, { exact: true })).toBeAttached();
-    await expect(page.getByLabel(/ at /)).toHaveCount(timelineRows.length);
+    // Counted inside the chart: composed on Home, the page also carries other
+    // panes, whose own labels may say "at" without being timeline entries.
+    await expect(
+      page
+        .getByRole("region", { name: "Education and employment by year" })
+        .getByLabel(/ at /),
+    ).toHaveCount(timelineRows.length);
     // Each bar is its CV colour, darkened only as far as its white label
     // needs to reach AA: same hue, and unchanged where it already does.
     for (const [row, cvColor] of timelineColors) {
