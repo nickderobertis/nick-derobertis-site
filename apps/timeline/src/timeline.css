@@ -114,12 +114,18 @@ body:has(.timeline-pane) {
 .timeline-periods {
   position: relative;
 }
+/* Each bar is a button; it keeps none of the browser's button chrome. */
 .timeline-period {
   align-items: center;
   background: var(--period-color);
+  border: 0;
+  border-radius: 0;
   color: #fff;
+  cursor: pointer;
   display: flex;
+  font: inherit;
   height: 23px;
+  margin: 0;
   overflow: hidden;
   padding: 0 0.55rem;
   position: absolute;
@@ -131,6 +137,89 @@ body:has(.timeline-pane) {
 }
 .timeline-row:has(.timeline-period:nth-child(even)) {
   min-height: 63px;
+}
+/* The selected bar is ringed, and a bar with keyboard focus is outlined
+   clear of that ring, so each can be told from the other. */
+.timeline-period[aria-current="true"] {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
+.timeline-period:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 4px;
+  z-index: 2;
+}
+/* A bar writes its role in full and abbreviated. The label not shown stays laid
+   out, unseen, against the bar's right edge, so it can still be measured
+   without widening the page. Until the chart measures where each label fits,
+   the full one shows on wider screens and the short one on a phone. */
+.timeline-period-label {
+  white-space: nowrap;
+}
+.timeline-period [data-label="short"],
+.timeline-period[data-text="short"] [data-label="full"] {
+  position: absolute;
+  right: 0;
+  visibility: hidden;
+}
+.timeline-period[data-text="short"] [data-label="short"] {
+  position: static;
+  visibility: visible;
+}
+/* A label beside its bar sits 6px clear of it, in the chart's own ink: the
+   gap label-placement.ts keeps around it. */
+.timeline-period[data-side="right"],
+.timeline-period[data-side="left"] {
+  overflow: visible;
+}
+.timeline-period[data-side] .timeline-label-right,
+.timeline-period[data-side] .timeline-label-left {
+  color: var(--ink);
+  line-height: 23px;
+  position: absolute;
+  top: 0;
+  visibility: visible;
+}
+.timeline-period[data-side] .timeline-label-right {
+  left: calc(100% + 6px);
+  right: auto;
+}
+.timeline-period[data-side] .timeline-label-left {
+  right: calc(100% + 6px);
+}
+/* The selected spell in full, below the chart: edged in its bar's colour on a
+   quiet ground, so its text keeps the card's own contrast. */
+.timeline-detail {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--ink);
+  border-radius: var(--radius-sm);
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+}
+.timeline-detail h3 {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+}
+.timeline-detail-role {
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+}
+.timeline-detail-dates {
+  color: var(--muted);
+  margin: 0.25rem 0 0;
+  font-size: var(--step--1);
+}
+.timeline-detail ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+}
+.timeline-detail li + li {
+  margin-top: 0.35rem;
 }
 .timeline-axis {
   /* The years fill the chart's width rather than setting it: under a wider
@@ -212,5 +301,18 @@ body:has(.timeline-pane) {
   }
   .timeline-compact {
     display: inline;
+  }
+  .timeline-period:not([data-text]) [data-label="full"] {
+    position: absolute;
+    right: 0;
+    visibility: hidden;
+  }
+  .timeline-period:not([data-text]) [data-label="short"] {
+    position: static;
+    visibility: visible;
+  }
+  .timeline-detail {
+    margin-inline: 0.5rem;
+    padding: 1rem;
   }
 }

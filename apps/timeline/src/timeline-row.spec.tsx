@@ -17,7 +17,7 @@ test("gathers every spell served at one organisation onto a single row", () => {
 
   expect(
     screen
-      .getAllByRole("article")
+      .getAllByRole("button")
       .map((period) => period.getAttribute("aria-label")),
   ).toEqual(
     vcu.map(

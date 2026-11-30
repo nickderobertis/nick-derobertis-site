@@ -1,5 +1,5 @@
 import { type TimelineEntry, timeline } from "@site/data-access-timeline";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { TimelinePeriod } from "./timeline-period";
 
@@ -16,7 +16,7 @@ function entryFor(id: string): TimelineEntry {
 
 function renderPeriod(id: string) {
   render(<TimelinePeriod entry={entryFor(id)} finalYear={FINAL_YEAR} />);
-  return screen.getByRole("article");
+  return screen.getByRole("button");
 }
 
 test("names a completed spell by its role, organisation, and both dates", () => {
@@ -67,11 +67,83 @@ test("draws every spell the CV records in a colour of its own", () => {
       <TimelinePeriod entry={entry} finalYear={FINAL_YEAR} />,
     );
     const color = screen
-      .getByRole("article")
+      .getByRole("button")
       .style.getPropertyValue("--period-color");
     unmount();
     return color;
   });
 
   expect(colors.filter(Boolean)).toHaveLength(entries.length);
+});
+
+test("selects its spell when hovered, focused, or pressed, with no native tooltip", () => {
+  const entry = entryFor("carbon_health_senior");
+  const selected: string[] = [];
+  render(
+    <TimelinePeriod
+      entry={entry}
+      finalYear={FINAL_YEAR}
+      onSelect={(chosen) => selected.push(chosen.id)}
+    />,
+  );
+  const period = screen.getByRole("button");
+
+  fireEvent.pointerEnter(period);
+  fireEvent.focus(period);
+  fireEvent.click(period);
+
+  expect(selected).toEqual([entry.id, entry.id, entry.id]);
+  // The details below the chart supersede the browser's one-line tooltip.
+  expect(period).not.toHaveAttribute("title");
+  expect(period).not.toHaveAttribute("aria-current");
+});
+
+test("marks itself as the current spell while it is selected", () => {
+  render(
+    <TimelinePeriod
+      entry={entryFor("carbon_health_senior")}
+      finalYear={FINAL_YEAR}
+      selected
+    />,
+  );
+
+  expect(screen.getByRole("button")).toHaveAttribute("aria-current", "true");
+});
+
+test("sets the label its placement chose beside the bar, in its lane", () => {
+  render(
+    <TimelinePeriod
+      entry={entryFor("carbon_health_senior")}
+      finalYear={FINAL_YEAR}
+      placement={{ text: "short", side: "left", lane: 2 }}
+    />,
+  );
+  const period = screen.getByRole("button");
+
+  expect(period).toHaveAttribute("data-text", "short");
+  expect(period).toHaveAttribute("data-side", "left");
+  expect(period.style.top).toBe("54px");
+  // The abbreviation it shows leads its name, which still carries the record.
+  expect(period).toHaveAccessibleName(
+    "Senior Eng: Senior Software Engineer at Carbon Health Technologies, 2021-04-12 to 2022-08-31",
+  );
+  expect(screen.getByText("Senior Eng")).toHaveClass("timeline-label-left");
+  expect(screen.getByText("Senior Software Engineer")).not.toHaveClass(
+    "timeline-label-left",
+  );
+});
+
+test("keeps a label that fits inside its bar there", () => {
+  render(
+    <TimelinePeriod
+      entry={entryFor("parliament_tutor")}
+      finalYear={FINAL_YEAR}
+      placement={{ text: "full", side: "inside", lane: 0 }}
+    />,
+  );
+
+  expect(
+    screen.getByText("Tutor", { selector: '[data-label="full"]' }),
+  ).toHaveClass("timeline-period-label", { exact: true });
+  expect(screen.getByRole("button").style.top).toBe("8px");
 });

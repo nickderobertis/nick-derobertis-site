@@ -8,7 +8,7 @@ test("announces that the timeline is loading without claiming any history", () =
   expect(
     screen.getByRole("status", { name: "Loading timeline" }),
   ).toBeInTheDocument();
-  expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
   expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   expect(screen.queryByRole("heading")).not.toBeInTheDocument();
 });

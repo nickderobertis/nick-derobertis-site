@@ -206,10 +206,14 @@ for (const renderPath of renderPaths) {
         exact: true,
       }),
     ).toBeVisible();
-    // Hovering a position names it, as the live site's tooltip did.
+    // Hovering a position opens its details below the chart, which supersede
+    // the browser's native tooltip; details.spec.ts drives the panel itself.
+    const position = page.getByLabel(timelineRows[3], { exact: true });
+    await expect(position).not.toHaveAttribute("title");
+    await position.hover();
     await expect(
-      page.getByLabel(timelineRows[3], { exact: true }),
-    ).toHaveAttribute("title", timelineRows[3]);
+      page.getByRole("region", { name: "Position details" }),
+    ).toContainText("Spendoso, LLC");
   });
 
   test(`${renderPath.name} filter legend reads only its labels`, async ({
