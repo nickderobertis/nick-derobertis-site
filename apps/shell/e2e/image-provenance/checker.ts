@@ -79,8 +79,10 @@ export type Rendered =
       /** The `url()` layers on the same element or pseudo-element. */
       urls: string[];
       admittedAs?: string;
-      /** On the `home-contact` root itself: decided by `glowsAdmitted` in checkRendered. */
+      /** On the `home-contact` root itself: decided by `contactAdmitted` in checkRendered. */
       contactRoot: boolean;
+      /** That root's computed `background-color`, which an admitted fade ends on. */
+      rootColor?: string;
     }
   | { kind: "canvas"; element: string }
   | {
@@ -292,6 +294,9 @@ export async function collectRendered(
                   ? "rule at most 8 CSS px"
                   : undefined,
               contactRoot: !pseudo && element === contactRoot,
+              ...(!pseudo && element === contactRoot
+                ? { rootColor: style.backgroundColor }
+                : {}),
             });
           // `content` replaces an ordinary element's rendering as well as
           // generating a pseudo-element's, and may list several images and
@@ -324,6 +329,48 @@ export function recordImageResponses(page: Page) {
       responses.push(response);
   });
   return responses;
+}
+
+/** Splits a computed CSS function's arguments at its top-level commas. */
+function topLevelArguments(value: string): string[] {
+  const inner = value.slice(value.indexOf("(") + 1, value.lastIndexOf(")"));
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < inner.length; i += 1) {
+    if (inner[i] === "(") depth += 1;
+    else if (inner[i] === ")") depth -= 1;
+    else if (inner[i] === "," && depth === 0) {
+      out.push(inner.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(inner.slice(start).trim());
+  return out;
+}
+
+/**
+ * Whether a computed gradient layer is a band's fade: a top-to-bottom or
+ * bottom-to-top linear-gradient() whose every stop is opaque and whose last
+ * stop is the band's own `background-color`, so it only blends the page into
+ * the band and paints nothing of its own.
+ */
+export function isFade(layer: string, rootColor: string | undefined): boolean {
+  if (!layer.startsWith("linear-gradient(") || !rootColor) return false;
+  const [first = "", ...rest] = topLevelArguments(layer);
+  const directed = /^(?:to\s|-?[\d.]+(?:deg|turn|rad|grad)$)/.test(first);
+  if (directed && !/^(?:to (?:top|bottom)|0deg|180deg)$/.test(first))
+    return false;
+  const stops = (directed ? rest : [first, ...rest]).map((stop) =>
+    stop.replace(/(?:\s+-?[\d.]+(?:%|px))+$/, ""),
+  );
+  const opaque = stops.every(
+    (color) =>
+      color !== "transparent" &&
+      !color.startsWith("rgba(") &&
+      !/\/\s*(?!1\)|100%\))/.test(color),
+  );
+  return stops.length >= 2 && opaque && stops.at(-1) === rootColor;
 }
 
 /**
@@ -416,11 +463,12 @@ export async function checkRendered(options: {
       "is a card-hero icon beyond the three Home admits, or off Home",
     );
 
-  // The contact pane's decorative glows: at most two radial-gradient() layers
-  // on the home-contact root itself, on Home, and no other gradient there.
-  // The Home journey collects once per carousel slide, so one glow is seen
-  // once per pass; it is still one layer, however often it was collected.
-  const glows = [
+  // The contact pane's band, on its own root, on Home, and no other gradient
+  // there: at most two radial-gradient() glows, and at most two fades, each a
+  // vertical, opaque linear-gradient() that ends on the band's own solid
+  // colour. The Home journey collects once per carousel slide, so one layer is
+  // seen once per pass; it is still one layer, however often it was collected.
+  const contactLayers = [
     ...new Map(
       rendered
         .filter(
@@ -430,17 +478,19 @@ export async function checkRendered(options: {
         .map((item) => [`${item.element} ${item.via} ${item.layer}`, item]),
     ).values(),
   ];
-  const glowsAdmitted =
+  const glows = contactLayers.filter((item) =>
+    item.layer.startsWith("radial-gradient("),
+  );
+  const fades = contactLayers.filter((item) => !glows.includes(item));
+  const contactAdmitted =
     options.homeRoute &&
     glows.length <= 2 &&
-    glows.every(
-      (item) =>
-        item.kind === "gradient" && item.layer.startsWith("radial-gradient("),
-    );
+    fades.length <= 2 &&
+    fades.every((item) => isFade(item.layer, item.rootColor));
 
   for (const item of rendered) {
     if (item.kind !== "gradient" || item.admittedAs) continue;
-    if (item.contactRoot && glowsAdmitted) continue;
+    if (item.contactRoot && contactAdmitted) continue;
     const scrim = await Promise.all(item.urls.map(isDerivative));
     if (scrim.some(Boolean)) continue;
     refuse(
