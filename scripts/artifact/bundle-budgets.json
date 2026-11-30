@@ -126,19 +126,19 @@
     },
     "timeline": {
       "entry": {
-        "measuredBytes": 678455,
-        "ceilingBytes": 678795
+        "measuredBytes": 678340,
+        "ceilingBytes": 678680
       },
       "page": {
-        "measuredBytes": 23917,
-        "ceilingBytes": 23929
+        "measuredBytes": 23802,
+        "ceilingBytes": 23814
       }
     }
   },
   "routes": {
     "/": {
-      "measuredBytes": 149781,
-      "ceilingBytes": 149856
+      "measuredBytes": 149666,
+      "ceilingBytes": 149741
     },
     "/bio": {
       "measuredBytes": 7695,

@@ -32,6 +32,7 @@ export interface RowPlacement {
  */
 export const LABEL_GAP = 6;
 
+const TEXTS: readonly LabelText[] = ["full", "short"];
 const SIDES: readonly LabelSide[] = ["inside", "right", "left"];
 
 /** The span a label and its bar take together, or null where it cannot fit. */
@@ -57,8 +58,9 @@ function footprint(
 /**
  * Places every bar's label on one row by a fixed priority: the full title
  * inside its bar when it fits there, otherwise beside the bar — to its right,
- * then its left — when it fits within the row, and only where `allowShort` allows
- * the short title (on a phone) the same three places again for that. The
+ * then its left — when it fits within the row, and only when the full title
+ * fits none of those, the short title in the same three places. That happens
+ * on a phone, and on a narrow desktop for a long title on a short bar. The
  * first placement that fits is the one taken; the bar then takes the first
  * lane, from the top, where neither it nor its label meets anything already
  * placed, opening a new lane when none is free. A label is therefore never
@@ -68,18 +70,16 @@ function footprint(
 export function placeRowLabels(
   bars: readonly BarGeometry[],
   rowWidth: number,
-  allowShort: boolean,
 ): RowPlacement {
   // Written with indexed loops and no destructuring, which this build target
   // would compile to sizeable iterator helpers in the pane's chunk.
   const lanes: Array<Array<readonly [number, number]>> = [];
   const placements: Record<string, LabelPlacement> = {};
-  const texts: readonly LabelText[] = allowShort ? ["full", "short"] : ["full"];
   bars.forEach((bar) => {
-    let text: LabelText = allowShort ? "short" : "full";
+    let text: LabelText = "short";
     let side: LabelSide = "inside";
     let span: readonly [number, number] = [bar.left, bar.right];
-    texts.some((candidate) =>
+    TEXTS.some((candidate) =>
       SIDES.some((where) => {
         const fits = footprint(bar, candidate, where, rowWidth);
         if (fits) {

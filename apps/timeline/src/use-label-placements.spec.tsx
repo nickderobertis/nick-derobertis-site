@@ -2,7 +2,6 @@ import { timeline } from "@site/data-access-timeline";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TimelineChart } from "./timeline-chart";
-import { PHONE_QUERY } from "./use-label-placements";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -13,7 +12,7 @@ afterEach(() => {
  * layout through, so they are stood in for here; where each label really lands
  * is driven through a browser by the timeline's own journeys.
  */
-function watchLayout(phone: boolean) {
+function watchLayout() {
   const observed: Array<() => void> = [];
   const disconnected: Element[] = [];
   vi.stubGlobal(
@@ -33,11 +32,6 @@ function watchLayout(phone: boolean) {
       }
     },
   );
-  const queries: string[] = [];
-  vi.stubGlobal("matchMedia", (query: string) => {
-    queries.push(query);
-    return { matches: phone };
-  });
   let fontsLoaded: () => void = () => undefined;
   Object.defineProperty(document, "fonts", {
     configurable: true,
@@ -47,7 +41,7 @@ function watchLayout(phone: boolean) {
       }),
     },
   });
-  return { observed, disconnected, queries, fontsLoaded: () => fontsLoaded() };
+  return { observed, disconnected, fontsLoaded: () => fontsLoaded() };
 }
 
 function bars() {
@@ -55,10 +49,9 @@ function bars() {
 }
 
 test("places every label once the chart is laid out, and again as it resizes", async () => {
-  const layout = watchLayout(true);
+  const layout = watchLayout();
   const { unmount } = render(<TimelineChart entries={timeline} />);
 
-  expect(layout.queries).toContain(PHONE_QUERY);
   // Nothing is laid out under jsdom, so every label measures nothing and fits
   // inside its bar, and each bar takes its row's next free lane.
   for (const period of bars()) {
@@ -80,7 +73,7 @@ test("places every label once the chart is laid out, and again as it resizes", a
 });
 
 test("re-places the labels of whichever rows a filter leaves showing", () => {
-  const layout = watchLayout(false);
+  const layout = watchLayout();
   render(<TimelineChart entries={timeline} />);
 
   fireEvent.click(screen.getByRole("checkbox", { name: "Employment" }));

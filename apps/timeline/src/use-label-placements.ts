@@ -6,9 +6,6 @@ import {
   placeRowLabels,
 } from "./label-placement";
 
-/** The width below which timeline.css lays the chart out for a phone. */
-export const PHONE_QUERY = "(max-width: 700px)";
-
 export interface LabelLayout {
   placements: Readonly<Record<string, LabelPlacement>>;
   /** Each row's lane count, by the organisation the row names. */
@@ -28,7 +25,6 @@ function pixels(value: string): number {
  * measured whichever is showing.
  */
 function measure(rows: HTMLElement): LabelLayout {
-  const phone = window.matchMedia?.(PHONE_QUERY).matches === true;
   const layout: {
     placements: Record<string, LabelPlacement>;
     lanes: Record<string, number>;
@@ -61,7 +57,7 @@ function measure(rows: HTMLElement): LabelLayout {
           };
         },
       );
-      const placed = placeRowLabels(bars, origin.width, phone);
+      const placed = placeRowLabels(bars, origin.width);
       Object.assign(layout.placements, placed.placements);
       layout.lanes[row.dataset.row as string] = placed.lanes;
     },

@@ -27,6 +27,17 @@ const viewports = [
   { name: "phone", width: 375, height: 812, phone: true },
 ] as const;
 
+/**
+ * The narrower desktop the visual captures are taken at, where a long title on
+ * a short bar fits neither inside nor beside it.
+ */
+const captureDesktop = {
+  name: "narrow desktop",
+  width: 1110,
+  height: 900,
+  phone: false,
+} as const;
+
 function entryFor(id: string): TimelineEntry {
   const entry = timeline.find((candidate) => candidate.id === id);
   if (!entry) throw new Error(`The CV no longer records the ${id} entry`);
@@ -345,8 +356,8 @@ function overlaps(a: Rect, b: Rect) {
 }
 
 for (const renderPath of renderPaths)
-  for (const viewport of viewports)
-    test(`${renderPath.name} places each label inside, then beside, then abbreviated on a phone, at ${viewport.width}px`, async ({
+  for (const viewport of [...viewports, captureDesktop])
+    test(`${renderPath.name} places each label inside, then beside, then abbreviated, at ${viewport.width}px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -359,9 +370,9 @@ for (const renderPath of renderPaths)
         "full inside",
         "full right",
         "full left",
-        ...(viewport.phone
-          ? (["short inside", "short right", "short left"] as const)
-          : []),
+        "short inside",
+        "short right",
+        "short left",
       ];
       // The labels are placed once the chart has measured them, so read until
       // every one has settled where the priority puts it.
@@ -438,6 +449,9 @@ for (const renderPath of renderPaths)
       const abbreviated = placements.filter((placement) =>
         placement.startsWith("short"),
       );
+      // At 1280px every full title fits somewhere and at 375px some cannot; at
+      // the narrower desktop the visual captures use, whichever must be
+      // abbreviated rather than clipped is checked by the priority above.
       if (viewport.phone) expect(abbreviated.length).toBeGreaterThan(0);
-      else expect(abbreviated).toEqual([]);
+      else if (viewport.width === 1280) expect(abbreviated).toEqual([]);
     });
