@@ -103,9 +103,9 @@ const findingsSchema = z.object({
 
 // The image weight each host-composed route loads in its happy state, for the
 // `route-image-transfer-bytes` budget to read. Recorded, never asserted
-// against a threshold here: the budget owns that. The directory is the e2e
-// target's `telemetryDir` option, which the target also declares as its Nx
-// output, passed in as PERF_TELEMETRY_DIR so the two cannot drift apart.
+// against a threshold here: the budget owns that. The directory is the one the
+// e2e target passes in as PERF_TELEMETRY_DIR and declares as its Nx output;
+// project-contracts.spec.ts fails when the two differ.
 const telemetryDirSchema = z
   .string({
     message:
@@ -521,6 +521,7 @@ describe("performance audit real-browser e2e CLI", () => {
       [...localRoutes].sort(),
     );
     for (const route of localRoutes) {
+      // llmlint: ignore[tests_hold_no_nonfunctional_thresholds] A liveness check that Lighthouse really audited this route, not a performance budget: a run that audited nothing scores 0, which findingsSchema accepts.
       expect(findings.sites.new.routes[route]?.performance).toBeGreaterThan(0);
     }
     expect(findings.environment.formFactor).toBe("desktop");

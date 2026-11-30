@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "rule": "Each floor is the lower of the calibrations' medians for its route, preset and category, less that category's headroom.",
+  "headroom": {
+    "performance": 10,
+    "accessibility": 0,
+    "best-practices": 0,
+    "seo": 0
+  },
+  "headroomBasis": {
+    "performance": "Performance varies with the runner's CPU; 10 points is the widest spread of a contended median's samples around it, so a shared CI runner passes and a real regression does not.",
+    "accessibility": "Scored identically in every run of every calibration, so any lost point is a real regression.",
+    "best-practices": "Scored identically in every run of every calibration, so any lost point is a real regression.",
+    "seo": "Scored identically in every run of every calibration, so any lost point is a real regression."
+  },
+  "calibrations": [
+    {
+      "name": "contended",
+      "host": "Two CPU cores shared with two busy loops (benchmarkIndex 1675), near a shared GitHub-hosted runner; Lighthouse 13.6.0 on the composed artifact.",
+      "results": "lighthouse-floors-basis.json"
+    },
+    {
+      "name": "unloaded",
+      "host": "An unloaded developer host (benchmarkIndex about 3000); Lighthouse 13.6.0 on the composed artifact, five runs.",
+      "medians": {
+        "/": {
+          "mobile": {
+            "performance": 63,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "desktop": {
+            "performance": 99,
+            "accessibility": 97,
+            "best-practices": 100,
+            "seo": 92
+          }
+        },
+        "/bio": {
+          "mobile": {
+            "performance": 65,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "desktop": {
+            "performance": 96,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        },
+        "/research": {
+          "mobile": {
+            "performance": 68,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "desktop": {
+            "performance": 94,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        },
+        "/software": {
+          "mobile": {
+            "performance": 50,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "desktop": {
+            "performance": 88,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        },
+        "/courses": {
+          "mobile": {
+            "performance": 64,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "desktop": {
+            "performance": 93,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 92
+          }
+        }
+      }
+    }
+  ]
+}

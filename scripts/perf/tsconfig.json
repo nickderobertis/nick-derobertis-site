@@ -1,5 +1,11 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node", "vite/client"] },
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    // The Lighthouse specs import the result contract, floors and route
+    // selection from the CLIs' own modules, so those modules' inferred types
+    // are what the specs are checked against.
+    "allowJs": true
+  },
   "include": ["*.spec.ts", "vite.config.ts", "vite.browser.config.ts"]
 }

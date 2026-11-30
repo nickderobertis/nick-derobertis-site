@@ -63,6 +63,19 @@ const checkReport = z.object({
   ),
 });
 
+/** The detail route-image-bytes.mjs reports beside its figure. */
+const imageDetail = z.object({
+  heaviestRoute: z.string(),
+  routes: z.record(
+    z.string(),
+    z.object({
+      transferBytes: z.number().int().nonnegative(),
+      requestCount: z.number().int().nonnegative(),
+      urls: z.array(z.string()),
+    }),
+  ),
+});
+
 function routeImages(transferBytes: number, image: string) {
   return {
     transferBytes,
@@ -112,7 +125,17 @@ function budgetTree(content: string | undefined) {
 function check(root: string) {
   const result = spawnSync(
     "bun",
-    ["x", "onebudgetspec", "check", "scripts/perf/budgets.yaml", "--json"],
+    // Only this budget: the file's Lighthouse budgets read another result
+    // file, which lighthouse-budget.spec.ts drives.
+    [
+      "x",
+      "onebudgetspec",
+      "check",
+      "scripts/perf/budgets.yaml",
+      "--id",
+      budgetId,
+      "--json",
+    ],
     { cwd: root, encoding: "utf8" },
   );
   const [budget] = checkReport.parse(JSON.parse(result.stdout)).results;
@@ -132,7 +155,7 @@ describe("route-image-transfer-bytes", () => {
       actual: withinBytes,
       threshold,
     });
-    expect(JSON.parse(budget?.detail ?? "")).toEqual({
+    expect(imageDetail.parse(JSON.parse(budget?.detail ?? ""))).toEqual({
       heaviestRoute: "/",
       routes: telemetry(withinBytes).routes,
     });
@@ -145,7 +168,7 @@ describe("route-image-transfer-bytes", () => {
 
     expect(status).toBe(1);
     expect(budget).toMatchObject({ verdict: "over", actual: overBytes });
-    expect(JSON.parse(budget?.detail ?? "")).toMatchObject({
+    expect(imageDetail.parse(JSON.parse(budget?.detail ?? ""))).toMatchObject({
       heaviestRoute: "/",
     });
   });

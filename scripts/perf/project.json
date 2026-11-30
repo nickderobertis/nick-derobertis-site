@@ -33,20 +33,43 @@
       "metadata": {
         "description": "llmlint: ignore[changed_behavior_has_e2e] This declares an Nx task dependency and has no browser interface of its own; the audit it orders is itself the real-browser suite, and performance-audit.browser.spec.ts drives it against the served artifact this dependency guarantees."
       },
-      "dependsOn": [{ "target": "prerender", "projects": ["shell"] }],
-      "outputs": ["{options.telemetryDir}"],
+      "dependsOn": [
+        {
+          "target": "prerender",
+          "projects": ["shell"]
+        }
+      ],
+      "outputs": ["{workspaceRoot}/dist/telemetry/tooling-perf"],
       "options": {
-        "telemetryDir": "dist/telemetry/tooling-perf",
-        "command": "PERF_TELEMETRY_DIR={args.telemetryDir} scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
+        "command": "PERF_TELEMETRY_DIR=dist/telemetry/tooling-perf scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
+      }
+    },
+    "lighthouse": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "parallelism": false,
+      "metadata": {
+        "description": "llmlint: ignore[changed_behavior_has_e2e] Only the standalone render path is waived: Lighthouse measures what visitors load, which is the host-composed routes alone. lighthouse-scores.browser.spec.ts, in this project's e2e target, drives this command against the composed artifact. It runs alone, because a concurrent browser suite on the same host would lower the scores it measures."
+      },
+      "dependsOn": [
+        {
+          "target": "prerender",
+          "projects": ["shell"]
+        }
+      ],
+      "outputs": [
+        "{workspaceRoot}/dist/telemetry/tooling-perf/lighthouse-scores.json"
+      ],
+      "options": {
+        "command": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/perf/lighthouse-scores.mjs --runs 5 --out dist/telemetry/tooling-perf/lighthouse-scores.json"
       }
     },
     "budgets": {
       "executor": "nx:run-commands",
-      "dependsOn": ["e2e"],
-      "outputs": ["{options.resultsFile}"],
+      "dependsOn": ["e2e", "lighthouse"],
+      "outputs": ["{workspaceRoot}/dist/budget-results/tooling-perf.json"],
       "options": {
-        "resultsFile": "dist/budget-results/tooling-perf.json",
-        "command": "onebudgetspec check scripts/perf/budgets.yaml --exclude-label host --save-results {args.resultsFile}"
+        "command": "exclusions=$(node scripts/perf/lighthouse-budget.mjs exclusions dist/telemetry/tooling-perf/lighthouse-scores.json) && onebudgetspec check scripts/perf/budgets.yaml --exclude-label host $exclusions --save-results dist/budget-results/tooling-perf.json"
       }
     }
   }

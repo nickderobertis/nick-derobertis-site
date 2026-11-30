@@ -15,3 +15,693 @@ budgets:
     unit: bytes
     direction: max
     threshold: 614400
+
+  # One floor per shell route, preset and category, derived by
+  # lighthouse-floors.mjs from lighthouse-floors.json, which records the
+  # calibration medians and each category's headroom basis: performance is
+  # the lower calibration median less 10 points for a shared CI runner's
+  # variance; accessibility, best practices and SEO are the measured score,
+  # since they did not vary. lighthouse-floors.spec.ts fails on a missing or
+  # drifted row. Only the routes tooling-perf:lighthouse measured are judged:
+  # the budgets target excludes the label of every route the range did not
+  # reach.
+  - id: lighthouse-home-mobile-performance
+    description: >-
+      Catches a slower load of / in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - mobile
+      - performance
+    unit: score
+    direction: min
+    threshold: 35
+  - id: lighthouse-home-mobile-accessibility
+    description: >-
+      Catches a lost accessibility audit of / in the mobile preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - mobile
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 97
+  - id: lighthouse-home-mobile-best-practices
+    description: >-
+      Catches a lost best-practices audit of / in the mobile preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - mobile
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-home-mobile-seo
+    description: >-
+      Catches a lost SEO audit of / in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - mobile
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-home-desktop-performance
+    description: >-
+      Catches a slower load of / in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - desktop
+      - performance
+    unit: score
+    direction: min
+    threshold: 86
+  - id: lighthouse-home-desktop-accessibility
+    description: >-
+      Catches a lost accessibility audit of / in the desktop preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - desktop
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 97
+  - id: lighthouse-home-desktop-best-practices
+    description: >-
+      Catches a lost best-practices audit of / in the desktop preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - desktop
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-home-desktop-seo
+    description: >-
+      Catches a lost SEO audit of / in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-home]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/"
+      - desktop
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-bio-mobile-performance
+    description: >-
+      Catches a slower load of /bio in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - mobile
+      - performance
+    unit: score
+    direction: min
+    threshold: 49
+  - id: lighthouse-bio-mobile-accessibility
+    description: >-
+      Catches a lost accessibility audit of /bio in the mobile preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - mobile
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-bio-mobile-best-practices
+    description: >-
+      Catches a lost best-practices audit of /bio in the mobile preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - mobile
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-bio-mobile-seo
+    description: >-
+      Catches a lost SEO audit of /bio in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - mobile
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-bio-desktop-performance
+    description: >-
+      Catches a slower load of /bio in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - desktop
+      - performance
+    unit: score
+    direction: min
+    threshold: 85
+  - id: lighthouse-bio-desktop-accessibility
+    description: >-
+      Catches a lost accessibility audit of /bio in the desktop preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - desktop
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-bio-desktop-best-practices
+    description: >-
+      Catches a lost best-practices audit of /bio in the desktop preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - desktop
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-bio-desktop-seo
+    description: >-
+      Catches a lost SEO audit of /bio in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-bio]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/bio"
+      - desktop
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-research-mobile-performance
+    description: >-
+      Catches a slower load of /research in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - mobile
+      - performance
+    unit: score
+    direction: min
+    threshold: 36
+  - id: lighthouse-research-mobile-accessibility
+    description: >-
+      Catches a lost accessibility audit of /research in the mobile preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - mobile
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-research-mobile-best-practices
+    description: >-
+      Catches a lost best-practices audit of /research in the mobile preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - mobile
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-research-mobile-seo
+    description: >-
+      Catches a lost SEO audit of /research in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - mobile
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-research-desktop-performance
+    description: >-
+      Catches a slower load of /research in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - desktop
+      - performance
+    unit: score
+    direction: min
+    threshold: 84
+  - id: lighthouse-research-desktop-accessibility
+    description: >-
+      Catches a lost accessibility audit of /research in the desktop preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - desktop
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-research-desktop-best-practices
+    description: >-
+      Catches a lost best-practices audit of /research in the desktop preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - desktop
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-research-desktop-seo
+    description: >-
+      Catches a lost SEO audit of /research in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-research]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/research"
+      - desktop
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-software-mobile-performance
+    description: >-
+      Catches a slower load of /software in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - mobile
+      - performance
+    unit: score
+    direction: min
+    threshold: 25
+  - id: lighthouse-software-mobile-accessibility
+    description: >-
+      Catches a lost accessibility audit of /software in the mobile preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - mobile
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-software-mobile-best-practices
+    description: >-
+      Catches a lost best-practices audit of /software in the mobile preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - mobile
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-software-mobile-seo
+    description: >-
+      Catches a lost SEO audit of /software in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - mobile
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-software-desktop-performance
+    description: >-
+      Catches a slower load of /software in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - desktop
+      - performance
+    unit: score
+    direction: min
+    threshold: 78
+  - id: lighthouse-software-desktop-accessibility
+    description: >-
+      Catches a lost accessibility audit of /software in the desktop preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - desktop
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-software-desktop-best-practices
+    description: >-
+      Catches a lost best-practices audit of /software in the desktop preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - desktop
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-software-desktop-seo
+    description: >-
+      Catches a lost SEO audit of /software in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-software]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/software"
+      - desktop
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-courses-mobile-performance
+    description: >-
+      Catches a slower load of /courses in the mobile preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - mobile
+      - performance
+    unit: score
+    direction: min
+    threshold: 40
+  - id: lighthouse-courses-mobile-accessibility
+    description: >-
+      Catches a lost accessibility audit of /courses in the mobile preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - mobile
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-courses-mobile-best-practices
+    description: >-
+      Catches a lost best-practices audit of /courses in the mobile preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - mobile
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-courses-mobile-seo
+    description: >-
+      Catches a lost SEO audit of /courses in the mobile preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - mobile
+      - seo
+    unit: score
+    direction: min
+    threshold: 92
+  - id: lighthouse-courses-desktop-performance
+    description: >-
+      Catches a slower load of /courses in the desktop preset, such as
+      an unoptimized hero image or a render-blocking script.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - desktop
+      - performance
+    unit: score
+    direction: min
+    threshold: 83
+  - id: lighthouse-courses-desktop-accessibility
+    description: >-
+      Catches a lost accessibility audit of /courses in the desktop preset, such as
+      a contrast miss or an unnamed control.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - desktop
+      - accessibility
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-courses-desktop-best-practices
+    description: >-
+      Catches a lost best-practices audit of /courses in the desktop preset, such as
+      a console error or a mis-sized image.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - desktop
+      - best-practices
+    unit: score
+    direction: min
+    threshold: 100
+  - id: lighthouse-courses-desktop-seo
+    description: >-
+      Catches a lost SEO audit of /courses in the desktop preset, such as
+      a missing meta description or an uncrawlable link.
+    labels: [lighthouse, lighthouse-route-courses]
+    measure: reported
+    command:
+      - node
+      - lighthouse-budget.mjs
+      - score
+      - ../../dist/telemetry/tooling-perf/lighthouse-scores.json
+      - "/courses"
+      - desktop
+      - seo
+    unit: score
+    direction: min
+    threshold: 92

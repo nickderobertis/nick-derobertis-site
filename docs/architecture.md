@@ -99,7 +99,7 @@ hooks may read the staged same-origin JSON, but they validate it through
 
 ## Imagery
 
-<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: image-manifest.spec.ts holds every manifest refusal; optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; the shell's image-provenance journey and its checker spec hold the rendered refusals; and performance-audit.browser.spec.ts holds the user flow and the per-route image inventory it records against. -->
+<!-- llmlint: ignore-block[contracts_have_one_source_or_a_drift_gate] This section is the human-readable account of the image pipeline that AGENTS.md and CLAUDE.md point readers to; each claim in it has an executable source that fails on drift: image-manifest.spec.ts holds every manifest refusal; optimize-images.spec.ts drives the manifest shape, the derivatives, the module and every --check refusal; responsive-image.spec.tsx holds the rendered markup; image-provenance.spec.ts holds the declared originals and committed images; the shell's image-provenance journey and its checker spec hold the rendered refusals; and performance-audit.browser.spec.ts holds the user flow and the per-route image inventory it records against; lighthouse-routes.spec.ts holds the Lighthouse route selection and lighthouse-floors.spec.ts its floors. -->
 Every image the site shows is an original the live site had, recovered once
 and byte-for-byte into the project that displays it, under
 `<owner>/src/assets/originals/`. Each owner's `src/assets/images.json` declares
@@ -153,6 +153,21 @@ request count and image URLs in
 URLs lack a derivative of any image its owners declare. The
 `route-image-transfer-bytes` budget in `scripts/perf/budgets.yaml` holds the
 heaviest route's figure.
+
+`tooling-perf:lighthouse` measures each route's four Lighthouse category
+scores in the mobile and desktop presets, as the median of five runs against
+the same served artifact, into `dist/telemetry/tooling-perf/lighthouse-scores.json`.
+On the affected tier it measures only the routes with a `build` task Nx
+reports affected, asked per task (`--with-target build` with
+NX_LEGACY_AFFECTED=false) — the route's remote, the remotes it composes, or
+the host, whose build takes in the layout and the shared build configuration;
+the full sweep measures all five. The `lighthouse-*` budgets beside the image budget
+hold a floor per route, preset and category, each describing the regression it
+catches; `scripts/perf/lighthouse-floors.json` records the calibration medians
+and each category's headroom basis, and `lighthouse-floors.spec.ts` fails on a
+route, preset or category without its row or a row drifting from that basis.
+The budgets of a route the range did not reach are excluded by its
+`lighthouse-route-*` label.
 
 <!-- llmlint: ignore-end[contracts_have_one_source_or_a_drift_gate] -->
 
