@@ -1,8 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// The audit CLI's and the image budget's own specs, which drive them over
-// fixtures on disk and need no built site. The real-browser audit is the e2e target's config.
+// Specs that drive this project's CLIs and contracts — the audit, the image
+// budget, and the Lighthouse route selection, budget, scores, floors, child
+// environment and project contracts — over fixtures or the real project graph,
+// needing no built site. The real-browser audit and Lighthouse runs live in the
+// e2e target's vite.browser.config.ts.
 export default defineConfig({
   root: fileURLToPath(new URL("../..", import.meta.url)),
   test: {
