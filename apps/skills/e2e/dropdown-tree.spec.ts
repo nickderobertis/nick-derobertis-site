@@ -2,6 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { contrastViolations } from "@site/e2e-harness";
 import live from "./fixtures/live-skill-rows.json" with { type: "json" };
+import softSkills from "./fixtures/unlisted-soft-skills.json" with {
+  type: "json",
+};
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -132,9 +135,14 @@ for (const renderPath of renderPaths) {
         expect(bar, key(path)).toMatch(/^(20|40|60|80|100)%$/);
         expect(hours, key(path)).toMatch(HOURS_LINE);
       }
-      // Skills the CV files only under its unlisted soft skills are not on the
-      // live site, and are not shown here either.
-      expect(rendered.flatMap((r) => r.path)).not.toContain("Communication");
+      // The soft skills the CV files under Other are not on the live site, and
+      // with every branch open, not one of them is named anywhere in the tree.
+      const shown = new Set(
+        rendered.flatMap((r) => r.path).map((name) => name.toLowerCase()),
+      );
+      expect(
+        softSkills.names.filter((name) => shown.has(name.toLowerCase())),
+      ).toEqual([]);
     });
 
     test("keeps two branches open together, and its info marker describes their rows", async ({

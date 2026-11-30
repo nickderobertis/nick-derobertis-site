@@ -1,0 +1,17 @@
+{
+  "description": "The twelve soft skills the CV files under Other that the live site never showed. The tree is built purely from related_skill_ids, so they stay in the CV data but appear in neither the dropdown view nor the chart.",
+  "names": [
+    "attention to detail",
+    "Collaboration",
+    "Communication",
+    "critical thinking",
+    "Entrepreneurship",
+    "leadership",
+    "multitasking",
+    "organization",
+    "Product Management",
+    "Research",
+    "teaching",
+    "work ethic"
+  ]
+}

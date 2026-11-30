@@ -1,5 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
+import softSkills from "./fixtures/unlisted-soft-skills.json" with {
+  type: "json",
+};
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -68,6 +71,21 @@ for (const renderPath of renderPaths) {
       "Presentation category, 9 skills",
       "IoT category, 4 skills",
     ]);
+    // Every sector the chart draws is labelled, and none names one of the soft
+    // skills the CV files under Other but the live site never showed.
+    const sectors = await page
+      .getByLabel(/category, \d+ skills|, level \d$/)
+      .evaluateAll((all) =>
+        all.map((sector) =>
+          (sector.getAttribute("aria-label") ?? "")
+            .replace(/( category, \d+ skills|, level \d)$/, "")
+            .toLowerCase(),
+        ),
+      );
+    expect(sectors).toHaveLength(209);
+    expect(
+      softSkills.names.filter((name) => sectors.includes(name.toLowerCase())),
+    ).toEqual([]);
     for (const [name, count] of [
       ["Frameworks", 66],
       ["Presentation", 9],
