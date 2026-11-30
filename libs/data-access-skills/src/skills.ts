@@ -61,8 +61,12 @@ export function displayName(skill: Skill): string {
   const style = skill.display_case ?? "standard";
   if (style === "preserve") return skill.name;
   if (style === "preserve_first_word") {
-    const [first = "", ...rest] = skill.name.split(" ");
-    return [first, ...rest.map(capitaliseWords)].join(" ");
+    // Index arithmetic rather than destructuring: the bundle targets browsers
+    // that need a helper for array destructuring, and it is inlined per module.
+    const space = skill.name.indexOf(" ");
+    return space < 0
+      ? skill.name
+      : skill.name.slice(0, space) + capitaliseWords(skill.name.slice(space));
   }
   return capitaliseWords(skill.name);
 }
@@ -77,19 +81,25 @@ export function displayName(skill: Skill): string {
  * Each skill's subtree is the same wherever it appears, so it is built once and
  * shared. A skill that is its own ancestor would make the tree infinite, so
  * that refuses the whole domain rather than rendering a truncated tree.
+ *
+ * It iterates with array methods rather than `for…of` or spreads, because the
+ * bundle targets browsers that need a helper for each of those, inlined into
+ * the page chunk this runs in, which is held to a byte budget.
  */
 export function buildSkillTree(skills: Skills): SkillTree {
   const listed = skills.filter((skill) => skill.listed !== false);
   if (listed.length === 0)
     return { children: [], skillCount: 0, title: "Skills" };
-  const byId = new Map(skills.map((skill) => [skill.id, skill]));
   const childrenOf = new Map<string, Skill[]>();
-  for (const skill of listed)
-    for (const parentId of new Set(skill.related_skill_ids ?? [])) {
+  listed.forEach((skill) => {
+    const parents = skill.related_skill_ids ?? [];
+    parents.forEach((parentId, index) => {
+      if (parents.indexOf(parentId) !== index) return;
       const siblings = childrenOf.get(parentId) ?? [];
       siblings.push(skill);
       childrenOf.set(parentId, siblings);
-    }
+    });
+  });
   const built = new Map<string, SkillTreeNode>();
   const building = new Set<string>();
   function toNode(skill: Skill): SkillTreeNode {
@@ -98,7 +108,8 @@ export function buildSkillTree(skills: Skills): SkillTree {
     if (building.has(skill.id))
       throw new Error(`Skills data nests ${skill.id} inside itself`);
     building.add(skill.id);
-    const children = [...(childrenOf.get(skill.id) ?? [])]
+    const children = (childrenOf.get(skill.id) ?? [])
+      .slice()
       .sort((left, right) => right.level - left.level)
       .map(toNode);
     building.delete(skill.id);
@@ -117,7 +128,7 @@ export function buildSkillTree(skills: Skills): SkillTree {
     return node;
   }
   const categories = CATEGORY_IDS.map((categoryId) => {
-    const category = byId.get(categoryId);
+    const category = skills.find((skill) => skill.id === categoryId);
     if (!category)
       throw new Error(`Skills data is missing category ${categoryId}`);
     return toNode(category);

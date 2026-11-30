@@ -36,7 +36,10 @@ function RowContent({ skill }: { skill: SkillTreeNode }) {
  * full tree is over a thousand rows, most of which no visitor will open.
  */
 function SkillRow({ skill }: { skill: SkillTreeNode }) {
-  const [open, setOpen] = useState(false);
+  // Read by index rather than destructured: the bundle targets browsers that
+  // need a helper for array destructuring, inlined per module.
+  const openState = useState(false);
+  const open = openState[0];
   const groupId = useId();
   if (skill.children.length === 0)
     return (
@@ -53,7 +56,7 @@ function SkillRow({ skill }: { skill: SkillTreeNode }) {
         className="skill-row"
         aria-expanded={open}
         aria-controls={open ? groupId : undefined}
-        onClick={() => setOpen(!open)}
+        onClick={() => openState[1](!open)}
       >
         <RowContent skill={skill} />
       </button>

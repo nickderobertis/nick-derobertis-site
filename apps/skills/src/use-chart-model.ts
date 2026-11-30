@@ -24,9 +24,9 @@ function chartRank(category: SkillTreeNode) {
 
 /** The tree's categories in the order the chart draws them. */
 export function chartCategories(tree: SkillTree) {
-  return [...tree.children].sort(
-    (left, right) => chartRank(left) - chartRank(right),
-  );
+  return tree.children
+    .slice()
+    .sort((left, right) => chartRank(left) - chartRank(right));
 }
 
 /**
