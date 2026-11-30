@@ -521,6 +521,7 @@ describe("performance audit real-browser e2e CLI", () => {
       [...localRoutes].sort(),
     );
     for (const route of localRoutes) {
+      // llmlint: ignore[tests_hold_no_nonfunctional_thresholds] A liveness check that Lighthouse really audited this route, not a performance budget: a run that audited nothing scores 0, which findingsSchema accepts.
       expect(findings.sites.new.routes[route]?.performance).toBeGreaterThan(0);
     }
     expect(findings.environment.formFactor).toBe("desktop");

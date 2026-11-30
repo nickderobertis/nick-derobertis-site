@@ -64,6 +64,7 @@ describe("lighthouse-scores against the composed site", () => {
     expect(written.schemaVersion).toBe(2);
     expect(written.runs).toBe(1);
     expect(written.lighthouse).not.toBe("not run");
+    // llmlint: ignore[tests_hold_no_nonfunctional_thresholds] A liveness check that Lighthouse really reported this host's benchmark, not a performance budget: lighthouse-scores.mjs writes 0 when no run reported one, which resultsSchema accepts.
     expect(written.environment.benchmarkIndex).toBeGreaterThan(0);
     expect(Object.keys(written.routes)).toEqual(["/bio"]);
     expect(written.unmeasuredRoutes).toEqual([
