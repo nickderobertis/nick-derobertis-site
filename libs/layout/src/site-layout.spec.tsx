@@ -5,7 +5,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import logo from "./assets/optimized/nick-derobertis-site";
 import { contactLinks, SiteLayout } from "./site-layout";
@@ -118,29 +118,30 @@ describe("SiteLayout", () => {
     expect(slotIcon?.parentElement?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("folds its links behind a menu that opens, closes, and closes on Escape", async () => {
+  it("shows every page and contact link with no menu to fold them behind", async () => {
     await renderLayout();
-    const header = screen.getByRole("banner");
-    expect(header.hasAttribute("data-interactive")).toBe(true);
-    const toggle = screen.getByRole("button", { name: "Menu" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    const panel = document.getElementById(
-      toggle.getAttribute("aria-controls") ?? "",
-    );
-    expect(panel?.contains(screen.getByRole("link", { name: "Bio" }))).toBe(
-      true,
-    );
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(header.getAttribute("data-menu")).toBe("open");
-    fireEvent.keyDown(toggle, { key: "Tab" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.keyDown(toggle, { key: "Escape" });
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.keyDown(toggle, { key: "Escape" });
-    expect(header.getAttribute("data-menu")).toBe("closed");
-    fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("link", { name: "Home" }));
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    const banner = screen.getByRole("banner");
+    expect(within(banner).queryByRole("button")).toBeNull();
+    expect(
+      within(
+        within(banner).getByRole("navigation", { name: "Primary" }),
+      ).getAllByRole("link"),
+    ).toHaveLength(2);
+    // Each contact keeps its name for assistive technology, though the header
+    // shows only its glyph.
+    const contacts = within(
+      within(banner).getByRole("list", { name: "Contact" }),
+    ).getAllByRole("link");
+    expect(contacts.map((link) => link.textContent)).toEqual([
+      "Email",
+      "LinkedIn",
+      "GitHub",
+    ]);
+    expect(
+      screen.getByRole("link", { name: "Home" }).getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      screen.getByRole("link", { name: "Bio" }).hasAttribute("aria-current"),
+    ).toBe(false);
   });
 });

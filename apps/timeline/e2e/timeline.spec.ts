@@ -1,5 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
-import { timeline } from "@site/data-access-timeline";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   contrastRatio,
   expectIcon,
@@ -78,6 +77,77 @@ const timelineColors: readonly (readonly [string, string])[] = [
   [timelineRows[12], "rgb(221, 52, 52)"],
   [timelineRows[13], "rgb(221, 52, 52)"],
 ];
+
+/**
+ * A screenshot's pixels as RGB triples, decoded by the page's own browser:
+ * the workspace keeps image codecs out of every app's sources.
+ */
+async function screenshotRgb(page: Page, png: Buffer) {
+  const { width, height, raw } = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const bitmap = await createImageBitmap(
+      new Blob([bytes], { type: "image/png" }),
+      { colorSpaceConversion: "none", premultiplyAlpha: "none" },
+    );
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no 2d context to decode the screenshot");
+    context.drawImage(bitmap, 0, 0);
+    const rgba = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    let binary = "";
+    for (let at = 0; at < rgba.length; at += 4)
+      binary += String.fromCharCode(
+        rgba[at] ?? 0,
+        rgba[at + 1] ?? 0,
+        rgba[at + 2] ?? 0,
+      );
+    return { width: bitmap.width, height: bitmap.height, raw: btoa(binary) };
+  }, png.toString("base64"));
+  return {
+    data: Buffer.from(raw, "base64"),
+    info: { width, height, channels: 3 },
+  };
+}
+
+/**
+ * What the chart paints to the left of a name, across the name's own height,
+ * as the visitor sees it. A background, a rule or a border is the same colour
+ * all the way down a pixel column; a glyph is not. Each column that changes
+ * colour top to bottom comes back as its x offset from the chart's edge.
+ */
+async function strayMarksBeside(page: Page, chart: Locator, label: Locator) {
+  const image = await chart.screenshot({ animations: "disabled" });
+  const [chartBox, labelBox] = await Promise.all([
+    chart.boundingBox(),
+    label.boundingBox(),
+  ]);
+  expect(chartBox).not.toBeNull();
+  expect(labelBox).not.toBeNull();
+  if (!chartBox || !labelBox) return [];
+  const scale = await page.evaluate(() => window.devicePixelRatio);
+  const { data, info } = await screenshotRgb(page, image);
+  const left = Math.floor((labelBox.x - chartBox.x) * scale) - 1;
+  const top = Math.ceil((labelBox.y - chartBox.y) * scale);
+  const bottom = Math.floor(
+    (labelBox.y + labelBox.height - chartBox.y) * scale,
+  );
+  expect(
+    left,
+    "the name sits inside the chart, clear of its edge",
+  ).toBeGreaterThan(0);
+  const pixel = (x: number, y: number) => {
+    const at = (y * info.width + x) * info.channels;
+    return `${data[at]},${data[at + 1]},${data[at + 2]}`;
+  };
+  const marked: number[] = [];
+  for (let x = 0; x < left; x += 1)
+    for (let y = top + 1; y < bottom; y += 1)
+      if (pixel(x, y) !== pixel(x, top)) {
+        marked.push(x);
+        break;
+      }
+  return marked;
+}
 
 async function openTimeline(page: Page, url: string, state?: string) {
   await page.goto(state ? `${url}?timeline-state=${state}` : url);
@@ -166,7 +236,7 @@ for (const renderPath of renderPaths) {
     { width: 1280, height: 800, short: false },
     { width: 375, height: 812, short: true },
   ])
-    test(`${renderPath.name} clips no organisation beside its icon slot at ${viewport.width}px`, async ({
+    test(`${renderPath.name} clips no organisation and sets no icon beside it at ${viewport.width}px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -180,36 +250,69 @@ for (const renderPath of renderPaths) {
           .getByText(name, { exact: true })
           .filter({ visible: true });
         await expect(label).toHaveCount(1);
-        // llmlint: ignore[tests_mirror_real_usage] The label is located by its text. Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
+        expect(
+          await strayMarksBeside(page, chart, label),
+          `${name} has nothing drawn beside it`,
+        ).toEqual([]);
+        // llmlint: ignore[tests_mirror_real_usage] The label is located by its text. Clipping is layout: only the label's scroll and client widths, its text-overflow and the label column's box show whether a name is cut short or shares its column.
         const fit = await label.evaluate((element) => {
-          // llmlint: ignore[e2e_uses_accessible_selectors] The icon slot is aria-hidden decoration with no role or name, so no accessible locator can reach it; a test id would ship test-only markup to every visitor, so it is reached from the element the locator found.
-          const slot = element.parentElement?.firstElementChild;
           const own = element.getBoundingClientRect();
-          const beside = slot?.getBoundingClientRect();
+          // llmlint: ignore[e2e_uses_accessible_selectors] The label column is the name's own parent, with no role or name of its own; it is reached from the element the locator found.
+          const column = element.parentElement as HTMLElement;
+          const style = getComputedStyle(column);
+          const box = column.getBoundingClientRect();
           return {
             scrollWidth: element.scrollWidth,
             clientWidth: element.clientWidth,
             overflow: getComputedStyle(element).textOverflow,
-            slot: beside && {
-              width: beside.width,
-              height: beside.height,
-              ariaHidden: slot?.getAttribute("aria-hidden"),
-              sameRow: beside.top < own.bottom && beside.bottom > own.top,
-              before: beside.right <= own.left,
-            },
+            // The name fills the column inside its padding: no slot beside it.
+            spare:
+              box.width -
+              Number.parseFloat(style.paddingLeft) -
+              Number.parseFloat(style.paddingRight) -
+              Number.parseFloat(style.borderRightWidth) -
+              own.width,
           };
         });
         expect(fit.scrollWidth, name).toBeLessThanOrEqual(fit.clientWidth);
         expect(fit.overflow).not.toBe("ellipsis");
-        expect(fit.slot).toEqual({
-          width: 32,
-          height: 32,
-          ariaHidden: "true",
-          sameRow: true,
-          before: true,
-        });
+        expect(Math.abs(fit.spare), name).toBeLessThan(1);
       }
     });
+
+  test(`${renderPath.name} orders its rows by start date, newest first`, async ({
+    page,
+  }) => {
+    await openTimeline(page, renderPath.url);
+    const chart = page.getByRole("region", {
+      name: "Education and employment by year",
+    });
+    // The live site's order, newest start first; the grouping's unit test
+    // pins this same order, so the page and the data layer agree.
+    const expected = [
+      "Stealth Mode Startup",
+      "Carbon Health Technologies",
+      "Spendoso, LLC",
+      "Parliament Tutors",
+      "Claimfound, Inc.",
+      "University of Florida",
+      "Virginia Commonwealth University",
+      "CNC Partners",
+      "Eastern Virginia Bankshares",
+      "Federal Reserve Board of Governors",
+    ];
+    const tops: number[] = [];
+    for (const organization of expected) {
+      const label = chart
+        .getByText(organization, { exact: true })
+        .filter({ visible: true });
+      await expect(label).toHaveCount(1);
+      tops.push((await label.boundingBox())?.y ?? Number.NaN);
+    }
+    expect(tops.every((top, at) => at === 0 || top > (tops[at - 1] ?? 0))).toBe(
+      true,
+    );
+  });
 
   test(`${renderPath.name} filters education`, async ({ page }) => {
     await openTimeline(page, renderPath.url);
@@ -345,7 +448,7 @@ test("standalone remote loads the shared design-system foundation", async ({
 });
 
 for (const renderPath of renderPaths)
-  test(`${renderPath.name} marks education with a graduation cap, employment with a building, and its filter`, async ({
+  test(`${renderPath.name} marks only its filter, with no icon on any row`, async ({
     page,
   }) => {
     await openTimeline(page, renderPath.url);
@@ -356,16 +459,5 @@ for (const renderPath of renderPaths)
       page.getByRole("group", { name: "Filters:" }),
       "filter",
     );
-    const icons = await expectIconsAudited(page, chart);
-    const glyphs = new Set(icons.map(({ glyph }) => glyph));
-    expect(glyphs).toEqual(
-      new Set([
-        ...(timeline.some((entry) => entry.kind === "education")
-          ? ["graduation-cap"]
-          : []),
-        ...(timeline.some((entry) => entry.kind !== "education")
-          ? ["building"]
-          : []),
-      ]),
-    );
+    expect(await expectIconsAudited(page, chart)).toEqual([]);
   });

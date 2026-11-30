@@ -67,20 +67,23 @@ beside the one rule that paints it, parameterised through `--card-*`,
 `--title-*`, `--action-*` and `--eyebrow-*` custom properties so a pane that
 looks different sets those knobs, to tokens, instead of restating the
 primitive. The tokens themselves — the palette, the type scale (`--font-*`,
-`--step-0` to `--step-3`), `--space`, the `--radius-*` scale and
+`--step--2` to `--step-3`), `--space`, the `--radius-*` scale and
 `--shadow-soft` — are defined once, as the custom properties of
 `libs/design-system/src/theme.css`, with the values `@site/design-system/tokens`
 records. Beside the palette sit the tokens for a dark surface (`--navy`,
-`--night`): `--on-dark-text` and `--on-dark-heading` hold 4.5:1 and
-`--on-dark-mark` 3:1 against each, and `--logo-plate` is the light plate a logo
+`--night`, `--charcoal`): `--on-dark-text`, `--on-dark-heading`,
+`--on-dark-link` and `--on-dark-accent` hold 4.5:1 and `--on-dark-mark` 3:1
+against each, and `--logo-plate` is the light plate a logo
 sits on when shown on one. No remote's CSS assigns a token
 (`scripts/workspace/design-tokens.spec.ts`), `apps/shell/e2e/shared-look.spec.ts`
 holds every host-composed route's header and primitives to the tokens' values,
 and each remote's own e2e target holds its standalone document's primitives to
 them through `standaloneLookTests`. `layout` owns
-the shell's header, footer and navigation: the header shows the site's logo
-through `ResponsiveImage` beside its name, and below 820px folds its navigation
-and contact links behind one keyboard-operable menu. The header and footer
+the shell's header, footer and navigation: the header is a charcoal bar that
+shows the site's logo through `ResponsiveImage` beside its name, then compact
+uppercase page links, then icon-only contact links, each keeping its name for
+assistive technology. Below 820px there is no menu: the brand and the contact
+icons share the top row and every page link fits in one row beneath it. The header and footer
 offer exactly three contact links — Email, LinkedIn and GitHub, each with a slot
 for an icon of up to 32x32 CSS px — and no page shows a phone number or a postal
 address, which `apps/shell/e2e/contact-privacy/` holds every host-composed

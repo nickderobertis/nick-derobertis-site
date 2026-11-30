@@ -19,6 +19,11 @@ export const paletteTokens: Readonly<Record<string, string>> = {
   "--coral": "#e2474b",
   "--coral-strong": "#c8403f",
   "--blush": "#f7f2f1",
+  "--warm-grey": "#f1e9e9",
+  "--rule": "rgb(0 0 0 / 10%)",
+  "--charcoal": "#24282c",
+  "--charcoal-raised": "#3a4046",
+  "--charcoal-line": "#3d4349",
   "--night": "#0a1926",
 };
 
@@ -27,16 +32,24 @@ export const onDarkTokens: Readonly<Record<string, string>> = {
   "--on-dark-text": "#edf4f7",
   "--on-dark-heading": "#fff",
   "--on-dark-mark": "#8ed2f0",
+  "--on-dark-link": "#d9dcdf",
+  "--on-dark-accent": "#ff7a7a",
   "--logo-plate": "#fff",
 };
 
 /** The palette's dark surfaces, which every on-dark token is legible against. */
-export const darkSurfaceTokens: readonly string[] = ["--navy", "--night"];
+export const darkSurfaceTokens: readonly string[] = [
+  "--navy",
+  "--night",
+  "--charcoal",
+];
 
 export const typeTokens: Readonly<Record<string, string>> = {
   "--font-sans":
     '"Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif',
   "--font-serif": "Georgia, serif",
+  "--step--1": "0.8rem",
+  "--step--2": "0.72rem",
   "--step-0": "clamp(1rem, 0.95rem + 0.25vw, 1.125rem)",
   "--step-1": "clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem)",
   "--step-2": "clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem)",

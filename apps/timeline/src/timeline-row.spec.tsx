@@ -52,22 +52,23 @@ test("takes an employer's own short name rather than inventing one", () => {
   expect(screen.getByText("Spendoso")).toBeInTheDocument();
 });
 
-test("marks an education row with a graduation cap and an employment row with a building", () => {
-  const education = entries.filter((entry) => entry.kind === "education");
-  const employment = entries.filter((entry) => entry.kind !== "education");
-  const { container, unmount } = render(
-    <TimelineRow entries={education.slice(0, 1)} finalYear={FINAL_YEAR} />,
-  );
-  const cap = container.querySelector(".timeline-icon svg");
-  expect(cap).toHaveAttribute("data-icon", "graduation-cap");
-  expect(cap?.closest("[aria-hidden='true']")).not.toBeNull();
-  unmount();
-
-  const { container: row } = render(
-    <TimelineRow entries={employment.slice(0, 1)} finalYear={FINAL_YEAR} />,
-  );
-  expect(row.querySelector(".timeline-icon svg")).toHaveAttribute(
-    "data-icon",
-    "building",
-  );
+test("names each row by its organisation alone, with no icon beside it", () => {
+  for (const kind of ["education", "professional_employment"]) {
+    const { container, unmount } = render(
+      <TimelineRow
+        entries={entries.filter((entry) => entry.kind === kind).slice(0, 1)}
+        finalYear={FINAL_YEAR}
+      />,
+    );
+    expect(container.querySelector("svg")).toBeNull();
+    // llmlint: ignore[tests_mirror_real_usage] The label column's children are layout, not a role: what matters is that nothing but the two forms of the name sits in it.
+    const label = container.querySelector(".timeline-organization");
+    expect(
+      [...(label?.children ?? [])].map((child) => child.className),
+    ).toEqual([
+      "timeline-organization-name timeline-wide",
+      "timeline-organization-name timeline-compact",
+    ]);
+    unmount();
+  }
 });

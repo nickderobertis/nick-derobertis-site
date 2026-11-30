@@ -17,7 +17,7 @@
         "state": "empty",
         "viewport": "mobile"
       },
-      "hash": "ed19a2d37394507d7b555976bdd72f343f1fb55ac80240f3be6ffe62d0507f7c"
+      "hash": "f4ff95fc3ef020ca29d9e377e43b9f4dc1a860f32e3c6560402c38be0801019a"
     },
     {
       "name": "courses",
@@ -26,7 +26,7 @@
         "state": "empty",
         "viewport": "tablet"
       },
-      "hash": "3edf3c22288cedff9c313219cfb816e9dbc5530c631d572b51d674d0188b180b"
+      "hash": "13257bfa3bcae8bf918877e426d127f129bd4324b94fb5536f1e706ae5dbaed0"
     },
     {
       "name": "courses",
@@ -44,7 +44,7 @@
         "state": "error",
         "viewport": "mobile"
       },
-      "hash": "3de96c16280820273e5d52e5003cfde1e9c4d0b5195abab36aece1edae54eca6"
+      "hash": "d9691198d84c62a78185590d410ca2d59cb8fc641891349e65d2d401f2500152"
     },
     {
       "name": "courses",
@@ -53,7 +53,7 @@
         "state": "error",
         "viewport": "tablet"
       },
-      "hash": "b4d83da57c5613367514c10aa0ad9ea822c5aa99c1cca168d23f1984f3830782"
+      "hash": "495412d34f27090fc9e7f913e996abbfe641cfa62b791bba38751b863f78bf0c"
     },
     {
       "name": "courses",
@@ -62,7 +62,7 @@
         "state": "expanded",
         "viewport": "desktop"
       },
-      "hash": "09e9afa44d3665c3bc60f1dc6862fc79bca84d76d345d8c275be4ac829ae2476"
+      "hash": "569713df869e863993b794aa6b848bd1297dd10e518431d615348e313f455ef5"
     },
     {
       "name": "courses",
@@ -71,7 +71,7 @@
         "state": "expanded",
         "viewport": "mobile"
       },
-      "hash": "5eedf41199d194b43a139e3b3a0a4d75d86bfaab2416120bd2ba0329c270e782"
+      "hash": "55e016a5012cf9e4395b09b8f3820e32f1e52b67a2b02472852d5fcc236434fe"
     },
     {
       "name": "courses",
@@ -80,7 +80,7 @@
         "state": "expanded",
         "viewport": "tablet"
       },
-      "hash": "71f1a54114c983526ccc6ce964cd58c1908d6eba922122245d0b4cd4ec67c10f"
+      "hash": "3418cc3e4d106fc33f1791fd457cb5c48a7964d755c9b6d3bdbd671768b21aa3"
     },
     {
       "name": "courses",
@@ -89,7 +89,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "b19b9250dea44dac7d351d6798f0d669d06ba19e9a17856329c705b455e490ec"
+      "hash": "81aabadec58a4e34570bdabad6c2f3b8f2b8ad9c064cd05f2fe4a0b339509590"
     },
     {
       "name": "courses",
@@ -98,7 +98,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "49b36d4a5c2735dbf90a0650c26faf5f3eeb015384263cca0af346aec6634c58"
+      "hash": "65c953dbf2bb39b8a412aaba6058e0a90549a1efbfe019ed99fd0fe64ab9b794"
     },
     {
       "name": "courses",
@@ -107,7 +107,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "435a841c75d2948139095abddbfbbbc5da844fbec5e170eef31c07f7aa5b67ee"
+      "hash": "b10039b053e4652760baa806434ac3d2da5b0563975d8864ce88cb7238745ca9"
     },
     {
       "name": "courses",

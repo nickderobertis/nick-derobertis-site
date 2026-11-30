@@ -64,3 +64,90 @@ describe("timeline shaping", () => {
     expect(timelineFinalYear([], 2030)).toBe(2030);
   });
 });
+
+describe("groupTimelineEntries", () => {
+  const rows = (entries: Parameters<typeof groupTimelineEntries>[0]) =>
+    groupTimelineEntries(entries).map(([organization, spells]) => [
+      organization,
+      spells.map(({ id }) => id),
+    ]);
+
+  it("orders the committed timeline by start date, newest first, as the live site does", () => {
+    expect(rows(timeline)).toEqual([
+      ["Stealth Mode Startup", ["covariance_pm_eng"]],
+      [
+        "Carbon Health Technologies",
+        ["carbon_health_staff", "carbon_health_senior"],
+      ],
+      ["Spendoso, LLC", ["spendoso_cto"]],
+      ["Parliament Tutors", ["parliament_tutor"]],
+      ["Claimfound, Inc.", ["claimfound_cto"]],
+      [
+        "University of Florida",
+        ["uf-ph-d-in-business-administration-finance-and-real-estate", "uf_ga"],
+      ],
+      [
+        "Virginia Commonwealth University",
+        [
+          "vcu_ga",
+          "vcu-master-of-science-in-business-concentration-in-finance",
+          "vcu-bachelor-of-science-in-business-concentration-in-finance",
+        ],
+      ],
+      ["CNC Partners", ["cnc_managing_partner"]],
+      ["Eastern Virginia Bankshares", ["evb_portfolio_analyst"]],
+      ["Federal Reserve Board of Governors", ["frb_intern"]],
+    ]);
+  });
+
+  // Built from real entries so every one is a record the schema accepts; only
+  // the organisation, start date and id vary.
+  const template = timeline.find((entry) => "title" in entry);
+  if (!template) throw new Error("the committed timeline has no employment");
+  const at = (id: string, organization: string, start: string) => ({
+    ...template,
+    id,
+    organization,
+    start,
+  });
+
+  it("places each organisation at its most recent entry, whatever the data's order", () => {
+    expect(
+      rows([
+        at("a-old", "A", "2010-01-01"),
+        at("b", "B", "2015-06-01"),
+        at("a-new", "A", "2020-03-01"),
+        at("c", "C", "2018-01-01"),
+      ]),
+    ).toEqual([
+      ["A", ["a-new", "a-old"]],
+      ["C", ["c"]],
+      ["B", ["b"]],
+    ]);
+  });
+
+  it("keeps the data's order for entries that start on the same day", () => {
+    expect(
+      rows([
+        at("first", "First", "2014-08-15"),
+        at("second", "Second", "2014-08-15"),
+        at("first-again", "First", "2014-08-15"),
+      ]),
+    ).toEqual([
+      ["First", ["first", "first-again"]],
+      ["Second", ["second"]],
+    ]);
+    expect(
+      rows([
+        at("second", "Second", "2014-08-15"),
+        at("first", "First", "2014-08-15"),
+      ]).map(([organization]) => organization),
+    ).toEqual(["Second", "First"]);
+  });
+
+  it("leaves the entries it was given in their order", () => {
+    const given = [at("old", "A", "2010-01-01"), at("new", "B", "2020-01-01")];
+    groupTimelineEntries(given);
+    expect(given.map(({ id }) => id)).toEqual(["old", "new"]);
+  });
+});

@@ -223,9 +223,12 @@ test("the site header paints the shared theme", async ({ page }) => {
   await page.goto("");
   await expect(page.getByRole("banner")).toHaveCSS(
     "background-color",
-    "rgb(251, 252, 253)",
+    "rgb(36, 40, 44)",
   );
-  await expect(page.getByRole("banner")).toHaveCSS("color", "rgb(15, 42, 63)");
+  await expect(page.getByRole("banner")).toHaveCSS(
+    "color",
+    "rgb(255, 255, 255)",
+  );
 });
 
 test("navigation works with the keyboard", async ({ page }) => {

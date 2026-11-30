@@ -8,14 +8,10 @@ const offered = [
 
 /**
  * Asserts the header's and the footer's contact links are exactly Email (a
- * `mailto:` link), LinkedIn and GitHub, in that order, each named. The compact
- * header folds its links behind its menu, so this opens it first.
+ * `mailto:` link), LinkedIn and GitHub, in that order, each named. The header
+ * shows each as its glyph alone, so each is held to its accessible name.
  */
 export async function expectOnlyOfferedContactLinks(page: Page) {
-  const menu = page
-    .getByRole("banner")
-    .getByRole("button", { name: "Menu", exact: true });
-  if (await menu.isVisible()) await menu.click();
   const contactLists: ReadonlyArray<[string, Locator]> = [
     ["header", page.getByRole("banner").getByRole("list", { name: "Contact" })],
     [
@@ -38,5 +34,4 @@ export async function expectOnlyOfferedContactLinks(page: Page) {
       );
     }
   }
-  if (await menu.isVisible()) await menu.click();
 }

@@ -95,8 +95,8 @@ body:has(.timeline-pane) {
 .timeline-row + .timeline-row {
   border-top: 1px solid #c9c9c9;
 }
-/* The name wraps rather than clips, so no organisation is cut short beside the
-   icon slot at any width. */
+/* The name takes the whole label column and wraps rather than clips, so no
+   organisation is cut short at any width. */
 .timeline-organization {
   align-items: center;
   border-right: 1px solid #eee;
@@ -104,16 +104,6 @@ body:has(.timeline-pane) {
   gap: 0.5rem;
   min-width: 0;
   padding: 0.4rem 0.8rem;
-}
-.timeline-icon {
-  --icon-size: 1.5rem;
-
-  display: grid;
-  flex: none;
-  height: 32px;
-  place-items: center;
-  width: 32px;
-  color: var(--navy);
 }
 .timeline-organization-name {
   flex: 1;

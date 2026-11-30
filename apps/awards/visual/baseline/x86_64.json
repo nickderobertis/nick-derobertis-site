@@ -8,7 +8,7 @@
         "state": "all",
         "viewport": "desktop"
       },
-      "hash": "096acc2b6d9c136f85e5a177ac2e91d04540036c1d59f1bf115ccaa12f87a0b2"
+      "hash": "21148dec3c96dbee995aa6b75717c6b8979216f6d108e1a5931b6877fd053dc6"
     },
     {
       "name": "awards",
@@ -17,7 +17,7 @@
         "state": "all",
         "viewport": "mobile"
       },
-      "hash": "af641c0082fb74f28ef1b35a30d8db2c62a14d8a21f0ef1538f1c3ef0ab0fa27"
+      "hash": "48c9c4e57574c330430fedb61999c9207f84b036387b977fdfcb7447f5e49633"
     },
     {
       "name": "awards",
@@ -26,7 +26,7 @@
         "state": "all",
         "viewport": "tablet"
       },
-      "hash": "8d029c4888f5f613657cdf3233f4c2f3bb34e600c7f505d51418fc824999d73f"
+      "hash": "5d4b07054a24cad9b7ac220cbca9e4d3e393862dd51ea53a8e7474c71b6e1731"
     },
     {
       "name": "awards",
@@ -35,7 +35,7 @@
         "state": "empty",
         "viewport": "desktop"
       },
-      "hash": "e74d503e55057813529867172296ba2a093aeb9fc06c16eaa7dde14d97fad3e5"
+      "hash": "ec62ab0312ae9c57df69770feae8d93399d44711f073f50b4783c33c811a8fc8"
     },
     {
       "name": "awards",
@@ -44,7 +44,7 @@
         "state": "empty",
         "viewport": "mobile"
       },
-      "hash": "16da4472c7e222ec3cdc2706faea0e252499d07274c00aadb0c6c20cfb4588fe"
+      "hash": "13cb6e84c549ba9a96c0f4acdd9a837cfb0377520fd2b69732ba7d92c3740258"
     },
     {
       "name": "awards",
@@ -53,7 +53,7 @@
         "state": "empty",
         "viewport": "tablet"
       },
-      "hash": "7e66ef26868007b061366e9911a1a42fbb43d961b4d0e9e2a1a6617f99fca888"
+      "hash": "85b52ea63d1dcb23bdb87c2077a1a8daaa8f4b9cbbd4f9f37fe9c6d2212a251c"
     },
     {
       "name": "awards",
@@ -62,7 +62,7 @@
         "state": "error",
         "viewport": "desktop"
       },
-      "hash": "c5b674a67526837f33f45c1b4cc99820f63edd76b715f8311bfc835c0693b164"
+      "hash": "86242a21c296b2517a672be08c2fdf454ec3d12caf87abf71a884f3d4aecb7a4"
     },
     {
       "name": "awards",
@@ -71,7 +71,7 @@
         "state": "error",
         "viewport": "mobile"
       },
-      "hash": "073642a4ae3628d880964f03b53fa1225259f09cb30a47a1569182e88fb2400e"
+      "hash": "15f3f2fbb07265572f56285ccf0842fe8ea00acfbc6cc685a8b695cc40db3257"
     },
     {
       "name": "awards",
@@ -80,7 +80,7 @@
         "state": "error",
         "viewport": "tablet"
       },
-      "hash": "0fcfa980a6bab9477047e3c18e4f31d9928d320360eab30f49b52d533724cd7a"
+      "hash": "72ccf8988f1ddd7ed5d564c23a52a5a50ca3ef9343bcad7e6e64244dc6750aa0"
     },
     {
       "name": "awards",
@@ -89,7 +89,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "898bb98f441429ebb0f184382f0e30fe9d18649630f4043f08573b85fe89c53b"
+      "hash": "7772cc7abced81fe5e7eba38fd69d5aa5323e939121114d15e868146f903b15a"
     },
     {
       "name": "awards",
@@ -98,7 +98,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "30bcc2677bfb4df0eae758f134cba41f61c8940c9633d11b288a93a9d7ec42ea"
+      "hash": "951e981d846c6678d48819f01a1f26f304f3bb213177d6b35c5fc6b004568efe"
     },
     {
       "name": "awards",
@@ -107,7 +107,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "ca02adb850ebb23b83de8fbf8b3008c5317021347b142a2c2a66198779a4768a"
+      "hash": "22e7310812d280ff59d3bc7702a3f35019112468cd87dd63358269cfbc36c08a"
     },
     {
       "name": "awards",
@@ -116,7 +116,7 @@
         "state": "all",
         "viewport": "desktop"
       },
-      "hash": "be92b5e566e48dacb99b7675448e1c53359f67f733594e0d17c01698cb81b0cf"
+      "hash": "5268a2150eebaeeba2cd8ef37ae6ff220ae7259523ddb9bdee285d75f5568634"
     },
     {
       "name": "awards",
@@ -125,7 +125,7 @@
         "state": "all",
         "viewport": "mobile"
       },
-      "hash": "fed6621ac12283e0f8a5c3dec04b13d77a24a31c27269a2e0c29569d334678a2"
+      "hash": "a866f2f0bb0168f6080a5959152101c6924370c58bdfb20d5fb5b91ef59dac9e"
     },
     {
       "name": "awards",
@@ -134,7 +134,7 @@
         "state": "all",
         "viewport": "tablet"
       },
-      "hash": "889679c9af7020f545dc1ddd76abefbe4ac89d31f620511815ba21bd69442a06"
+      "hash": "787a1b5f876c8804b964566482b3ada224bb85df53a136a441d9f9f513b259e0"
     },
     {
       "name": "awards",
@@ -197,7 +197,7 @@
         "state": "happy",
         "viewport": "desktop"
       },
-      "hash": "8cc25f4accf62ecdfdb83ce53aeea86f5e3dc46d304c514d10e591c1698361ef"
+      "hash": "b815550bb0c6e1547ae05809a4b82152e200aaf14958de01909b0a443ad6adae"
     },
     {
       "name": "awards",
@@ -206,7 +206,7 @@
         "state": "happy",
         "viewport": "mobile"
       },
-      "hash": "6a1c01b903adf342a1841cbcf0ce8334bb3c5f5a255d0333d8ae27487cbe771d"
+      "hash": "3e4d1183927e258c3017ab7a9443f8930273e9ec763287f7eed6f985ab7e4948"
     },
     {
       "name": "awards",
@@ -215,7 +215,7 @@
         "state": "happy",
         "viewport": "tablet"
       },
-      "hash": "981d545c192215344a084b330e0a3407a863df34c2ab28bb613629e81b2ff8c2"
+      "hash": "5b73410ef38c45753e27c1efc430356a8656d51644ae9f682f934651b30a29b0"
     },
     {
       "name": "awards",
