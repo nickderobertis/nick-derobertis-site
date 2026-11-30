@@ -36,6 +36,10 @@ import {
  * `--route` and `--preset` narrow a probe to one route and one preset, and
  * `--runs` may then be 1; a budget refuses such a file, since it judges only
  * the median of at least `minimumRuns` runs in every preset.
+ *
+ * `--plan` prints, as JSON, the routes and presets the same arguments and range
+ * would measure, and the routes they leave unmeasured, then exits without
+ * starting the site or a browser and without writing a result file.
  */
 
 const workspace = path.resolve(import.meta.dirname, "../..");
@@ -87,6 +91,11 @@ function parseArgs(values) {
   const options = { runs: minimumRuns };
   for (let index = 0; index < values.length; index += 2) {
     const [name, value] = [values[index], values[index + 1]];
+    if (name === "--plan") {
+      options.plan = true;
+      index -= 1;
+      continue;
+    }
     if (value === undefined) throw new Error(`${name} requires a value`);
     if (name === "--out") options.out = workspacePath(name, value);
     else if (name === "--runs") options.runs = runsArgument.parse(value);
@@ -95,7 +104,8 @@ function parseArgs(values) {
     else if (name === "--preset") options.preset = presetArgument.parse(value);
     else throw new Error(`unknown argument ${name}`);
   }
-  if (!options.out) throw new Error("--out names the result file to write");
+  if (!options.out && !options.plan)
+    throw new Error("--out names the result file to write");
   // The range comes from the gate's environment, as `just budgets` sets it on
   // the affected tier; without one every route is measured.
   const base = process.env[rangeVariables.base] || undefined;
@@ -148,15 +158,35 @@ async function startSite() {
   );
 }
 
-async function measure({ out, runs, rawDir, base, head, route: only, preset }) {
-  const started = process.hrtime.bigint();
+/**
+ * What one invocation measures: the routes the range reaches, narrowed by
+ * `--route`, in every preset unless `--preset` names one, and the shell
+ * routes it leaves unmeasured. Without a range, as on the base branch, that is
+ * every route in every preset.
+ */
+function measurementPlan({ base, head, route: only, preset }) {
   const routes = routesToMeasure({ base, head }).filter(
     (route) => only === undefined || route === only,
   );
-  const measuredPresets = preset === undefined ? presets : [preset];
-  const unmeasuredRoutes = siteRoutes()
-    .map(({ path: route }) => route)
-    .filter((route) => !routes.includes(route));
+  return {
+    scope:
+      base === undefined ? { mode: "all" } : { mode: "affected", base, head },
+    routes,
+    presets: preset === undefined ? [...presets] : [preset],
+    unmeasuredRoutes: siteRoutes()
+      .map(({ path: route }) => route)
+      .filter((route) => !routes.includes(route)),
+  };
+}
+
+async function measure({ out, runs, rawDir, ...selection }) {
+  const started = process.hrtime.bigint();
+  const {
+    scope,
+    routes,
+    presets: measuredPresets,
+    unmeasuredRoutes,
+  } = measurementPlan(selection);
   const samples = Object.fromEntries(
     routes.map((route) => [
       route,
@@ -259,8 +289,7 @@ async function measure({ out, runs, rawDir, base, head, route: only, preset }) {
       benchmarkIndex: benchmarks.length ? median(benchmarks) : 0,
     },
     runs,
-    scope:
-      base === undefined ? { mode: "all" } : { mode: "affected", base, head },
+    scope,
     routes: Object.fromEntries(
       Object.entries(samples).map(([route, byPreset]) => [
         route,
@@ -288,11 +317,16 @@ async function measure({ out, runs, rawDir, base, head, route: only, preset }) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   try {
-    const results = await measure(parseArgs(process.argv.slice(2)));
-    const measured = Object.keys(results.routes);
-    process.stdout.write(
-      `Lighthouse measured ${measured.length} of ${measured.length + results.unmeasuredRoutes.length} routes in ${results.wallSeconds}s${measured.length ? `: ${measured.join(", ")}` : "; the range reached none"}\n`,
-    );
+    const options = parseArgs(process.argv.slice(2));
+    if (options.plan)
+      process.stdout.write(`${JSON.stringify(measurementPlan(options))}\n`);
+    else {
+      const results = await measure(options);
+      const measured = Object.keys(results.routes);
+      process.stdout.write(
+        `Lighthouse measured ${measured.length} of ${measured.length + results.unmeasuredRoutes.length} routes in ${results.wallSeconds}s${measured.length ? `: ${measured.join(", ")}` : "; the range reached none"}\n`,
+      );
+    }
   } catch (error) {
     process.stderr.write(
       `lighthouse-scores: ${error instanceof Error ? error.message : String(error)}; fix the cause above and rerun bun x nx run tooling-perf:lighthouse\n`,

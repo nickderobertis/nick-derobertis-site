@@ -11,7 +11,9 @@ import { childEnvironment, nxVariables } from "./child-environment.mjs";
  * workspace's real Nx graph. A range no route's build reaches is the one
  * measurement that needs no browser, so the spec drives that one end to end:
  * the command measures nothing and still writes a valid result file naming
- * every route as unmeasured. lighthouse-scores.browser.spec.ts drives the
+ * every route as unmeasured. `--plan` drives the same selection without a
+ * browser, so the base branch's all-routes, both-presets sweep is checked
+ * through this entry point too. lighthouse-scores.browser.spec.ts drives the
  * real-browser measurement; lighthouse-budget.spec.ts drives the budgets
  * reading its file.
  */
@@ -52,7 +54,59 @@ function measure(args: string[], env: Record<string, string> = {}) {
   );
 }
 
+const planSchema = z.object({
+  scope: z.object({ mode: z.string() }).passthrough(),
+  routes: z.array(z.string()),
+  presets: z.array(z.string()),
+  unmeasuredRoutes: z.array(z.string()),
+});
+
 describe("lighthouse-scores", () => {
+  it("selects all five routes in both presets on the base branch, where the range is cleared", () => {
+    // `just budgets all`, the base branch's sweep, clears both range variables
+    // to empty strings rather than unsetting them, so the spec does the same.
+    const result = spawnSync(
+      process.execPath,
+      ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", script, "--plan"],
+      {
+        cwd: workspace,
+        encoding: "utf8",
+        env: {
+          ...childEnvironment({
+            optional: nxVariables,
+            set: { NX_DAEMON: "false" },
+          }),
+          PERF_LIGHTHOUSE_BASE: "",
+          PERF_LIGHTHOUSE_HEAD: "",
+        },
+      },
+    );
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(planSchema.parse(JSON.parse(result.stdout))).toEqual({
+      scope: { mode: "all" },
+      routes: ["/", "/bio", "/research", "/software", "/courses"],
+      presets: ["mobile", "desktop"],
+      unmeasuredRoutes: [],
+    });
+  });
+
+  it("plans the measurement it would take for a range, writing nothing", () => {
+    const out = scratchFile();
+    const result = measure(["--plan", "--out", out], {
+      PERF_LIGHTHOUSE_BASE: "HEAD",
+      PERF_LIGHTHOUSE_HEAD: "HEAD",
+    });
+
+    expect(result.status, result.stderr).toBe(0);
+    expect(planSchema.parse(JSON.parse(result.stdout))).toMatchObject({
+      scope: { mode: "affected" },
+      routes: [],
+      presets: ["mobile", "desktop"],
+    });
+    expect(existsSync(out)).toBe(false);
+  });
+
   it("measures nothing for a range no route's build reaches, recording every route as unmeasured", () => {
     const out = scratchFile();
     const result = measure(["--out", out], {
