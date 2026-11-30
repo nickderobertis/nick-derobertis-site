@@ -322,6 +322,20 @@ describe("lighthouse category budgets", () => {
     expect(stderr).toContain(`${resultsPath} is missing or invalid`);
   });
 
+  it("refuses a measured route also listed as unmeasured, rather than excluding its budgets", () => {
+    const below = results(["/research"], () => -20);
+    const { status, stderr } = check(
+      budgetTree({
+        ...below,
+        unmeasuredRoutes: [...below.unmeasuredRoutes, "/research"],
+      }),
+    );
+
+    expect(status).not.toBe(0);
+    expect(stderr).toContain(`${resultsPath} is missing or invalid`);
+    expect(stderr).toContain("/research is both measured and unmeasured");
+  });
+
   it("fails with the next step when no result file was written", () => {
     const { status, stderr } = check(budgetTree(undefined));
 

@@ -77,6 +77,15 @@ export const resultsSchema = z
     wallSeconds: z.number().nonnegative(),
   })
   .superRefine((results, context) => {
+    // An unmeasured route's budgets are excluded, so a route listed on both
+    // sides would have its measured scores go unjudged.
+    for (const route of results.unmeasuredRoutes)
+      if (route in results.routes)
+        context.addIssue({
+          code: "custom",
+          path: ["unmeasuredRoutes"],
+          message: `${route} is both measured and unmeasured; its budgets would be excluded instead of judged`,
+        });
     for (const [route, byPreset] of Object.entries(results.routes))
       for (const preset of presets)
         if (
