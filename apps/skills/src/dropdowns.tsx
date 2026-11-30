@@ -16,7 +16,7 @@ function RowContent({ skill }: { skill: SkillTreeNode }) {
       <span className="skill-row-head">
         <span className="skill-row-name">{skill.title}</span>
         <span className="visually-hidden">
-          , level {skill.level} of {MAX_LEVEL}.
+          Level {skill.level} of {MAX_LEVEL}.
         </span>
         <span className="skill-level-bar" aria-hidden="true">
           <span style={{ width: `${(skill.level / MAX_LEVEL) * 100}%` }} />
@@ -57,7 +57,13 @@ function SkillRow({ skill }: { skill: SkillTreeNode }) {
       >
         <RowContent skill={skill} />
       </button>
-      {open ? <SkillRows id={groupId} skills={skill.children} /> : null}
+      {open ? (
+        <SkillRows
+          id={groupId}
+          label={`${skill.title} skills`}
+          skills={skill.children}
+        />
+      ) : null}
     </li>
   );
 }

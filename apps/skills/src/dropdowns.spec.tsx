@@ -34,8 +34,13 @@ const tree: SkillTree = {
   title: "Skills",
 };
 
+/**
+ * A row that opens, by its name. A browser parts the name from the level
+ * written after it with a space, because the level is set apart by layout;
+ * jsdom lays nothing out, so it joins them, and either is accepted here.
+ */
 function branch(name: string) {
-  return screen.getByRole("button", { name: new RegExp(`^${name}, level`) });
+  return screen.getByRole("button", { name: new RegExp(`^${name} ?Level`) });
 }
 
 function topRows() {
@@ -49,9 +54,9 @@ test("lists every category as a closed row, in the tree's order", () => {
   render(<Dropdowns tree={tree} />);
 
   expect(topRows().map((row) => row.textContent)).toEqual([
-    "Programming, level 5 of 5.Hours not recorded, First use not recorded",
-    "Frameworks, level 5 of 5.Hours not recorded, First use not recorded",
-    "IoT, level 3 of 5.Hours not recorded, First use not recorded",
+    "ProgrammingLevel 5 of 5.Hours not recorded, First use not recorded",
+    "FrameworksLevel 5 of 5.Hours not recorded, First use not recorded",
+    "IoTLevel 3 of 5.Hours not recorded, First use not recorded",
   ]);
   expect(branch("Programming")).toHaveAttribute("aria-expanded", "false");
   expect(branch("Programming")).not.toHaveAttribute("aria-controls");
@@ -77,12 +82,13 @@ test("opens a row's children beneath it, and closes them again", () => {
 
   const programming = branch("Programming");
   expect(programming).toHaveAttribute("aria-expanded", "true");
-  const group = document.getElementById(
-    programming.getAttribute("aria-controls") ?? "",
+  const group = screen.getByRole("list", { name: "Programming skills" });
+  expect(group).toHaveAttribute(
+    "id",
+    programming.getAttribute("aria-controls"),
   );
-  expect(group).toBeInTheDocument();
   expect(
-    within(group as HTMLElement)
+    within(group)
       .getAllByRole("listitem")
       .map((item) => item.querySelector(".skill-row-name")?.textContent),
   ).toEqual(["Software Development", "Python"]);

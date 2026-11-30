@@ -37,10 +37,15 @@ function experienceLabel(level: number) {
   ] as string;
 }
 
-/** Capitalises the first letter of every word, a hyphen starting a word too. */
+/**
+ * Capitalises the first letter of every word, a hyphen starting a word too.
+ * The class is ASCII, because a Unicode property escape is compiled into a
+ * table several kilobytes long for the browsers the bundle targets, and every
+ * name the CV carries is written in ASCII.
+ */
 function capitaliseWords(text: string) {
   return text.replace(
-    /(^|[\s-])(\p{Ll})/gu,
+    /(^|[\s-])([a-z])/g,
     (_, start: string, letter: string) => start + letter.toUpperCase(),
   );
 }
