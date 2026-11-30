@@ -381,7 +381,7 @@ test.describe("Home's feature-card hero icons", () => {
   });
 });
 
-test.describe("the home-contact pane's glows", () => {
+test.describe("the home-contact pane's glows and fades", () => {
   const contact = (style: string, child = "") =>
     `<section id="contact" style="width:600px;height:300px;${style}">${child}</section><section id="cards" style="width:600px;height:300px"></section>`;
   const roots = { "home-contact": "#contact", "home-cards": "#cards" };
@@ -420,11 +420,85 @@ test.describe("the home-contact pane's glows", () => {
     expect(new Set(failures).size).toBe(3);
   });
 
-  test("refuse a linear-gradient() on that root", async ({ page }) => {
+  const fade = (direction = "", middle = "#a59cad") =>
+    `linear-gradient(${direction}#f1e9e9 0%, ${middle} 50%, #102030 100%) top / 100% 80px no-repeat`;
+  const band = (...layers: string[]) =>
+    `background: ${layers.join(", ")}; background-color: #102030;`;
+
+  test("admit two opaque vertical fades that end on the root's own colour beside the two glows", async ({
+    page,
+  }) => {
+    expect(
+      await verdict(
+        page,
+        contact(
+          band(fade(), fade("to top, "), glow("20% 30%"), glow("80% 70%")),
+        ),
+        { roots, homeRoute: true, passes: 3 },
+      ),
+    ).toEqual([]);
+  });
+
+  for (const { name, layer } of [
+    {
+      name: "a linear-gradient() that does not end on the root's colour",
+      layer: "linear-gradient(red, blue)",
+    },
+    {
+      name: "a see-through fade",
+      layer: "linear-gradient(rgb(241 233 233 / 50%), #102030)",
+    },
+    {
+      name: "a sideways fade",
+      layer: "linear-gradient(to right, #f1e9e9, #102030)",
+    },
+    {
+      name: "a diagonal fade",
+      layer: "linear-gradient(45deg, #f1e9e9, #102030)",
+    },
+    {
+      name: "a fade with a transparent stop",
+      layer: "linear-gradient(transparent, #102030)",
+    },
+    { name: "a conic-gradient()", layer: "conic-gradient(#f1e9e9, #102030)" },
+  ])
+    test(`refuse ${name} on that root`, async ({ page }) => {
+      const failures = await verdict(
+        page,
+        contact(band(glow("20% 30%"), layer)),
+        { roots, homeRoute: true },
+      );
+      expect(failures).toHaveLength(2);
+    });
+
+  test("refuse a third fade on that root", async ({ page }) => {
     const failures = await verdict(
       page,
-      contact(`background: ${glow("20% 30%")}, linear-gradient(red, blue);`),
+      contact(band(fade(), fade("to top, "), fade("", "#8d879b"))),
       { roots, homeRoute: true },
+    );
+    expect(failures).toHaveLength(3);
+  });
+
+  test("refuse the fades on a descendant of that root", async ({ page }) => {
+    const failures = await verdict(
+      page,
+      contact(
+        "",
+        `<div style="width:300px;height:100px;${band(fade(), fade("to top, "))}"></div>`,
+      ),
+      { roots, homeRoute: true },
+    );
+    expect(failures).toHaveLength(2);
+  });
+
+  test("refuse the fades on the home-contact root off Home", async ({
+    page,
+  }) => {
+    const failures = await verdict(
+      page,
+      contact(band(fade(), fade("to top, "))),
+      { roots, homeRoute: false },
     );
     expect(failures).toHaveLength(2);
   });
