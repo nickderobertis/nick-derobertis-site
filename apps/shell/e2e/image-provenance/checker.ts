@@ -481,12 +481,13 @@ export async function checkRendered(options: {
   const glows = contactLayers.filter((item) =>
     item.layer.startsWith("radial-gradient("),
   );
-  const fades = contactLayers.filter((item) => !glows.includes(item));
+  // Every other layer is only a candidate fade until isFade proves it one.
+  const fadeCandidates = contactLayers.filter((item) => !glows.includes(item));
   const contactAdmitted =
     options.homeRoute &&
     glows.length <= 2 &&
-    fades.length <= 2 &&
-    fades.every((item) => isFade(item.layer, item.rootColor));
+    fadeCandidates.length <= 2 &&
+    fadeCandidates.every((item) => isFade(item.layer, item.rootColor));
 
   for (const item of rendered) {
     if (item.kind !== "gradient" || item.admittedAs) continue;
