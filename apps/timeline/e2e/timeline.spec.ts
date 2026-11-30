@@ -7,7 +7,6 @@ import {
   parseCssColor,
   white,
 } from "@site/e2e-harness";
-import sharp from "sharp";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -80,6 +79,37 @@ const timelineColors: readonly (readonly [string, string])[] = [
 ];
 
 /**
+ * A screenshot's pixels as RGB triples, decoded by the page's own browser:
+ * the workspace keeps image codecs out of every app's sources.
+ */
+async function screenshotRgb(page: Page, png: Buffer) {
+  const { width, height, raw } = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const bitmap = await createImageBitmap(
+      new Blob([bytes], { type: "image/png" }),
+      { colorSpaceConversion: "none", premultiplyAlpha: "none" },
+    );
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no 2d context to decode the screenshot");
+    context.drawImage(bitmap, 0, 0);
+    const rgba = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    let binary = "";
+    for (let at = 0; at < rgba.length; at += 4)
+      binary += String.fromCharCode(
+        rgba[at] ?? 0,
+        rgba[at + 1] ?? 0,
+        rgba[at + 2] ?? 0,
+      );
+    return { width: bitmap.width, height: bitmap.height, raw: btoa(binary) };
+  }, png.toString("base64"));
+  return {
+    data: Buffer.from(raw, "base64"),
+    info: { width, height, channels: 3 },
+  };
+}
+
+/**
  * What the chart paints to the left of a name, across the name's own height,
  * as the visitor sees it. A background, a rule or a border is the same colour
  * all the way down a pixel column; a glyph is not. Each column that changes
@@ -95,10 +125,7 @@ async function strayMarksBeside(page: Page, chart: Locator, label: Locator) {
   expect(labelBox).not.toBeNull();
   if (!chartBox || !labelBox) return [];
   const scale = await page.evaluate(() => window.devicePixelRatio);
-  const { data, info } = await sharp(image)
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  const { data, info } = await screenshotRgb(page, image);
   const left = Math.floor((labelBox.x - chartBox.x) * scale) - 1;
   const top = Math.ceil((labelBox.y - chartBox.y) * scale);
   const bottom = Math.floor(

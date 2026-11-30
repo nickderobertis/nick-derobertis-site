@@ -7,7 +7,6 @@ import {
   parseCssColor,
   siteRoutes,
 } from "@site/e2e-harness";
-import sharp from "sharp";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -130,16 +129,45 @@ async function linkPaint(link: Locator) {
 type Rgb = [number, number, number];
 
 /**
+ * A screenshot's pixels as RGB triples, decoded by the page's own browser:
+ * the workspace keeps image codecs out of every app's sources.
+ */
+async function screenshotRgb(page: Page, png: Buffer) {
+  const { width, height, raw } = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const bitmap = await createImageBitmap(
+      new Blob([bytes], { type: "image/png" }),
+      { colorSpaceConversion: "none", premultiplyAlpha: "none" },
+    );
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("no 2d context to decode the screenshot");
+    context.drawImage(bitmap, 0, 0);
+    const rgba = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    let binary = "";
+    for (let at = 0; at < rgba.length; at += 4)
+      binary += String.fromCharCode(
+        rgba[at] ?? 0,
+        rgba[at + 1] ?? 0,
+        rgba[at + 2] ?? 0,
+      );
+    return { width: bitmap.width, height: bitmap.height, raw: btoa(binary) };
+  }, png.toString("base64"));
+  return {
+    data: Buffer.from(raw, "base64"),
+    info: { width, height, channels: 3 },
+  };
+}
+
+/**
  * What a link paints on screen, as the visitor sees it: each colour of its
  * screenshot with the number of pixels that carry it, most common first.
  */
 async function paintedColours(link: Locator) {
-  const { data, info } = await sharp(
+  const { data, info } = await screenshotRgb(
+    link.page(),
     await link.screenshot({ animations: "disabled" }),
-  )
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+  );
   const counts = new Map<string, { colour: Rgb; pixels: number }>();
   for (let at = 0; at < data.length; at += info.channels) {
     const colour: Rgb = [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
