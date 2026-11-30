@@ -101,8 +101,13 @@ test("ordinary local pushes stay check-free with the former hooksPath", () => {
     expect(
       children.some((event) => event.argv?.join(" ").includes("receive-pack")),
     ).toBe(true);
+    // The scratch directory is named by whoever runs this, and a run's name can
+    // contain any of these words, so it is taken out of each command line
+    // before they are read: what is asserted is the commands a push spawns.
     expect(
-      children.map((event) => event.argv?.join(" ")).join("\n"),
+      children
+        .map((event) => event.argv?.join(" ").split(root).join("<scratch>"))
+        .join("\n"),
     ).not.toMatch(/pre-push|llmlint|screencomp|docker|capture|baseline/);
   } finally {
     rmSync(root, { recursive: true, force: true });
