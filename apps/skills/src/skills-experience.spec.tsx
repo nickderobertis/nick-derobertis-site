@@ -68,15 +68,25 @@ test("names both browsers from the pane's own options panel", () => {
   ).toEqual(["View Chart", "View Dropdowns"]);
 });
 
-test("keeps the live site's info marker, named by the note it carried", () => {
+test("keeps the live site's info marker, its note describing the view beside it", () => {
   render(<SkillsExperience tree={tree} />);
 
   const options = screen.getByRole("region", { name: "Skills options" });
-  const info = within(options).getByRole("img", {
-    name: /The bars represent a self-evaluation of skill level from 1 to 5\./,
+  const chartInfo = within(options).getByRole("img", {
+    name: /^Each segment is a skill, inside the category it is filed under/,
   });
-  expect(info).toHaveAttribute("data-icon", "circle-info");
-  expect(info.parentElement).toHaveAttribute(
+  expect(chartInfo).toHaveAttribute("data-icon", "circle-info");
+  expect(chartInfo.parentElement).toHaveAttribute(
+    "title",
+    expect.stringContaining("please contact me"),
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "View Dropdowns" }));
+
+  const dropdownInfo = within(options).getByRole("img", {
+    name: /^The bars represent a self-evaluation of skill level from 1 to 5, and each row's Est\. Hours is the estimated time spent using that skill\./,
+  });
+  expect(dropdownInfo.parentElement).toHaveAttribute(
     "title",
     expect.stringContaining("please contact me"),
   );

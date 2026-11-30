@@ -64,12 +64,14 @@ test("draws every category and every skill beneath it", () => {
   expect(
     screen.getByRole("img", { name: "Skills sunburst chart" }),
   ).toBeInTheDocument();
+  // The tree lists Programming first, as the dropdown view does; the chart
+  // draws its categories in the live sunburst's order, Frameworks first.
   expect(sectorNames()).toEqual([
+    "Frameworks category, 1 skills",
+    "React, level 5",
     "Programming category, 2 skills",
     "Python, level 5",
     "Rust, level 5",
-    "Frameworks category, 1 skills",
-    "React, level 5",
     // A category the CV lists no skills under still gets an outer sector of its
     // own, so it stays visible rather than collapsing out of the chart.
     "Presentation category, 0 skills",

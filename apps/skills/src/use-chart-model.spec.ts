@@ -1,7 +1,7 @@
 import type { SkillTree, SkillTreeNode } from "@site/data-access-skills";
 import { act, renderHook } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { useChartModel } from "./use-chart-model";
+import { chartCategories, useChartModel } from "./use-chart-model";
 
 function node(id: string, children: SkillTreeNode[] = []): SkillTreeNode {
   return {
@@ -56,4 +56,21 @@ test("spotlights whichever skill the visitor is on, and lets it go again", () =>
 
   act(() => result.current.setFocused(null));
   expect(result.current.focused).toBeNull();
+});
+
+test("draws the categories in the live sunburst's order, any it does not name last", () => {
+  const unnamed = node("unnamed");
+  const frameworks = node("frameworks");
+  const ordered = chartCategories({
+    children: [programming, unnamed, presentation, frameworks],
+    skillCount: 3,
+    title: "Skills",
+  });
+
+  expect(ordered.map((category) => category.id)).toEqual([
+    "frameworks",
+    "programming",
+    "presentation",
+    "unnamed",
+  ]);
 });

@@ -21,7 +21,7 @@ const COLORS: readonly string[] = [
  * a visitor who zoomed in still recognises where they are.
  */
 export function Chart({ tree }: { tree: SkillTree }) {
-  const { active, categories, focused, setActive, setFocused, total } =
+  const { active, all, categories, focused, setActive, setFocused, total } =
     useChartModel(tree);
   let cursor = 0;
   return (
@@ -36,9 +36,7 @@ export function Chart({ tree }: { tree: SkillTree }) {
         aria-label="Skills sunburst chart"
       >
         {categories.map((category) => {
-          const colorIndex = tree.children.findIndex(
-            (item) => item.id === category.id,
-          );
+          const colorIndex = all.findIndex((item) => item.id === category.id);
           const span = (Math.max(1, category.children.length) / total) * 359.9;
           const start = cursor;
           const end = cursor + span;
