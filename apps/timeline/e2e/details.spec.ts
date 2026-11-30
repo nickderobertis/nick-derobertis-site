@@ -85,15 +85,17 @@ function bar(page: Page, entry: TimelineEntry) {
 }
 
 function details(page: Page) {
-  return page.getByRole("region", { name: "Position details" });
+  return page.getByRole("region", { name: "Timeline entry details" });
 }
 
 /** The polite region each selection is announced through. */
 function announcer(page: Page) {
-  // llmlint: ignore[e2e_uses_accessible_selectors] A bare polite live region has no role and no name, so no role or name locator reaches it. Giving it role="status" would add a second status beside the empty-filter message and each pane's loading or empty status, which those states' journeys find by role. It is found inside the timeline region by the attribute that makes assistive technology announce it.
-  return page
-    .getByRole("region", { name: "Timeline visualization" })
-    .locator('[aria-live="polite"]');
+  return (
+    page
+      .getByRole("region", { name: "Timeline visualization" })
+      // llmlint: ignore[e2e_uses_accessible_selectors] A bare polite live region has no role and no name, so no role or name locator reaches it. Giving it role="status" would add a second status beside the empty-filter message and each pane's loading or empty status, which those states' journeys find by role. It is found inside the timeline region by the attribute that makes assistive technology announce it.
+      .locator('[aria-live="polite"]')
+  );
 }
 
 /**
@@ -169,6 +171,9 @@ async function tabTo(page: Page, entry: TimelineEntry) {
 }
 
 const senior = entryFor("carbon_health_senior");
+const doctorate = entryFor(
+  "uf-ph-d-in-business-administration-finance-and-real-estate",
+);
 
 for (const renderPath of renderPaths)
   for (const viewport of viewports) {
@@ -187,6 +192,23 @@ for (const renderPath of renderPaths)
         await page.mouse.move(0, 0);
         await expectDetailsOf(page, senior);
         await expect(bar(page, senior)).toHaveAttribute("aria-current", "true");
+      });
+
+      test("a degree's details list no description, close while a filter hides it, and return with it", async ({
+        page,
+      }) => {
+        await openTimeline(page, renderPath.url);
+        await bar(page, doctorate).hover();
+        await expectDetailsOf(page, doctorate);
+        await expect(details(page).getByRole("list")).toHaveCount(0);
+
+        // Hiding education hides the degree, and its details with it.
+        await page.getByRole("checkbox", { name: "Education" }).click();
+        await expect(bar(page, doctorate)).toHaveCount(0);
+        await expect(details(page)).toHaveCount(0);
+        // Showing it again brings back the degree, still the one selected.
+        await page.getByRole("checkbox", { name: "Education" }).click();
+        await expectDetailsOf(page, doctorate);
       });
 
       test("a bar reached by Tab opens its details, which stay once focus leaves", async ({
@@ -262,8 +284,8 @@ for (const renderPath of renderPaths)
         await bar(page, senior).hover();
         await expectDetailsOf(page, senior);
         expect(await contrastViolations(page)).toEqual([]);
-        // llmlint: ignore[e2e_uses_accessible_selectors] AxeBuilder.include takes CSS selectors by design and accepts no role or accessible-name locator; this one names the timeline pane, so the host page's other panes are left to their own journeys.
         const { violations, passes } = await new AxeBuilder({ page })
+          // llmlint: ignore[e2e_uses_accessible_selectors] AxeBuilder.include takes CSS selectors by design and accepts no role or accessible-name locator; this one names the timeline pane, so the host page's other panes are left to their own journeys.
           .include(".timeline-pane")
           .analyze();
         expect(
@@ -278,8 +300,8 @@ for (const renderPath of renderPaths)
         // Each bar is a pointer target, and lanes touch, so each must be the
         // 24px WCAG 2.5.8 asks of a target. axe leaves that rule off unless it
         // is asked for, so it is run by name.
-        // llmlint: ignore[e2e_uses_accessible_selectors] AxeBuilder.include takes CSS selectors by design and accepts no role or accessible-name locator; this one scopes the target-size scan to the timeline pane, whose bars are the targets under test.
         const targets = await new AxeBuilder({ page })
+          // llmlint: ignore[e2e_uses_accessible_selectors] AxeBuilder.include takes CSS selectors by design and accepts no role or accessible-name locator; this one scopes the target-size scan to the timeline pane, whose bars are the targets under test.
           .include(".timeline-pane")
           .withRules(["target-size"])
           .analyze();
@@ -389,20 +411,21 @@ const SLACK = 0.5;
 type Title = "full" | "short";
 type Side = "inside" | "right" | "left";
 
+const titles: readonly Title[] = ["full", "short"];
+const sides: readonly Side[] = ["inside", "right", "left"];
 /**
  * Every place a label may take, named as "full inside" or "short right", in
  * the priority the user asked for: the full title inside its bar, then beside
  * it — right, then left — and only then an abbreviation, in the same places.
  */
-const order: readonly { placement: string; text: Title; side: Side }[] = (
-  ["full", "short"] as const
-).flatMap((text) =>
-  (["inside", "right", "left"] as const).map((side) => ({
-    placement: `${text} ${side}`,
-    text,
-    side,
-  })),
-);
+const order: readonly { placement: string; text: Title; side: Side }[] =
+  titles.flatMap((text) =>
+    sides.map((side) => ({
+      placement: `${text} ${side}`,
+      text,
+      side,
+    })),
+  );
 
 /**
  * The space the design leaves between a bar and a label set beside it. Every

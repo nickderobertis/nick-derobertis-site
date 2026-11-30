@@ -7,6 +7,7 @@ import { useLabelPlacements } from "./use-label-placements";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 /**
@@ -52,7 +53,7 @@ function bars() {
 
 test("places every label once the chart is laid out, and again as it resizes", async () => {
   const layout = watchLayout();
-  const { unmount } = render(<TimelineChart entries={timeline} />);
+  const { container, unmount } = render(<TimelineChart entries={timeline} />);
 
   // Nothing is laid out under jsdom, so every label measures nothing and fits
   // inside its bar, and each bar takes its row's next free lane.
@@ -70,8 +71,16 @@ test("places every label once the chart is laid out, and again as it resizes", a
 
   unmount();
   expect(layout.disconnected).toHaveLength(1);
-  // A resize the observer reports after the chart has gone changes nothing.
-  for (const resized of layout.observed) resized();
+  // A resize the observer reports after the chart has gone changes nothing:
+  // it reads no layout, sets no state, and raises no error.
+  const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const styles = vi.spyOn(window, "getComputedStyle");
+  act(() => {
+    for (const resized of layout.observed) expect(resized).not.toThrow();
+  });
+  expect(styles).not.toHaveBeenCalled();
+  expect(errors).not.toHaveBeenCalled();
+  expect(container).toBeEmptyDOMElement();
 });
 
 test("re-places the labels of whichever rows a filter leaves showing", () => {

@@ -212,7 +212,7 @@ for (const renderPath of renderPaths) {
     await expect(position).not.toHaveAttribute("title");
     await position.hover();
     await expect(
-      page.getByRole("region", { name: "Position details" }),
+      page.getByRole("region", { name: "Timeline entry details" }),
     ).toContainText("Spendoso, LLC");
   });
 

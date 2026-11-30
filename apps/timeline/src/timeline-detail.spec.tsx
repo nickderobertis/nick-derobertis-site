@@ -29,7 +29,7 @@ test("writes a spell's dates as a range, running to the present when open", () =
 test("shows a role's organisation, title, dates and every line of its description", () => {
   const entry = entryFor("carbon_health_senior");
   render(<TimelineDetail entry={entry} />);
-  const panel = screen.getByRole("region", { name: "Position details" });
+  const panel = screen.getByRole("region", { name: "Timeline entry details" });
 
   expect(
     within(panel).getByRole("heading", {
@@ -56,7 +56,7 @@ test("lists nothing for a degree, which the CV gives no description", () => {
       )}
     />,
   );
-  const panel = screen.getByRole("region", { name: "Position details" });
+  const panel = screen.getByRole("region", { name: "Timeline entry details" });
 
   expect(panel).toHaveTextContent(
     "Ph.D. in Business Administration - Finance and Real Estate",

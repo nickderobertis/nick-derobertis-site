@@ -41,7 +41,7 @@ export function TimelineDetail({ entry }: { entry: TimelineEntry }) {
   return (
     <section
       className="timeline-detail"
-      aria-label="Position details"
+      aria-label="Timeline entry details"
       style={{ borderLeftColor: color && readableFill(color) }}
     >
       <h3>{entry.organization}</h3>

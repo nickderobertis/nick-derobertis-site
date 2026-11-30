@@ -88,7 +88,7 @@ test("brings the history back when a visitor turns a filter on again", () => {
 });
 
 function details() {
-  return screen.queryByRole("region", { name: "Position details" });
+  return screen.queryByRole("region", { name: "Timeline entry details" });
 }
 
 function bar(name: RegExp) {
