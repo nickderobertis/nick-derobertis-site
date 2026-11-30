@@ -86,8 +86,8 @@ export function shareChunkName(identifier: string) {
 /**
  * Whether Nx's `default` split-chunks group would put this consumed share into
  * a chunk with nothing else in it: it is consumed from at least two async
- * chunks, which is what that group requires, and no other module is consumed
- * from exactly the same ones, which is what that group would bundle it with.
+ * chunks, which is what that group requires, and no other module sits in
+ * exactly the same async chunks, which is what that group would bundle it with.
  * Claiming only those keeps every chunk the build already had, so the one
  * thing taking them over changes is the name a chunk's id is hashed from.
  */
