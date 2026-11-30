@@ -166,6 +166,7 @@ for (const viewport of viewports) {
     await expect(contacts).toHaveCount(3);
     for (const [index, name] of ["Email", "LinkedIn", "GitHub"].entries())
       await expect(contacts.nth(index)).toHaveAccessibleName(name);
+    // llmlint: ignore[tests_mirror_real_usage] The coral glyph is decoration with no role, name or text, so its painted fill and the bar behind it are read from the rendered SVG; the links around it are reached by role and accessible name above.
     const icons = await collectIcons(page, contactList);
     expect(icons.map(({ glyph }) => glyph)).toEqual([
       "envelope",
@@ -211,9 +212,20 @@ for (const viewport of viewports) {
     await page.setViewportSize(viewport);
     for (const route of routes) {
       await page.goto(route.path, { waitUntil: "networkidle" });
-      const { nav } = headerLinks(page);
-      const current = nav.and(page.locator('[aria-current="page"]'));
-      await expect(current).toHaveCount(1);
+      const primary = page
+        .getByRole("banner")
+        .getByRole("navigation", { name: "Primary" });
+      // The visitor's page is the one link that announces itself as current.
+      for (const other of routes)
+        if (other !== route)
+          await expect(
+            primary.getByRole("link", { name: other.link, exact: true }),
+          ).not.toHaveAttribute("aria-current", "page");
+      const current = primary.getByRole("link", {
+        name: route.link,
+        exact: true,
+      });
+      await expect(current).toHaveAttribute("aria-current", "page");
       await expect(current).toHaveText(route.link);
       await expect(current).toHaveCSS("color", coral);
       const paint = await linkPaint(current);

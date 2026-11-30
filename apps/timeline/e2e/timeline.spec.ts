@@ -1,5 +1,4 @@
 import { expect, type Page, test } from "@playwright/test";
-import { groupTimelineEntries, timeline } from "@site/data-access-timeline";
 import {
   contrastRatio,
   expectIcon,
@@ -191,6 +190,7 @@ for (const renderPath of renderPaths) {
             scrollWidth: element.scrollWidth,
             clientWidth: element.clientWidth,
             overflow: getComputedStyle(element).textOverflow,
+            // llmlint: ignore[e2e_uses_accessible_selectors] An organisation icon was an aria-hidden SVG with no role or name, so its absence from the label column can only be read from the column's own markup.
             glyphs: column.querySelectorAll("svg").length,
             // The name fills the column inside its padding: no slot beside it.
             spare:
@@ -215,11 +215,9 @@ for (const renderPath of renderPaths) {
     const chart = page.getByRole("region", {
       name: "Education and employment by year",
     });
-    const expected = groupTimelineEntries(timeline).map(
-      ([organization]) => organization,
-    );
-    // The live site's order, so the shared grouping and the page agree.
-    expect(expected).toEqual([
+    // The live site's order, newest start first; the grouping's unit test
+    // pins this same order, so the page and the data layer agree.
+    const expected = [
       "Stealth Mode Startup",
       "Carbon Health Technologies",
       "Spendoso, LLC",
@@ -230,7 +228,7 @@ for (const renderPath of renderPaths) {
       "CNC Partners",
       "Eastern Virginia Bankshares",
       "Federal Reserve Board of Governors",
-    ]);
+    ];
     const tops: number[] = [];
     for (const organization of expected) {
       const label = chart
