@@ -1,1 +1,0 @@
-.main:has(.home-main){width:100%;padding-top:0;padding-bottom:0}.home-main{--pane-gap:clamp(3rem, 7vw, 6rem);gap:var(--pane-gap);grid-template-columns:minmax(0,1fr);min-width:0;display:grid;overflow-x:clip}.home-main>[data-bleed=full]{margin-block:calc(-1 * var(--pane-gap))}
