@@ -5,13 +5,14 @@
 body:has(.skills-pane) {
   margin: 0;
 }
+/* No band of its own: the pane sits on its host's page colour. It clips only
+   sideways, so the rule its host draws above it stays visible. */
 .skills-pane {
   align-items: center;
-  background: var(--blush);
   display: grid;
   grid-template-columns: minmax(220px, 0.75fr) minmax(500px, 2.25fr);
   min-height: 43rem;
-  overflow: hidden;
+  overflow-x: clip;
 }
 .skills-intro {
   --title-color: currentcolor;

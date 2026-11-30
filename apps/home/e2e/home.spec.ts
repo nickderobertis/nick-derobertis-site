@@ -4,7 +4,13 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { homePanes, paneRenderPaths, remoteContract } from "@site/e2e-harness";
+import { primitiveClasses } from "@site/design-system/classes";
+import {
+  homePanes,
+  opaqueBackground,
+  paneRenderPaths,
+  remoteContract,
+} from "@site/e2e-harness";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -149,6 +155,93 @@ for (const path of renderPaths)
         1,
       );
     });
+
+// Design C, the live site's treatment: every section above the contact band
+// sits on one warm grey with no band of its own, the live site's faint 1px rule
+// parts each from the one above it, and the cards on it are white. The
+// contact band keeps its own navy.
+const warmGrey = "rgb(241, 233, 233)";
+const faintRule = "rgba(0, 0, 0, 0.1)";
+const clear = "rgba(0, 0, 0, 0)";
+const sectionsAboveContact = [
+  "Areas of work",
+  "Who am I?",
+  "Skilled in…",
+  "Selected awards",
+];
+for (const path of renderPaths)
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 375, height: 812 },
+  ])
+    test(`HOME sits every section above the contact band on one warm grey, parted by faint rules, at ${viewport.width}px ${path.name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(path.url, { waitUntil: "networkidle" });
+      const sections = sectionsAboveContact.map((name) =>
+        page.getByRole("region", { name }),
+      );
+      for (const section of sections) await expect(section).toBeVisible();
+      if (path.name === "host-composed")
+        await expect(page.getByRole("main")).toHaveCSS(
+          "background-color",
+          warmGrey,
+        );
+
+      let previousBottom = Number.NaN;
+      for (const [index, section] of sections.entries()) {
+        const name = sectionsAboveContact[index];
+        // No section paints a band: each shows the page's warm grey.
+        await expect(section, name).toHaveCSS("background-color", clear);
+        expect(cssRgb(await opaqueBackground(section)), name).toBe(warmGrey);
+        // llmlint: ignore-block[tests_mirror_real_usage, e2e_uses_accessible_selectors] The section is found by its role and name; the rule above it is CSS generated content and each card's fill a computed style, which no accessible query reads, so the section's own ::before and the design system's published Card class are read off the rendered page.
+        const { rule, cards } = await section.evaluate((element, card) => {
+          const before = getComputedStyle(element, "::before");
+          return {
+            rule: {
+              content: before.content,
+              width: before.borderTopWidth,
+              style: before.borderTopStyle,
+              colour: before.borderTopColor,
+              top:
+                element.getBoundingClientRect().top +
+                Number.parseFloat(before.top),
+            },
+            cards: [...element.querySelectorAll(`.${card}`)].map(
+              (node) => getComputedStyle(node).backgroundColor,
+            ),
+          };
+        }, primitiveClasses.Card);
+        // llmlint: ignore-end[tests_mirror_real_usage, e2e_uses_accessible_selectors]
+        if (index === 0) expect(rule.content, name).toBe("none");
+        else {
+          expect(rule, name).toMatchObject({
+            width: "1px",
+            style: "solid",
+            colour: faintRule,
+          });
+          // The rule lies in the gap between this section and the one above.
+          expect(rule.top, name).toBeGreaterThan(previousBottom);
+          expect(rule.top, name).toBeLessThan(
+            (await section.boundingBox())?.y ?? Number.NaN,
+          );
+        }
+        if (name !== "Who am I?") expect(cards.length, name).toBeGreaterThan(0);
+        for (const fill of cards) expect(fill, name).toBe("rgb(255, 255, 255)");
+        const box = await section.boundingBox();
+        previousBottom = (box?.y ?? Number.NaN) + (box?.height ?? Number.NaN);
+      }
+
+      // The contact band keeps its own treatment.
+      await expect(
+        page.getByRole("region", { name: "Let’s build something useful." }),
+      ).toHaveCSS("background-color", "rgb(15, 42, 63)");
+    });
+
+function cssRgb(colour: readonly number[]) {
+  return `rgb(${colour.slice(0, 3).map(Math.round).join(", ")})`;
+}
 
 // A pane whose content is wider than the page must not widen the composed
 // page with it: a visitor would otherwise scroll sideways past the site.

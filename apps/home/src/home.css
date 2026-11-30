@@ -1,9 +1,15 @@
+/* Design C, the live site's treatment: the whole of Home sits on its warm
+   grey, with no section painting a band of its own, and its white cards stand
+   out against it. */
 .main:has(.home-main) {
   width: 100%;
   padding-block: 0;
+  background: var(--warm-grey);
 }
 .home-main {
   --pane-gap: clamp(3rem, 7vw, 6rem);
+
+  background: var(--warm-grey);
 
   display: grid;
   /* One track no wider than Home: a pane's min-content must never widen the
@@ -19,4 +25,24 @@
    back the pane gap on both sides and abuts the panes above and below it. */
 .home-main > [data-bleed="full"] {
   margin-block: calc(-1 * var(--pane-gap));
+}
+/* The live site's faint rule parts each section from the one above it, centred
+   in the gap between them: not under the carousel, which opens the page, and
+   not beside a full-bleed band, which parts its neighbours itself. */
+.home-main > :not(:first-child, [data-bleed]) + :not([data-bleed]) {
+  position: relative;
+}
+.home-main > :not(:first-child, [data-bleed]) + :not([data-bleed])::before {
+  content: "";
+  position: absolute;
+  top: calc(-0.5 * var(--pane-gap));
+  left: 50%;
+  translate: -50% 0;
+  width: min(1110px, calc(100vw - 2 * var(--space)));
+  border-top: 1px solid var(--rule);
+}
+/* With no band of its own, the section above a full-bleed band keeps the pane
+   gap's breathing room beneath it. */
+.home-main > :has(+ [data-bleed="full"]) {
+  padding-bottom: var(--pane-gap);
 }
