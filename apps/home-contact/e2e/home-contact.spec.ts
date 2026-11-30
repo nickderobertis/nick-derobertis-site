@@ -57,10 +57,9 @@ const cards = [
   },
 ];
 
-const viewports = [
-  { width: 1280, height: 800 },
-  { width: 375, height: 812 },
-];
+const desktop = { width: 1280, height: 800 };
+const phone = { width: 375, height: 812 };
+const viewports = [desktop, phone];
 
 const contact = remoteContract("home-contact");
 
@@ -470,8 +469,10 @@ for (const path of paneRenderPaths(contact))
 // desktop and 90px on phone; F runs at least 1.7 times that on desktop and 1.6
 // times on phone, and its mid-tone is F's mauve-grey (#827e93, hue 294°)
 // rather than B's blue-grey (#7c8691, hue 253°).
-const optionB = { 1280: 135, 375: 90 } as const;
-const longerThanB = { 1280: 1.7, 375: 1.6 } as const;
+const fadeCases = [
+  { viewport: desktop, optionB: 135, longerThanB: 1.7 },
+  { viewport: phone, optionB: 90, longerThanB: 1.6 },
+];
 
 /** Row averages, in OKLab, of a captured band, and each row's widest spread. */
 type Row = { lightness: number; spread: number; centre: Rgba };
@@ -504,7 +505,7 @@ function fadeRun(rows: readonly Row[], light: number, dark: number) {
   return rows.slice(start, end);
 }
 
-for (const viewport of viewports)
+for (const { viewport, optionB, longerThanB } of fadeCases)
   test(`contact band fades in and out of the warm grey as variant F on the composed Home page at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
@@ -618,12 +619,11 @@ for (const viewport of viewports)
     expect(rows[0]?.lightness).toBeCloseTo(light, 2);
     expect(rows.at(-1)?.lightness).toBeCloseTo(light, 2);
 
-    const width = viewport.width as keyof typeof optionB;
-    const shortest = optionB[width] * longerThanB[width];
-    for (const [edge, fade] of [
-      ["top", fadeRun(rows, light, dark)],
-      ["bottom", fadeRun([...rows].reverse(), light, dark)],
-    ] as const) {
+    const shortest = optionB * longerThanB;
+    for (const { edge, fade } of [
+      { edge: "top", fade: fadeRun(rows, light, dark) },
+      { edge: "bottom", fade: fadeRun([...rows].reverse(), light, dark) },
+    ]) {
       expect(fade.length, `${edge} fade length`).toBeGreaterThanOrEqual(
         shortest,
       );

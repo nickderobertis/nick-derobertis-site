@@ -439,17 +439,29 @@ test.describe("the home-contact pane's glows and fades", () => {
     ).toEqual([]);
   });
 
-  for (const [name, layer] of [
-    [
-      "a linear-gradient() that does not end on the root's colour",
-      "linear-gradient(red, blue)",
-    ],
-    ["a see-through fade", "linear-gradient(rgb(241 233 233 / 50%), #102030)"],
-    ["a sideways fade", "linear-gradient(to right, #f1e9e9, #102030)"],
-    ["a diagonal fade", "linear-gradient(45deg, #f1e9e9, #102030)"],
-    ["a fade with a transparent stop", "linear-gradient(transparent, #102030)"],
-    ["a conic-gradient()", "conic-gradient(#f1e9e9, #102030)"],
-  ] as const)
+  for (const { name, layer } of [
+    {
+      name: "a linear-gradient() that does not end on the root's colour",
+      layer: "linear-gradient(red, blue)",
+    },
+    {
+      name: "a see-through fade",
+      layer: "linear-gradient(rgb(241 233 233 / 50%), #102030)",
+    },
+    {
+      name: "a sideways fade",
+      layer: "linear-gradient(to right, #f1e9e9, #102030)",
+    },
+    {
+      name: "a diagonal fade",
+      layer: "linear-gradient(45deg, #f1e9e9, #102030)",
+    },
+    {
+      name: "a fade with a transparent stop",
+      layer: "linear-gradient(transparent, #102030)",
+    },
+    { name: "a conic-gradient()", layer: "conic-gradient(#f1e9e9, #102030)" },
+  ])
     test(`refuse ${name} on that root`, async ({ page }) => {
       const failures = await verdict(
         page,
