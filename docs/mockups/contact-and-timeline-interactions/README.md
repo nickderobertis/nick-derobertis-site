@@ -34,12 +34,34 @@ interactive state and lists how they differ, without recommending either.
 
   Every state used the same bar on both sites: **Senior Software Engineer at
   Carbon Health Technologies**.
-- **Viewports:** desktop 1280×800 and phone 375×812, at device pixel ratio 1,
-  with one exception. The live site's hover panel runs past the bottom of an
-  800px viewport. A full-page capture resizes the viewport, which makes the live
-  chart redraw and replace its panel. So the live hover capture used a viewport
-  1280px wide and 1400px tall, and the live phone tap used one 375px wide and
-  1600px tall. The width, and therefore the layout, is the stated one.
+- **Viewports:** every capture used desktop 1280×800 or phone 375×812, at device
+  pixel ratio 1, and no viewport was ever resized.
+- **Panels taller than the viewport:** the live site's hover panel and tap panel
+  run past the bottom of the viewport. Each is shown as **numbered scrolled
+  portions** taken at the same fixed viewport:
+  - Portion 1 starts at the card's top, just below the live site's fixed header.
+  - Each next portion scrolls the page by exactly the height the previous one
+    showed, so the portions join without a gap. One line of text can be split
+    where two portions meet.
+  - The live panel keeps showing the last bar the pointer touched. On desktop,
+    the pointer was parked in the right margin, where no bar passes under it
+    while the page scrolls.
+  - Before each portion was captured, the script checked that the panel still
+    showed "Carbon Health Technologies / Senior Software Engineer / Apr 2021 -
+    Aug 2022".
+- **The redesign's native tooltip** is drawn by the browser as its own window,
+  outside the page, so a page screenshot cannot include it. It was captured
+  from the screen instead:
+  - A **headed** Chromium (Playwright 1.65) ran on a virtual X display (Xvfb,
+    1600×1400, white root window), with the page at a 1280×800 viewport.
+  - The real X pointer was moved onto the bar in small steps with libX11's
+    `XWarpPointer`, so Chromium received real pointer motion. After 3 seconds
+    the whole X screen was read with libX11's `XGetImage`.
+  - The script located the page on the screen by matching it against
+    Playwright's own screenshot of the viewport. It found the tooltip as the
+    near-black pixels that appeared next to the pointer.
+  - The image is cropped to the chart card plus the tooltip. The mouse cursor
+    itself is not drawn, because X does not paint it into the screen image.
 - **Contrast ratios** were measured from rendered pixels, not estimated. For
   each variant and width, the script recorded every text run's colour in the
   contact section. It then made the text transparent, captured the page again,
@@ -48,13 +70,21 @@ interactive state and lists how they differ, without recommending either.
   reports its lowest ratio.
 - **Phone width:** every contact variant was checked for sideways overflow at
   375px. The document's scroll width stayed at exactly 375px in all of them.
-- **Format and size:** WebP at quality 72. There are **28 images, 613 KiB in
-  total** (627,286 bytes).
+- **Format and size:** WebP at quality 72. There are **30 images, 618 KiB in
+  total** (632,540 bytes).
 - **Private details:** no image shows a phone number, a postal address or a map.
   The live site's own contact section, which shows them, was never captured.
   Contact option D reproduces that section's styling on the redesign's own
   contact content. The live timeline captures are cropped to the chart card, so
   the live nav (with its phone icon) is not in them either.
+  - **Checked at capture time:** for each live hover and tap portion, the
+    script scanned the chart card as it was being captured, with the panel
+    open. It found no phone-number pattern, no street address, no
+    state-and-ZIP pattern, no `tel:` link and no map image.
+  - **Control:** the same scan run on the live page as a whole does find a
+    phone number, an address and a map, so the scan is able to detect them.
+  - **Redesign:** the same scan over the whole redesign Home page found none of
+    them.
 
 ---
 
@@ -253,25 +283,35 @@ only the interactions.
 
 ### Hovering a bar (desktop)
 
-| | Live site | Redesign |
+| | Live site (1280×800, portion 1 of 2) | Redesign (1280×800, headed browser, screen capture) |
 |---|---|---|
-| **Desktop (1280), pointer on Senior Software Engineer** | ![Live, hovering a bar](timeline-hover-live-desktop.webp) | ![Redesign, hovering a bar](timeline-hover-redesign-desktop.webp) |
+| **Pointer on Senior Software Engineer** | ![Live, hovering a bar, portion 1 of 2: the chart and the top of the detail panel](timeline-hover-live-desktop-1.webp) | ![Redesign, hovering a bar: the browser's native tooltip beside the pointer](timeline-hover-redesign-desktop.webp) |
+
+| | Live site (1280×800, portion 2 of 2, scrolled down) |
+|---|---|
+| **The rest of the live detail panel** | ![Live, hovering a bar, portion 2 of 2: the rest of the detail panel](timeline-hover-live-desktop-2.webp) |
 
 - **What shows:**
   - **Live site:** no floating tooltip. A detail panel opens **below the chart,
     inside the card**, filled with the bar's own colour. It shows the
     organisation with its building or graduation-cap icon, the role, the dates
     ("Apr 2021 - Aug 2022") and the role's full bullet list.
-  - **Redesign:** only the browser's native tooltip, which appears at the
-    pointer after a delay. It is a single line: "Senior Software Engineer at
-    Carbon Health Technologies, 2021-04-12 to 2022-08-31".
+  - **Redesign:** only the browser's native tooltip: a single line of small
+    white text on black, "Senior Software Engineer at Carbon Health
+    Technologies, 2021-04-12 to 2022-08-31", with ISO dates and no
+    description.
 - **Panel behaviour on the live site:** the panel makes the card grow from 753px
   to 1000px tall. It stays on the last bar hovered after the pointer leaves the
   chart; it was checked by moving the pointer away.
-- **Why the redesign capture shows nothing:** the browser draws its native
-  tooltip outside the page, so no page screenshot can include it. Its text is
-  quoted above from the bar's `title` attribute. The redesign's bar has no
-  hover styling, so the redesign image looks the same as at rest.
+- **Where it sits:**
+  - **Live site:** the panel sits below the chart, inside the card. A visitor
+    must scroll to read all of it at 1280×800: portion 2 is the part below the
+    fold.
+  - **Redesign:** the tooltip appears after a delay, just below and to the
+    right of the pointer, over the next row (Claimfound, Inc.). Because it is
+    its own window, it runs past the chart's right edge and past the page's
+    1280px width.
+- **Hover styling:** the redesign's bar has no hover styling of its own.
 
 ### Toggling each filter
 
@@ -328,9 +368,13 @@ checkboxes in a grey pill above the chart.
 
 ### Tapping a bar (phone)
 
-| | Live site | Redesign |
+| | Live site (375×812, portion 1 of 2) | Redesign (375×812) |
 |---|---|---|
-| **Phone (375), after tapping Senior Software Engineer** | ![Live, tapping a bar](timeline-tap-live-phone.webp) | ![Redesign, tapping a bar](timeline-tap-redesign-phone.webp) |
+| **After tapping Senior Software Engineer** | ![Live, tapping a bar, portion 1 of 2: the chart and the top of the detail panel](timeline-tap-live-phone-1.webp) | ![Redesign, tapping a bar](timeline-tap-redesign-phone.webp) |
+
+| | Live site (375×812, portion 2 of 2, scrolled down) |
+|---|---|
+| **The rest of the live detail panel** | ![Live, tapping a bar, portion 2 of 2: the rest of the detail panel](timeline-tap-live-phone-2.webp) |
 
 - **Live site:** tapping a bar outlines it and opens the same detail panel as
   hovering on desktop, below the chart. It shows the organisation, the role,
