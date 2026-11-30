@@ -10,92 +10,92 @@
   "apps": {
     "awards": {
       "entry": {
-        "measuredBytes": 665531,
-        "ceilingBytes": 665864
+        "measuredBytes": 665555,
+        "ceilingBytes": 665888
       },
       "page": {
-        "measuredBytes": 11194,
-        "ceilingBytes": 11200
+        "measuredBytes": 11200,
+        "ceilingBytes": 11206
       }
     },
     "bio": {
       "entry": {
-        "measuredBytes": 984301,
-        "ceilingBytes": 984794
+        "measuredBytes": 984316,
+        "ceilingBytes": 984809
       },
       "page": {
-        "measuredBytes": 7687,
-        "ceilingBytes": 7691
+        "measuredBytes": 7695,
+        "ceilingBytes": 7699
       }
     },
     "courses": {
       "entry": {
-        "measuredBytes": 1152162,
-        "ceilingBytes": 1152739
+        "measuredBytes": 1152182,
+        "ceilingBytes": 1152759
       },
       "page": {
-        "measuredBytes": 26605,
-        "ceilingBytes": 26619
+        "measuredBytes": 26614,
+        "ceilingBytes": 26628
       }
     },
     "home": {
       "entry": {
-        "measuredBytes": 998366,
-        "ceilingBytes": 998866
+        "measuredBytes": 998374,
+        "ceilingBytes": 998874
       },
       "page": {
-        "measuredBytes": 6708,
-        "ceilingBytes": 6712
+        "measuredBytes": 6709,
+        "ceilingBytes": 6713
       }
     },
     "home-cards": {
       "entry": {
-        "measuredBytes": 978986,
-        "ceilingBytes": 979476
+        "measuredBytes": 979002,
+        "ceilingBytes": 979492
       },
       "page": {
-        "measuredBytes": 2733,
-        "ceilingBytes": 2735
+        "measuredBytes": 2739,
+        "ceilingBytes": 2741
       }
     },
     "home-carousel": {
       "entry": {
-        "measuredBytes": 982475,
-        "ceilingBytes": 982967
+        "measuredBytes": 982490,
+        "ceilingBytes": 982982
       },
       "page": {
-        "measuredBytes": 6228,
-        "ceilingBytes": 6232
+        "measuredBytes": 6233,
+        "ceilingBytes": 6237
       }
     },
     "home-contact": {
       "entry": {
-        "measuredBytes": 979098,
-        "ceilingBytes": 979588
+        "measuredBytes": 979114,
+        "ceilingBytes": 979604
       },
       "page": {
-        "measuredBytes": 2615,
-        "ceilingBytes": 2617
+        "measuredBytes": 2621,
+        "ceilingBytes": 2623
       }
     },
     "home-story": {
       "entry": {
-        "measuredBytes": 979126,
-        "ceilingBytes": 979616
+        "measuredBytes": 979142,
+        "ceilingBytes": 979632
       },
       "page": {
-        "measuredBytes": 2709,
-        "ceilingBytes": 2711
+        "measuredBytes": 2715,
+        "ceilingBytes": 2717
       }
     },
     "research": {
       "entry": {
-        "measuredBytes": 1160257,
-        "ceilingBytes": 1160838
+        "measuredBytes": 1160277,
+        "ceilingBytes": 1160858
       },
       "page": {
-        "measuredBytes": 34561,
-        "ceilingBytes": 34579
+        "measuredBytes": 34570,
+        "ceilingBytes": 34588
       }
     },
     "shell": {
@@ -106,55 +106,55 @@
     },
     "skills": {
       "entry": {
-        "measuredBytes": 748179,
-        "ceilingBytes": 748554
+        "measuredBytes": 748199,
+        "ceilingBytes": 748574
       },
       "page": {
-        "measuredBytes": 93638,
-        "ceilingBytes": 93685
+        "measuredBytes": 93644,
+        "ceilingBytes": 93691
       }
     },
     "software": {
       "entry": {
-        "measuredBytes": 1752472,
-        "ceilingBytes": 1753349
+        "measuredBytes": 1752488,
+        "ceilingBytes": 1753365
       },
       "page": {
-        "measuredBytes": 626870,
-        "ceilingBytes": 627184
+        "measuredBytes": 626879,
+        "ceilingBytes": 627193
       }
     },
     "timeline": {
       "entry": {
-        "measuredBytes": 674671,
-        "ceilingBytes": 675009
+        "measuredBytes": 674691,
+        "ceilingBytes": 675029
       },
       "page": {
-        "measuredBytes": 20156,
-        "ceilingBytes": 20167
+        "measuredBytes": 20162,
+        "ceilingBytes": 20173
       }
     }
   },
   "routes": {
     "/": {
-      "measuredBytes": 145981,
-      "ceilingBytes": 146054
+      "measuredBytes": 146023,
+      "ceilingBytes": 146097
     },
     "/bio": {
-      "measuredBytes": 7687,
-      "ceilingBytes": 7691
+      "measuredBytes": 7695,
+      "ceilingBytes": 7699
     },
     "/research": {
-      "measuredBytes": 34561,
-      "ceilingBytes": 34579
+      "measuredBytes": 34570,
+      "ceilingBytes": 34588
     },
     "/software": {
-      "measuredBytes": 626870,
-      "ceilingBytes": 627184
+      "measuredBytes": 626879,
+      "ceilingBytes": 627193
     },
     "/courses": {
-      "measuredBytes": 26605,
-      "ceilingBytes": 26619
+      "measuredBytes": 26614,
+      "ceilingBytes": 26628
     }
   }
 }
