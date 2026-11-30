@@ -137,8 +137,8 @@
   },
   "routes": {
     "/": {
-      "measuredBytes": 149026,
-      "ceilingBytes": 149101
+      "measuredBytes": 149056,
+      "ceilingBytes": 149131
     },
     "/bio": {
       "measuredBytes": 7695,
