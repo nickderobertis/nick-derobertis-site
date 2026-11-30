@@ -342,6 +342,30 @@ describe("lighthouse category budgets", () => {
     expect(stderr).toContain("/research is both measured and unmeasured");
   });
 
+  it("points a malformed budget row at budgets.yaml, not at remeasuring", () => {
+    const root = budgetTree(results(["/research"]));
+    const script = path.join(root, "scripts/perf/lighthouse-budget.mjs");
+    const file = path.join(root, resultsPath);
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [script, ...args], {
+        encoding: "utf8",
+        env: toolEnvironment,
+      });
+
+    for (const bad of [
+      run("score", file, "/research", "tablet", "performance"),
+      run("score", file, "/research", "mobile", "speed"),
+      run("score", file, "/talks", "mobile", "performance"),
+      run("score", file),
+    ]) {
+      expect(bad.status).not.toBe(0);
+      expect(bad.stderr).toContain(
+        "correct the budget's command in scripts/perf/budgets.yaml",
+      );
+      expect(bad.stderr).not.toContain("tooling-perf:lighthouse");
+    }
+  });
+
   it("fails with the next step when no result file was written", () => {
     const { status, stderr } = check(budgetTree(undefined));
 

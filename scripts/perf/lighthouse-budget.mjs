@@ -22,11 +22,19 @@ import {
  *   judging a route that was never measured.
  */
 
+// Each failure names its own repair: a result file is rewritten by measuring
+// again, while a bad argument or route is a budget row in budgets.yaml to fix.
+const remeasure =
+  "run bun x nx run tooling-perf:lighthouse to write the results, then rerun just budgets";
+const fixRow = "correct the budget's command in scripts/perf/budgets.yaml";
+
 function readResults(file) {
   try {
     return budgetResultsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   } catch (error) {
-    throw new Error(`${file} is missing or invalid: ${error.message}`);
+    throw new Error(
+      `${file} is missing or invalid: ${error.message}; ${remeasure}`,
+    );
   }
 }
 
@@ -41,14 +49,16 @@ function main() {
   if (command === "score" && file && rest.length === 3) {
     const [route, preset, category] = rest;
     if (!presets.includes(preset))
-      throw new Error(`preset must be one of ${presets.join(", ")}`);
+      throw new Error(`preset must be one of ${presets.join(", ")}; ${fixRow}`);
     if (!categories.includes(category))
-      throw new Error(`category must be one of ${categories.join(", ")}`);
+      throw new Error(
+        `category must be one of ${categories.join(", ")}; ${fixRow}`,
+      );
     const results = readResults(file);
     const measured = results.routes[route];
     if (!measured)
       throw new Error(
-        `${file} holds no measurement of ${route}; ${results.unmeasuredRoutes.includes(route) ? `the range did not reach it, so check with the labels lighthouse-budget.mjs exclusions prints` : "it is not a shell route"}`,
+        `${file} holds no measurement of ${route}; ${results.unmeasuredRoutes.includes(route) ? `the range did not reach it, so check with the labels lighthouse-budget.mjs exclusions prints` : `it is not a shell route; ${fixRow}`}`,
       );
     const { median, samples } = measured[preset];
     emit(
@@ -75,15 +85,13 @@ function main() {
     return;
   }
   throw new Error(
-    "expected score <file> <route> <preset> <category>, or exclusions <file>",
+    `expected score <file> <route> <preset> <category>, or exclusions <file>; ${fixRow}`,
   );
 }
 
 try {
   main();
 } catch (error) {
-  process.stderr.write(
-    `lighthouse budget failed: ${error.message}; run bun x nx run tooling-perf:lighthouse to write the results, then rerun just budgets\n`,
-  );
+  process.stderr.write(`lighthouse budget failed: ${error.message}\n`);
   process.exitCode = 1;
 }
