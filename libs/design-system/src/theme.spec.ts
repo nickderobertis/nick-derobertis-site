@@ -82,14 +82,16 @@ describe("theme.css", () => {
   });
 
   describe.each(darkSurfaceTokens)("on the dark surface %s", (surface) => {
-    it.each(["--on-dark-text", "--on-dark-heading"])(
-      "%s holds at least 4.5:1",
-      (token) => {
-        expect(contrast(value(token), value(surface))).toBeGreaterThanOrEqual(
-          4.5,
-        );
-      },
-    );
+    it.each([
+      "--on-dark-text",
+      "--on-dark-heading",
+      "--on-dark-link",
+      "--on-dark-accent",
+    ])("%s holds at least 4.5:1", (token) => {
+      expect(contrast(value(token), value(surface))).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    });
     it.each(["--on-dark-mark", "--logo-plate"])(
       "%s holds at least 3:1",
       (token) => {
@@ -104,13 +106,20 @@ describe("theme.css", () => {
   // surface-coloured label on its coral fill.
   it.each(
     ["--ink", "--navy", "--muted", "--blue"].flatMap((text) =>
-      ["--paper", "--surface", "--sky", "--blush"].map((surface) => [
-        text,
-        surface,
-      ]),
+      ["--paper", "--surface", "--sky", "--blush", "--warm-grey"].map(
+        (surface) => [text, surface],
+      ),
     ),
   )("%s on %s holds at least 4.5:1", (text, surface) => {
     expect(contrast(value(text), value(surface))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // A hovered contact link's coral glyph on the tile behind it is a graphic,
+  // so it needs 3:1; a hovered page link is white on the bar itself.
+  it("a hovered header contact glyph holds at least 3:1 on its tile", () => {
+    expect(
+      contrast(value("--on-dark-accent"), value("--charcoal-raised")),
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it("an action's label holds at least 4.5:1 on its coral fill", () => {
