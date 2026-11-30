@@ -40,12 +40,12 @@
     },
     "home": {
       "entry": {
-        "measuredBytes": 998374,
-        "ceilingBytes": 998874
+        "measuredBytes": 998387,
+        "ceilingBytes": 998887
       },
       "page": {
-        "measuredBytes": 6709,
-        "ceilingBytes": 6713
+        "measuredBytes": 6711,
+        "ceilingBytes": 6715
       }
     },
     "home-cards": {
@@ -126,19 +126,19 @@
     },
     "timeline": {
       "entry": {
-        "measuredBytes": 674691,
-        "ceilingBytes": 675029
+        "measuredBytes": 678435,
+        "ceilingBytes": 678775
       },
       "page": {
-        "measuredBytes": 20162,
-        "ceilingBytes": 20173
+        "measuredBytes": 23897,
+        "ceilingBytes": 23909
       }
     }
   },
   "routes": {
     "/": {
-      "measuredBytes": 146023,
-      "ceilingBytes": 146097
+      "measuredBytes": 149725,
+      "ceilingBytes": 149800
     },
     "/bio": {
       "measuredBytes": 7695,

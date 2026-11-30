@@ -52,7 +52,7 @@ test(
       }),
     ).toBeInTheDocument();
     expect(chart()).toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(entries.length);
+    expect(screen.getAllByRole("button")).toHaveLength(entries.length);
   },
 );
 
@@ -133,6 +133,6 @@ test(
     // it the way a browser does before asking what a visitor finds in it.
     document.body.innerHTML = html;
     expect(chart()).toBeInTheDocument();
-    expect(screen.getAllByRole("article")).toHaveLength(entries.length);
+    expect(screen.getAllByRole("button")).toHaveLength(entries.length);
   },
 );
