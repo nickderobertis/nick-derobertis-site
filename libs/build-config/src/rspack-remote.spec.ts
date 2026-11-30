@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { NxAppRspackPlugin } from "@nx/rspack/app-plugin.js";
 import { afterEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 import { composedArtifactRoot } from "./composed-artifact";
+import { PathIndependentFederationIdsPlugin } from "./path-independent-ids";
 import { remoteRegistry } from "./remote-registry";
 import {
   remoteConfig,
@@ -127,6 +129,24 @@ describe("remote build configuration", () => {
     expect(remoteConfig("home", { remotes }).plugins.at(-1)).toMatchObject({
       _options: { name: "home", remotes },
     });
+  });
+
+  // The plugin adds its split-chunks group to the `optimization` Nx's app
+  // plugin writes, which replaces whatever it finds, so it has to come after;
+  // and every federation module name it rewrites is under the workspace root.
+  test("assigns federation ids from the workspace root, after Nx's optimization", () => {
+    inBuildTaskFor("awards");
+    const { plugins } = remoteConfig("awards");
+    const nx = plugins.findIndex(
+      (plugin) => plugin instanceof NxAppRspackPlugin,
+    );
+    const ids = plugins.findIndex(
+      (plugin) => plugin instanceof PathIndependentFederationIdsPlugin,
+    );
+
+    expect(nx).toBeGreaterThanOrEqual(0);
+    expect(ids).toBeGreaterThan(nx);
+    expect(plugins[ids]).toMatchObject({ root: resolve() });
   });
 
   test("falls back to the project name when a build is not a registered remote", () => {
