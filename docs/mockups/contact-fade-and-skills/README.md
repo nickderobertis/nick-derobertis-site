@@ -88,8 +88,8 @@ recommending either. It ends with the gaps, numbered, as candidate fixes.
     is the grey-blue "mud".
 - **Phone width:** every contact variant was checked for sideways overflow at
   375px. The document's scroll width stayed at exactly 375px in all of them.
-- **Format and size:** WebP at quality 72. There are **62 images, 2,482
-  KiB in total** (2,541,612 bytes).
+- **Format and size:** WebP at quality 72. There are **82 images, 2,735
+  KiB in total** (2,800,414 bytes).
 - **Private details:** no image shows a phone number, a postal address or a map.
   - **Checked at capture time:** for every image, the script scanned what was
     rendered inside the crop as it was captured, including any open menu or
@@ -410,30 +410,36 @@ three.
 ### Each category in the dropdowns (desktop)
 
 Each category was opened in turn: on the live site with a real click on its row,
-and on the redesign by choosing it in the Category select. The live menus are
-much taller than the window, so each live image shows the first screen of the
-open menu; the table gives each menu's full length.
+and on the redesign by choosing it, then a skill, in the two selects with a real
+click and the arrow keys. **Both sides show the same skill:** the live menu's
+first row, chosen on the redesign too. The one exception is Presentation: its
+first live row, Templating, is filed under Programming on the redesign, so both
+sides show its second row, CSS. The live menus are much taller than the window,
+so each live image shows the first screen of the open menu; the table gives each
+menu's full length.
 
-| Category | Live site | Redesign | Live menu | Redesign Skill list |
+| Category | Live site | Redesign | Live menu | Skill shown on both |
 |---|---|---|---|---|
-| **Programming** | ![Live, Programming menu open](skills-dd-programming-live-desktop.webp) | ![Redesign, Programming chosen](skills-dd-programming-redesign-desktop.webp) | 53 rows, 2,689px tall; first: Software Development, Back-End Development, Frameworks | 49 skills; first: Asynchronous Programming, Automated testing, automation |
-| **Data Science** | ![Live, Data Science menu open](skills-dd-data-science-live-desktop.webp) | ![Redesign, Data Science chosen](skills-dd-data-science-redesign-desktop.webp) | 27 rows, 1,346px tall; first: Statistics, Data Munging, Data Analysis | 15 skills; first: Data Analysis, data munging, deep learning |
-| **Frameworks** | ![Live, Frameworks menu open](skills-dd-frameworks-live-desktop.webp) | ![Redesign, Frameworks chosen](skills-dd-frameworks-redesign-desktop.webp) | 66 rows, 3,223px tall; first: pandas, Flask, SQLAlchemy | 64 skills; first: @graphql-codegen, Airflow, Angular |
-| **Dev-Ops** | ![Live, Dev-Ops menu open](skills-dd-dev-ops-live-desktop.webp) | ![Redesign, Dev-Ops chosen](skills-dd-dev-ops-redesign-desktop.webp) | 31 rows, 1,539px tall; first: Server Administration, Access Control, CI/CD | 30 skills; first: access control, API Gateway, application monitoring |
-| **Presentation** | ![Live, Presentation menu open](skills-dd-presentation-live-desktop.webp) | ![Redesign, Presentation chosen](skills-dd-presentation-redesign-desktop.webp) | 9 rows, 480px tall; first: Templating, CSS, Typesetting | 6 skills; first: CSS, HTML, LaTeX |
-| **Other** | ![Live, Other menu open](skills-dd-other-live-desktop.webp) | ![Redesign, Other chosen](skills-dd-other-redesign-desktop.webp) | 12 rows, 624px tall; first: Excel, Linux, Windows | 24 skills; first: attention to detail, Bloomberg terminal, Collaboration |
-| **IoT** | ![Live, IoT menu open](skills-dd-iot-live-desktop.webp) | ![Redesign, IoT chosen](skills-dd-iot-redesign-desktop.webp) | 4 rows, 240px tall; first: Circuit Python, Embedded Devices, Sensors | 4 skills; first: Circuit Python, embedded devices, sensors |
+| **Programming** | ![Live, Programming menu open](skills-dd-programming-live-desktop.webp) | ![Redesign, Programming and Software Development chosen](skills-dd-programming-redesign-desktop.webp) | 53 rows, 2,689px tall | **Software Development**: live row 1, Est. Hours: 17,780, First used: 14 years ago; redesign software development · High Aptitude · Est. Hours: 17,231 · First used: 14 years ago |
+| **Data Science** | ![Live, Data Science menu open](skills-dd-data-science-live-desktop.webp) | ![Redesign, Data Science and Statistics chosen](skills-dd-data-science-redesign-desktop.webp) | 27 rows, 1,346px tall | **Statistics**: live row 1, Est. Hours: 1,443, First used: 15 years ago; redesign Statistics · High Aptitude · Est. Hours: 1,441 · First used: 14 years ago |
+| **Frameworks** | ![Live, Frameworks menu open](skills-dd-frameworks-live-desktop.webp) | ![Redesign, Frameworks and pandas chosen](skills-dd-frameworks-redesign-desktop.webp) | 66 rows, 3,223px tall | **pandas**: live row 1, Est. Hours: 2,262, First used: 12 years ago; redesign pandas · High Aptitude · Est. Hours: 2,208 · First used: 11 years ago |
+| **Dev-Ops** | ![Live, Dev-Ops menu open](skills-dd-dev-ops-live-desktop.webp) | ![Redesign, Dev-Ops and Server Administration chosen](skills-dd-dev-ops-redesign-desktop.webp) | 31 rows, 1,539px tall | **Server Administration**: live row 1, Est. Hours: 152, First used: 10 years ago; redesign server administration · Advanced · Est. Hours: 150 · First used: 10 years ago |
+| **Presentation** | ![Live, Presentation menu open](skills-dd-presentation-live-desktop.webp) | ![Redesign, Presentation and CSS chosen](skills-dd-presentation-redesign-desktop.webp) | 9 rows, 480px tall | **CSS**: live row 2, Est. Hours: 538, First used: 10 years ago; redesign CSS · Advanced · Est. Hours: 520 · First used: 10 years ago |
+| **Other** | ![Live, Other menu open](skills-dd-other-live-desktop.webp) | ![Redesign, Other and Excel chosen](skills-dd-other-redesign-desktop.webp) | 12 rows, 624px tall | **Excel**: live row 1, Est. Hours: 1,108, First used: 22 years ago; redesign Excel · Advanced · Est. Hours: 1,089 · First used: 21 years ago |
+| **IoT** | ![Live, IoT menu open](skills-dd-iot-live-desktop.webp) | ![Redesign, IoT and Circuit Python chosen](skills-dd-iot-redesign-desktop.webp) | 4 rows, 240px tall | **Circuit Python**: live row 1, Est. Hours: 66, First used: 5 months ago; redesign Circuit Python · Proficient · Est. Hours: 66 · First used: 5 years ago |
 
 - **Live site:**
   - Clicking a category row opens a **menu of its children below it**, over the
     rest of the panel and past the section's bottom. Each child is a row with
-    its own level bar and hours line.
+    its own level bar and, for most, an hours line.
   - The live tree is **nested and cross-listed**:
+    - Rows with an arrow open further, up to six levels deep in all.
     - Programming's 53 rows include groups such as Software Development that
       open further, and whole other categories (Data Science, Frameworks)
       listed again inside it.
-    - Rows with an arrow open further.
-  - Frameworks' open menu alone is 3,223px tall.
+  - Frameworks' open menu alone is 3,223px tall. The longest menus end at the
+    very bottom of the page: with Programming or Frameworks open, the last row
+    is the last thing on the page, and the real wheel still reaches it.
   - **Clicking the same row again closes its menu.** While a menu is open it
     covers the rows below it, so another category can be opened only after
     closing the first.
@@ -445,9 +451,9 @@ open menu; the table gives each menu's full length.
   - The redesign lists its categories in a different order (Frameworks,
     Programming, Dev-Ops, Data Science, Other, presentation, IoT), and one
     category name is lower case ("presentation").
-- **Item counts differ between the two sites' data** (for example, Data Science
-  has 27 rows on the live site and 15 skills on the redesign), because the live
-  menus repeat cross-listed entries.
+- **Facts differ for the same skill:** the redesign's figures come from its own
+  data (for example pandas, 2,208 hours on the redesign). Each pair above shows
+  both.
 
 ### The nested level: Programming, then Software Development (desktop)
 
@@ -465,6 +471,232 @@ open menu; the table gives each menu's full length.
     select.
   - The box shows its four facts. Its children are separate entries in the same
     list, not grouped under it.
+
+### Every dropdown option, compared as text
+
+Every option of every dropdown was read as text on both sites, not
+photographed:
+
+- **Live site:** the whole dropdown tree was expanded, opening every branch row
+  until no new rows appeared.
+- **Redesign:** every Category option and every Skill option each category
+  offers.
+
+Names are matched ignoring case, spaces and punctuation.
+
+| | Live site | Redesign |
+|---|---|---|
+| **Rows or options in total** | 1,262 rows over 6 levels (187 distinct names; most names appear in more than one place) | 7 categories and 192 skills, all one level deep |
+| **Skills on only this site** | none: every live name is somewhere on the redesign, as a skill or a category | 12, all in Other: attention to detail, Collaboration, Communication, critical thinking, Entrepreneurship, leadership, multitasking, organization, Product Management, Research, teaching, work ethic |
+
+| Category | Live rows (distinct names) | Live rows directly under it | Redesign skills | Live names filed elsewhere on the redesign | Redesign skills not under the live category | Case or spelling differences |
+|---|---|---|---|---|---|---|
+| Programming | 1009 (166) | 53 | 49 | 117 | 0 | 13 |
+| Data Science | 58 (28) | 27 | 15 | 13 | 0 | 10 |
+| Frameworks | 66 (66) | 66 | 64 | 2 | 0 | 0 |
+| Dev-Ops | 67 (33) | 31 | 30 | 3 | 0 | 5 |
+| Presentation | 35 (22) | 9 | 6 | 16 | 0 | 1 |
+| Other | 16 (13) | 12 | 24 | 1 | 12 | 7 |
+| IoT | 4 (4) | 4 | 4 | 0 | 0 | 3 |
+
+| | Live dropdown view | Redesign Category select |
+|---|---|---|
+| **Options, in order** | Programming, Data Science, Frameworks, Dev-Ops, Presentation, Other, IoT | Frameworks, Programming, Dev-Ops, Data Science, Other, presentation, IoT |
+| **Default** | nothing open; every category shown as a row | Frameworks selected, with its first skill (@graphql-codegen) |
+
+<details><summary><strong>Programming</strong>: live 1009 rows (166 distinct names, 53 directly under it, up to 5 levels deep); redesign 49 skills</summary>
+
+- **Live, directly under Programming, in its order:** Software Development, Back-End Development, Frameworks, Automation, Migrations, Data Science, Templating, Open-Source Development, Python, Software Architecture, Front-End Development, Databases, Dev-Ops, Web Development, ETL, Debugging, Automated Testing, Parallelism, Asynchronous Programming, Distributed Computing, Browser Automation, CMS, IDEs, Version Control, Parsing, Web-Scraping, Documentation, Performance Optimization, Plotting, JavaScript, TypeScript, Scala, SQL, Stata, Git, PyCharm, VS Code, IDEA, CLI Development, Remote Development, Security, Mobile Development, Browser Extension Development, Cryptography, Kotlin, gRPC/protobuf, SAS, Bash, SEO, Java, R, NoSQL, MATLAB.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** Asynchronous Programming, Automated testing, automation, Back-end Development, Bash, Browser automation, Browser Extension Development, CLI Development, CMS, Cryptography, Databases, Debugging, Distributed Computing, documentation, ETL, Front-end Development, Git, gRPC/protobuf, IDEA, IDEs, Java, JavaScript, Kotlin, MATLAB, migrations, Mobile Development, NoSQL, Open-Source Development, Parallelism, Parsing, performance optimization, PyCharm, Python, R, Remote development, SAS, Scala, Security, SEO, software architecture, software development, SQL, Stata, templating, TypeScript, Version Control, VS Code, Web Development, Web-scraping.
+- **Default:** the live menu opens with nothing chosen; the redesign selects Asynchronous Programming when Programming is chosen.
+- **Under Programming on the live site but not in the redesign's Programming (117):** 
+  - In a different redesign category (114): Flask (Frameworks → Flask), SQLAlchemy (Frameworks → SQLAlchemy), pydantic (Frameworks → pydantic), FastAPI (Frameworks → FastAPI), Monorepo Tooling (Dev-Ops → Monorepo Tooling), GraphQL (Frameworks → GraphQL), Airflow (Frameworks → Airflow), Panel (Frameworks → Panel), Streamlit (Frameworks → Streamlit), Sphinx (Frameworks → Sphinx), DGS (Frameworks → DGS), Uvicorn (Frameworks → Uvicorn), Pelican (Frameworks → Pelican), Django (Frameworks → Django), Spring Boot (Frameworks → Spring Boot), Dash (Frameworks → Dash), Wagtail (Frameworks → Wagtail), CSS (presentation → CSS), Sass (Frameworks → Sass), Bootstrap (Frameworks → Bootstrap), Material Design (Frameworks → Material Design), Angular (Frameworks → Angular), React (Frameworks → React), React Native (Frameworks → React Native), NextJS (Frameworks → NextJS), Jest (Frameworks → Jest), HTML (presentation → HTML), Compodoc (Frameworks → Compodoc), Vercel (Dev-Ops → Vercel), Storybook (Frameworks → Storybook), Svelte (Frameworks → Svelte), Webpack (Frameworks → Webpack), vitest (Frameworks → vitest), ESLint (Frameworks → ESLint), @graphql-codegen (Frameworks → @graphql-codegen), Vite (Frameworks → Vite), Babel (Frameworks → Babel), Qt (Frameworks → Qt), Server Administration (Dev-Ops → server administration), EC2 (Dev-Ops → EC2), ECS (Dev-Ops → ECS), CDK (Dev-Ops → CDK), Terraform (Dev-Ops → Terraform), Terragrunt (Dev-Ops → Terragrunt), Nginx (Dev-Ops → Nginx), CloudFormation (Dev-Ops → CloudFormation), Access Control (Dev-Ops → access control), Cognito (Dev-Ops → Cognito), API Gateway (Dev-Ops → API Gateway), Stripe (Dev-Ops → Stripe), JIRA (Other → JIRA), AWS (Dev-Ops → AWS), RDS (Dev-Ops → RDS), VPC (Dev-Ops → VPC), Route53 (Dev-Ops → Route53), S3 (Dev-Ops → S3), ElastiCache (Dev-Ops → ElastiCache), IAM (Dev-Ops → IAM), CloudWatch (Dev-Ops → CloudWatch), fire (Frameworks → fire), typer (Frameworks → typer), pandas (Frameworks → pandas), Redis (Frameworks → Redis), PostgreSQL (Frameworks → PostgreSQL), NumPy (Frameworks → NumPy), SymPy (Frameworks → SymPy), Jupyter (Frameworks → Jupyter), Matplotlib (Frameworks → Matplotlib), GeoPandas (Frameworks → GeoPandas), Celery (Frameworks → Celery), Requests (Frameworks → Requests), Selenium (Frameworks → Selenium), Playwright (Frameworks → Playwright), lxml (Frameworks → lxml), Jinja2 (Frameworks → Jinja2), pytest (Frameworks → pytest), xlwings (Frameworks → xlwings), SciPy (Frameworks → SciPy), scikit-learn (Frameworks → scikit-learn), HoloViews (Frameworks → HoloViews), Google Charts (Frameworks → Google Charts), Plotly (Frameworks → Plotly), Google Maps API (Frameworks → Google Maps API), Cypress (Frameworks → Cypress), jQuery (Frameworks → jQuery), Detekt (Frameworks → Detekt), Beautiful Soup (Frameworks → Beautiful Soup), Grafana (Frameworks → Grafana), Prometheus (Frameworks → Prometheus), Statistics (Data Science → Statistics), Empirical Research (Data Science → empirical research), Econometrics (Data Science → econometrics), Time-Series (Data Science → Time-Series), Forecasting (Data Science → Forecasting), Data Munging (Data Science → data munging), Data Analysis (Data Science → Data Analysis), Modeling (Data Science → Modeling), Visualization (Data Science → visualization), Plotting (presentation → plotting), Geovisualization (Data Science → geovisualization), Machine Learning (Data Science → machine learning), Supervised Learning (Data Science → supervised learning), Dimensionality Reduction (Data Science → dimensionality reduction), Deep Learning (Data Science → deep learning), Numerical Optimization (Data Science → numerical optimization), Technical Specifications (Other → technical specifications), CI/CD (Dev-Ops → CI/CD), Github Actions (Dev-Ops → Github Actions), Gitlab CI (Dev-Ops → Gitlab CI), Docker (Dev-Ops → Docker), semantic-release (Dev-Ops → semantic-release), Networking (Dev-Ops → networking), Microservices (Dev-Ops → microservices), Application Monitoring (Dev-Ops → application monitoring).
+  - A whole category on the redesign, not a skill (3): Frameworks, Data Science, Dev-Ops.
+- **In the redesign's Programming but nowhere under the live Programming (0):** none.
+- **Same option, different spelling or case (13):** Automated Testing → Automated testing, Automation → automation, Back-End Development → Back-end Development, Browser Automation → Browser automation, Documentation → documentation, Front-End Development → Front-end Development, Migrations → migrations, Performance Optimization → performance optimization, Remote Development → Remote development, Software Architecture → software architecture, Software Development → software development, Templating → templating, Web-Scraping → Web-scraping.
+
+</details>
+
+<details><summary><strong>Data Science</strong>: live 58 rows (28 distinct names, 27 directly under it, up to 3 levels deep); redesign 15 skills</summary>
+
+- **Live, directly under Data Science, in its order:** Statistics, Data Munging, Data Analysis, Empirical Research, pandas, Modeling, Visualization, Econometrics, NumPy, SymPy, Jupyter, Matplotlib, GeoPandas, Time-Series, Forecasting, Machine Learning, Geovisualization, Supervised Learning, Dimensionality Reduction, SciPy, scikit-learn, HoloViews, Google Charts, Plotly, Google Maps API, Numerical Optimization, Deep Learning.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** Data Analysis, data munging, deep learning, dimensionality reduction, econometrics, empirical research, Forecasting, geovisualization, machine learning, Modeling, numerical optimization, Statistics, supervised learning, Time-Series, visualization.
+- **Default:** the live menu opens with nothing chosen; the redesign selects Data Analysis when Data Science is chosen.
+- **Under Data Science on the live site but not in the redesign's Data Science (13):** 
+  - In a different redesign category (13): pandas (Frameworks → pandas), NumPy (Frameworks → NumPy), GeoPandas (Frameworks → GeoPandas), SymPy (Frameworks → SymPy), SciPy (Frameworks → SciPy), scikit-learn (Frameworks → scikit-learn), Plotting (presentation → plotting), Matplotlib (Frameworks → Matplotlib), HoloViews (Frameworks → HoloViews), Google Charts (Frameworks → Google Charts), Plotly (Frameworks → Plotly), Google Maps API (Frameworks → Google Maps API), Jupyter (Frameworks → Jupyter).
+- **In the redesign's Data Science but nowhere under the live Data Science (0):** none.
+- **Same option, different spelling or case (10):** Data Munging → data munging, Deep Learning → deep learning, Dimensionality Reduction → dimensionality reduction, Econometrics → econometrics, Empirical Research → empirical research, Geovisualization → geovisualization, Machine Learning → machine learning, Numerical Optimization → numerical optimization, Supervised Learning → supervised learning, Visualization → visualization.
+
+</details>
+
+<details><summary><strong>Frameworks</strong>: live 66 rows (66 distinct names, 66 directly under it, up to 1 levels deep); redesign 64 skills</summary>
+
+- **Live, directly under Frameworks, in its order:** pandas, Flask, SQLAlchemy, pydantic, FastAPI, Redis, PostgreSQL, Angular, React, React Native, NextJS, Monorepo Tooling, Jest, NumPy, SymPy, Jupyter, Matplotlib, GeoPandas, GraphQL, Celery, Airflow, Requests, Selenium, Playwright, lxml, Panel, Streamlit, Sphinx, Jinja2, pytest, xlwings, Compodoc, Vercel, Storybook, Svelte, Webpack, vitest, ESLint, Sass, Bootstrap, SciPy, scikit-learn, HoloViews, Google Charts, Plotly, Google Maps API, @graphql-codegen, DGS, Uvicorn, Cypress, Pelican, fire, typer, Vite, Babel, Qt, Material Design, jQuery, Django, Spring Boot, Detekt, Beautiful Soup, Dash, Wagtail, Grafana, Prometheus.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** @graphql-codegen, Airflow, Angular, Babel, Beautiful Soup, Bootstrap, Celery, Compodoc, Cypress, Dash, Detekt, DGS, Django, ESLint, FastAPI, fire, Flask, GeoPandas, Google Charts, Google Maps API, Grafana, GraphQL, HoloViews, Jest, Jinja2, jQuery, Jupyter, lxml, Material Design, Matplotlib, NextJS, NumPy, pandas, Panel, Pelican, Playwright, Plotly, PostgreSQL, Prometheus, pydantic, pytest, Qt, React, React Native, Redis, Requests, Sass, scikit-learn, SciPy, Selenium, Sphinx, Spring Boot, SQLAlchemy, Storybook, Streamlit, Svelte, SymPy, typer, Uvicorn, Vite, vitest, Wagtail, Webpack, xlwings.
+- **Default:** the live menu opens with nothing chosen; the redesign selects @graphql-codegen when Frameworks is chosen.
+- **Under Frameworks on the live site but not in the redesign's Frameworks (2):** 
+  - In a different redesign category (2): Monorepo Tooling (Dev-Ops → Monorepo Tooling), Vercel (Dev-Ops → Vercel).
+- **In the redesign's Frameworks but nowhere under the live Frameworks (0):** none.
+- **Same option, different spelling or case (0):** none.
+
+</details>
+
+<details><summary><strong>Dev-Ops</strong>: live 67 rows (33 distinct names, 31 directly under it, up to 2 levels deep); redesign 30 skills</summary>
+
+- **Live, directly under Dev-Ops, in its order:** Server Administration, Access Control, CI/CD, Monorepo Tooling, Stripe, Docker, semantic-release, EC2, Github Actions, Networking, Microservices, AWS, Vercel, gRPC/protobuf, RDS, VPC, Route53, S3, ElastiCache, IAM, CloudWatch, ECS, Cognito, API Gateway, CDK, Terraform, Terragrunt, Nginx, Gitlab CI, Application Monitoring, CloudFormation.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** access control, API Gateway, application monitoring, AWS, CDK, CI/CD, CloudFormation, CloudWatch, Cognito, Docker, EC2, ECS, ElastiCache, Github Actions, Gitlab CI, IAM, microservices, Monorepo Tooling, networking, Nginx, RDS, Route53, S3, semantic-release, server administration, Stripe, Terraform, Terragrunt, Vercel, VPC.
+- **Default:** the live menu opens with nothing chosen; the redesign selects access control when Dev-Ops is chosen.
+- **Under Dev-Ops on the live site but not in the redesign's Dev-Ops (3):** 
+  - In a different redesign category (3): gRPC/protobuf (Programming → gRPC/protobuf), Grafana (Frameworks → Grafana), Prometheus (Frameworks → Prometheus).
+- **In the redesign's Dev-Ops but nowhere under the live Dev-Ops (0):** none.
+- **Same option, different spelling or case (5):** Access Control → access control, Application Monitoring → application monitoring, Microservices → microservices, Networking → networking, Server Administration → server administration.
+
+</details>
+
+<details><summary><strong>Presentation</strong>: live 35 rows (22 distinct names, 9 directly under it, up to 3 levels deep); redesign 6 skills</summary>
+
+- **Live, directly under Presentation, in its order:** Templating, CSS, Typesetting, Writing, Documentation, Visualization, Plotting, LaTeX, HTML.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** CSS, HTML, LaTeX, plotting, Typesetting, Writing.
+- **Default:** the live menu opens with nothing chosen; the redesign selects CSS when presentation is chosen.
+- **Under Presentation on the live site but not in the redesign's presentation (16):** 
+  - In a different redesign category (16): Templating (Programming → templating), Jinja2 (Frameworks → Jinja2), Sass (Frameworks → Sass), Bootstrap (Frameworks → Bootstrap), Material Design (Frameworks → Material Design), Documentation (Programming → documentation), Sphinx (Frameworks → Sphinx), Technical Specifications (Other → technical specifications), Visualization (Data Science → visualization), Matplotlib (Frameworks → Matplotlib), HoloViews (Frameworks → HoloViews), Google Charts (Frameworks → Google Charts), Plotly (Frameworks → Plotly), Google Maps API (Frameworks → Google Maps API), Geovisualization (Data Science → geovisualization), GeoPandas (Frameworks → GeoPandas).
+- **In the redesign's presentation but nowhere under the live Presentation (0):** none.
+- **Same option, different spelling or case (1):** Plotting → plotting.
+
+</details>
+
+<details><summary><strong>Other</strong>: live 16 rows (13 distinct names, 12 directly under it, up to 2 levels deep); redesign 24 skills</summary>
+
+- **Live, directly under Other, in its order:** Excel, Linux, Windows, JIRA, Technical Specifications, Project Management, Release Management, Operating Systems, Computer Hardware, Mac, Quality Assurance, Bloomberg Terminal.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** attention to detail, Bloomberg terminal, Collaboration, Communication, computer hardware, critical thinking, Entrepreneurship, Excel, JIRA, leadership, Linux, Mac, multitasking, operating systems, organization, Product Management, project management, Quality assurance, release management, Research, teaching, technical specifications, Windows, work ethic.
+- **Default:** the live menu opens with nothing chosen; the redesign selects attention to detail when Other is chosen.
+- **Under Other on the live site but not in the redesign's Other (1):** 
+  - In a different redesign category (1): xlwings (Frameworks → xlwings).
+- **In the redesign's Other but nowhere under the live Other (12):** attention to detail (**not on the live site at all**), Collaboration (**not on the live site at all**), Communication (**not on the live site at all**), critical thinking (**not on the live site at all**), Entrepreneurship (**not on the live site at all**), leadership (**not on the live site at all**), multitasking (**not on the live site at all**), organization (**not on the live site at all**), Product Management (**not on the live site at all**), Research (**not on the live site at all**), teaching (**not on the live site at all**), work ethic (**not on the live site at all**).
+- **Same option, different spelling or case (7):** Bloomberg Terminal → Bloomberg terminal, Computer Hardware → computer hardware, Operating Systems → operating systems, Project Management → project management, Quality Assurance → Quality assurance, Release Management → release management, Technical Specifications → technical specifications.
+
+</details>
+
+<details><summary><strong>IoT</strong>: live 4 rows (4 distinct names, 4 directly under it, up to 1 levels deep); redesign 4 skills</summary>
+
+- **Live, directly under IoT, in its order:** Circuit Python, Embedded Devices, Sensors, Smart Home Automation.
+- **Redesign Skill select, in its order (alphabetical, ignoring case):** Circuit Python, embedded devices, sensors, smart home automation.
+- **Default:** the live menu opens with nothing chosen; the redesign selects Circuit Python when IoT is chosen.
+- **Under IoT on the live site but not in the redesign's IoT (0):** none.
+- **In the redesign's IoT but nowhere under the live IoT (0):** none.
+- **Same option, different spelling or case (3):** Embedded Devices → embedded devices, Sensors → sensors, Smart Home Automation → smart home automation.
+
+</details>
+
+Overall:
+
+- **No live option is missing from the redesign**; 12 redesign skills are new.
+- **Many live options sit under a different category on the redesign.**
+  Examples are the 114 names reachable under the live Programming that the
+  redesign files under other categories, and Templating, which the redesign
+  files under Programming rather than Presentation.
+- **Many differ only in case** ("Migrations" and "migrations", "Web-Scraping"
+  and "Web-scraping").
+- **Ordering:** the live menus keep their own order (Programming's begins
+  Software Development, Back-End Development, Frameworks). The redesign sorts
+  each Skill list alphabetically.
+- **Defaults:** the live dropdown view opens with nothing chosen. The redesign
+  opens on Frameworks and @graphql-codegen, and each category opens on its
+  alphabetically first skill.
+
+### Every option, checked: does choosing it update the view?
+
+Each option was chosen by script on each site, and the script checked what
+changed.
+
+| Check | Live site | Redesign |
+|---|---|---|
+| **Dropdown options** | All 141 branch rows open their own menu, with every child row shown. The other 1,121 rows are end points: the row already shows its bar and hours, and a click has nothing further to open. | All 199 options (7 categories and every skill in each) update the facts box to the chosen skill: 0 failures. |
+| **Chart categories, by pointer click on the segment** | All 7 zoom in, and a click on the centre zooms back out. | **None of the 7 zoom.** A click on any category segment leaves the chart unchanged. |
+| **Chart categories, by the redesign's buttons** | (no such buttons) | All 7 "Explore … category" buttons zoom in, and "Zoom out" returns. |
+| **A dropdown choice carried over to the chart** | No: after opening any category in the dropdown view, View Chart shows the full chart. | No: after choosing any category, View Chart shows the full chart. |
+
+- **The one option kind that fails to update the view** is the redesign's chart
+  segments: none of the 7 category segments responds to a click.
+- **Live end-point rows, under a real pointer:**
+  - In the sample below, each real click on an end point (Migrations, MATLAB)
+    closed every menu, returning the panel to rest.
+  - Each real click on a branch (Asynchronous Programming, Documentation,
+    Web-Scraping) opened that row's own menu, and the script confirmed the
+    pointer was over that row when it pressed.
+  - A scripted click cannot stand in for this: it left the parent menus open
+    where a real click closes them.
+  - The live page scrolls smoothly, so a click made while it is still scrolling
+    lands on a different row. Every sample click here waited for scrolling to
+    stop.
+
+### A representative sample of options, on both sites (desktop)
+
+The images below sample Programming, the largest category, at the first, middle
+and last option of each site's list, with the same skill shown on the other
+site. On the live site the pointer rests on the row inside the open Programming
+menu. On the redesign the skill was chosen in the Skill select by a real click
+and the arrow keys.
+
+| Sample | Live site | Redesign |
+|---|---|---|
+| **Live middle (27th of 53): Documentation** (live row 27 of 53; a branch; Est. Hours: 538, First used: 10 years ago) | ![Live, pointer on Documentation in the open Programming menu](skills-sample-live-programming-documentation.webp) | ![Redesign, documentation chosen](skills-re-programming-documentation.webp) documentation · Advanced · Est. Hours: 520 · First used: 10 years ago |
+| **Live last (53rd of 53): MATLAB** (live row 53 of 53; an end point; Est. Hours: 20, First used: 14 years ago) | ![Live, pointer on MATLAB in the open Programming menu](skills-sample-live-programming-matlab.webp) | ![Redesign, MATLAB chosen](skills-re-programming-matlab.webp) MATLAB · Novice · Est. Hours: 20 · First used: 13 years ago |
+| **Redesign first and default (1st of 49): Asynchronous Programming** (live row 19 of 53; a branch; Est. Hours: 1,768, First used: 10 years ago) | ![Live, pointer on Asynchronous Programming in the open Programming menu](skills-sample-live-programming-asynchronous-programming.webp) | ![Redesign, Asynchronous Programming chosen](skills-re-programming-asynchronous-programming.webp) Asynchronous Programming · Advanced · Est. Hours: 1,677 · First used: 9 years ago |
+| **Redesign middle (25th of 49): Migrations** (live row 5 of 53; an end point; Est. Hours: 269, First used: 10 years ago) | ![Live, pointer on Migrations in the open Programming menu](skills-sample-live-programming-migrations.webp) | ![Redesign, migrations chosen](skills-re-programming-migrations.webp) migrations · High Aptitude · Est. Hours: 260 · First used: 10 years ago |
+| **Redesign last (49th of 49): Web-Scraping** (live row 26 of 53; a branch; Est. Hours: 590, First used: 11 years ago) | ![Live, pointer on Web-Scraping in the open Programming menu](skills-sample-live-programming-web-scraping.webp) | ![Redesign, Web-scraping chosen](skills-re-programming-web-scraping.webp) Web-scraping · Advanced · Est. Hours: 572 · First used: 11 years ago |
+
+- **Software Development** (the live list's first option) is shown in "The
+  nested level" below.
+- **On the live site,** Asynchronous Programming, Documentation and Web-Scraping
+  are branches, and a click opens a further menu under each. Migrations and
+  MATLAB are end points, and a click closes the menus.
+- **On the redesign,** every one of them is a single entry with four facts.
+
+The chart's drill-down is sampled at the last category, IoT, as well as at
+Programming above:
+
+| Live site: click on the IoT segment | Redesign: the "Explore IoT category" button |
+|---|---|
+| ![Live, zoomed into IoT: four labelled segments](skills-sample-live-drill-iot.webp) | ![Redesign, zoomed into IoT: four unlabelled segments](skills-sample-redesign-drill-iot.webp) |
+
+- **Live site:** IoT fills the centre, and its four skills are labelled
+  segments sized by their hours.
+- **Redesign:** IoT fills the centre, and its four skills are equal, unlabelled
+  quarters.
+
+### Choosing in the dropdowns on a phone
+
+The redesign's selects open the browser's own option list, which is drawn
+outside the page. These images come from the same headed-screen method as the
+native tooltip: a headed Chromium on Xvfb, with the page in phone emulation
+(375×812, touch).
+
+- **Opening:** each select was opened with a touch tap.
+- **Choosing Programming:** with a real X pointer click on it in the open list.
+- **Choosing the skill:** with real Down-arrow presses and Enter in the open
+  list.
+
+Headed desktop Chromium draws its own list, not the picker sheet or wheel a
+phone's operating system shows. The list is real, but a phone would show it in
+its own style.
+
+| | Live site (375×812, touch) | Redesign (375×812, headed screen capture) |
+|---|---|---|
+| **At rest** | ![Live, phone, dropdown view at rest](skills-dropdowns-rest-live-phone-1.webp) | ![Redesign, phone, dropdown view at rest](skills-phone-select-redesign-rest.webp) |
+| **Tap Programming / tap the Category select** | ![Live, phone, Programming's menu open](skills-phone-select-live-programming-open.webp) | ![Redesign, phone, the Category list open](skills-phone-select-redesign-category-open.webp) |
+| **Programming chosen** | (the same open menu) | ![Redesign, phone, Programming chosen](skills-phone-select-redesign-category-chosen.webp) |
+| **Tap Software Development / tap the Skill select** | ![Live, phone, Software Development's nested menu open](skills-phone-select-live-software-development-open.webp) | ![Redesign, phone, the Skill list open](skills-phone-select-redesign-skill-open.webp) |
+| **Software Development highlighted / chosen** | (its nested menu, above) | ![Redesign, phone, software development highlighted in the list](skills-phone-select-redesign-skill-highlighted.webp) ![Redesign, phone, software development chosen](skills-phone-select-redesign-skill-chosen.webp) |
+
+- **Live site:** each tap opens the next level in place inside the page, and
+  every row shows its bar and hours.
+- **Redesign:**
+  - Each tap opens a list over the page. The Skill list runs past the bottom of
+    the screen, with 49 entries and its own scroll bar.
+  - The black area below the page in the open-list images is outside the
+    browser window, which the list overhangs.
+  - After a choice, the box under the selects shows that one skill's facts.
 
 ### The info marker (desktop, dropdown view)
 
@@ -555,8 +787,9 @@ Each is something one site does that the other does not. They are listed for
 choosing, not ranked.
 
 1. **Click a segment to zoom in.** On the live site, clicking or tapping a
-   category segment zooms the chart into it; on the redesign it does nothing,
-   although the redesign's own description says to click inner categories.
+   category segment zooms the chart into it. On the redesign it does nothing for
+   any of the 7 categories (each was checked), although the redesign's own
+   description says to click inner categories.
 2. **Click the centre to zoom out.** On the live site, clicking the centre zooms
    back out; on the redesign only the "Zoom out" button does, although its line
    says to activate the centre.
@@ -569,9 +802,10 @@ choosing, not ranked.
    segments such as Python at the chart's bottom.
 6. **Facts on a phone tap.** The redesign shows nothing when a segment is
    tapped; the live site at least zooms in.
-7. **Nested levels.** The live tree has groups inside categories (Programming →
-   Software Development → Back-End Development); the redesign flattens each
-   category into one alphabetical list.
+7. **Nested levels.** The live tree has groups inside categories, up to six
+   levels and 1,262 rows (Programming → Software Development → Back-End
+   Development → …). The redesign flattens each category into one alphabetical
+   list of 192 skills in all.
 8. **Level bars in the dropdown view.** Every live row has a level bar and an
    hours line; the redesign's dropdown view has no bars, although its info
    marker still refers to "the bars".
@@ -582,7 +816,15 @@ choosing, not ranked.
     hover on/off toggle; the redesign has neither.
 11. **Styled info tooltip.** The live info marker shows a styled, two-paragraph
     tooltip; the redesign's is the browser's own one-line tooltip.
-12. **Category order and names in the dropdowns.** The live dropdown view lists
+12. **Where options are filed.** Many live options sit under a different
+    category on the redesign (for example Templating, under Presentation on
+    the live site and under Programming on the redesign). The section "Every
+    dropdown option, compared as text" lists each one.
+13. **Spelling and case of option names.** Dozens of options differ only in
+    case ("Migrations" and "migrations"), and the redesign adds 12 skills in
+    Other (attention to detail, Collaboration, Communication and others) that
+    the live site does not list.
+14. **Category order and names in the dropdowns.** The live dropdown view lists
     Programming, Data Science, Frameworks, Dev-Ops, Presentation, Other, IoT,
     and capitalises every name; the redesign's Category select uses the chart's
     order (Frameworks first) and writes "presentation" in lower case.
@@ -590,9 +832,9 @@ choosing, not ranked.
 These keyboard differences run the other way: the redesign does them and the
 live site does not.
 
-13. **Live keyboard reach.** The redesign's "Explore … category" buttons let a
+15. **Live keyboard reach.** The redesign's "Explore … category" buttons let a
     keyboard user zoom and read a category's facts; on the live site no segment
     takes focus.
-14. **Live focus visibility.** The redesign shows a focus ring on its buttons
+16. **Live focus visibility.** The redesign shows a focus ring on its buttons
     and selects; the live dropdown rows show focus only by a small white arrow,
     and the live chart's Tab stop lands on a hidden toolbar link.
