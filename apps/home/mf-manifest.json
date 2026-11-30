@@ -78,7 +78,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.aa8186eb3ce7acb6.js"
+            "main.72a9709d2480d0b3.js"
           ]
         },
         "css": {
@@ -101,7 +101,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.aa8186eb3ce7acb6.js"
+            "main.72a9709d2480d0b3.js"
           ]
         },
         "css": {
@@ -236,7 +236,7 @@
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.84703d85339efbd3.css"
+            "__federation_expose_Page.12b9a76b9dd9ee5e.css"
           ],
           "async": [
             "805.96a436512a272ef6.css"
