@@ -233,12 +233,18 @@ for (const renderPath of renderPaths)
         await expectDetailsOf(page, senior);
         expect(await contrastViolations(page)).toEqual([]);
         // llmlint: ignore[e2e_uses_accessible_selectors] axe scopes a scan by CSS selector only; this one names the timeline pane, so the host page's other panes are left to their own journeys.
-        const { violations } = await new AxeBuilder({ page })
+        const { violations, passes } = await new AxeBuilder({ page })
           .include(".timeline-pane")
           .analyze();
         expect(
           violations.map(({ id, nodes }) => ({ id, nodes: nodes.length })),
         ).toEqual([]);
+        // The label-in-name rule (WCAG 2.5.3) ran un-suppressed and passed on
+        // every bar, rather than holding only because it never applied.
+        expect(
+          passes.find(({ id }) => id === "label-content-name-mismatch")?.nodes
+            .length,
+        ).toBe(drawnOrder.length);
       });
     });
 
