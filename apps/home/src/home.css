@@ -41,8 +41,8 @@
   width: min(1110px, calc(100vw - 2 * var(--space)));
   border-top: 1px solid var(--rule);
 }
-/* With no band of its own, the section above a full-bleed band keeps the pane
-   gap's breathing room beneath it. */
+/* The section above a full-bleed band ends at its own content: the band's
+   long fade out of the warm grey is that section's breathing room. */
 .home-main > :has(+ [data-bleed="full"]) {
-  padding-bottom: var(--pane-gap);
+  padding-bottom: 0;
 }

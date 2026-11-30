@@ -1,22 +1,50 @@
-/* Design D3: a full-bleed navy band whose only imagery is its own two glows,
-   the two radial-gradient() layers the image-provenance journey admits on this
-   root and nowhere else in the pane. */
+/* Variant F of the contact-fade mock-ups: a full-bleed navy band that fades
+   out of Home's warm grey and back into it. Each fade is an opaque path from
+   the warm grey through a dusky mauve to the navy, eased with smoothstep in
+   OKLab, so nothing see-through mixes with the glows. The two glows, the only
+   radial-gradient() layers the image-provenance journey admits on this root,
+   are sized to the band's solid middle and never reach a fade. */
 .contact-pane {
-  padding: clamp(4.5rem, 10vw, 7rem) var(--space);
+  --fade: clamp(11rem, 24vw, 18rem);
+  --fade-path:
+    var(--warm-grey) 0%,
+    #efe6e7 7.1%,
+    #e7dee1 14.3%,
+    #dcd2d8 21.4%,
+    #cdc2cc 28.6%,
+    #bab0be 35.7%,
+    #a59cad 42.9%,
+    #8d879b 50%,
+    #747388 57.1%,
+    #5c5f76 64.3%,
+    #444e65 71.4%,
+    #303f55 78.6%,
+    #1f344a 85.7%,
+    #142d42 92.9%,
+    var(--navy) 100%;
+
+  padding: calc(var(--fade) + clamp(1.5rem, 4vw, 3rem)) var(--space);
   background-color: var(--navy);
   background-image:
-    /* A fixed radius, so a tall phone-width band does not spread the glow
-       under its eyebrow. */
+    linear-gradient(var(--fade-path)),
+    linear-gradient(to top, var(--fade-path)),
     radial-gradient(
-      circle min(32rem, 70vw) at 12% 18%,
-      var(--blue),
+      ellipse min(30rem, 60vw) 45% at 18% 50%,
+      color-mix(in srgb, var(--blue) 70%, transparent),
       transparent
     ),
     radial-gradient(
-      circle at 85% 85%,
-      color-mix(in srgb, var(--coral) 35%, transparent),
-      transparent 45%
+      ellipse min(26rem, 55vw) 40% at 84% 55%,
+      color-mix(in srgb, var(--coral) 22%, transparent),
+      transparent
     );
+  background-size:
+    100% var(--fade),
+    100% var(--fade),
+    100% calc(100% - 2 * var(--fade)),
+    100% calc(100% - 2 * var(--fade));
+  background-position: top, bottom, center, center;
+  background-repeat: no-repeat;
   color: var(--on-dark-text);
   text-align: center;
 }
