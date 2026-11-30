@@ -87,7 +87,7 @@ body:has(.timeline-pane) {
 .timeline-row {
   display: grid;
   grid-template-columns: var(--org-width) minmax(0, 1fr);
-  min-height: 41px;
+  min-height: 42px;
 }
 .timeline-row:nth-child(even) {
   background: #e6e6e6;
@@ -124,7 +124,7 @@ body:has(.timeline-pane) {
   cursor: pointer;
   display: flex;
   font: inherit;
-  height: 23px;
+  height: 24px;
   margin: 0;
   overflow: hidden;
   padding: 0 0.55rem;
@@ -133,10 +133,10 @@ body:has(.timeline-pane) {
   white-space: nowrap;
 }
 .timeline-period:nth-child(even) {
-  top: 31px;
+  top: 32px;
 }
 .timeline-row:has(.timeline-period:nth-child(even)) {
-  min-height: 63px;
+  min-height: 66px;
 }
 /* The selected bar is ringed, and a bar with keyboard focus is outlined
    clear of that ring, so each can be told from the other. */
@@ -179,7 +179,7 @@ body:has(.timeline-pane) {
 .timeline-period[data-side] .timeline-label-right,
 .timeline-period[data-side] .timeline-label-left {
   color: var(--ink);
-  line-height: 23px;
+  line-height: 24px;
   position: absolute;
   top: 0;
   visibility: visible;

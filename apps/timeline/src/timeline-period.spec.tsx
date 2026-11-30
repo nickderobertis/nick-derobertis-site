@@ -122,7 +122,7 @@ test("sets the label its placement chose beside the bar, in its lane", () => {
 
   expect(period).toHaveAttribute("data-text", "short");
   expect(period).toHaveAttribute("data-side", "left");
-  expect(period.style.top).toBe("54px");
+  expect(period.style.top).toBe("56px");
   // The abbreviation it shows leads its name, which still carries the record.
   expect(period).toHaveAccessibleName(
     "Senior Eng: Senior Software Engineer at Carbon Health Technologies, 2021-04-12 to 2022-08-31",

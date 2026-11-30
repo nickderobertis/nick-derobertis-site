@@ -58,7 +58,7 @@ test("places every label once the chart is laid out, and again as it resizes", a
     expect(period).toHaveAttribute("data-text", "full");
     expect(period).toHaveAttribute("data-side", "inside");
   }
-  expect(bars().map((period) => period.style.top)).toContain("31px");
+  expect(bars().map((period) => period.style.top)).toContain("32px");
 
   await act(async () => {
     for (const resized of layout.observed) resized();

@@ -20,8 +20,11 @@ type PeriodStyle = CSSProperties & Record<`--${string}`, string | undefined>;
  */
 /** The distance from a row's top to its first lane. */
 export const LANE_TOP = 8;
-/** A lane's height, which is a bar's height and the line its label sets on. */
-export const LANE_HEIGHT = 23;
+/**
+ * A lane's height, which is a bar's height and the line its label sets on.
+ * Lanes touch, so each bar must itself be the 24px a target needs (WCAG 2.5.8).
+ */
+export const LANE_HEIGHT = 24;
 /** How much taller a row is than its lanes: LANE_TOP above, the rest below. */
 export const ROW_CLEARANCE = 18;
 

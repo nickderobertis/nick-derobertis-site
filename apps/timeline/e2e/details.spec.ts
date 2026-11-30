@@ -282,6 +282,23 @@ for (const renderPath of renderPaths)
           passes.find(({ id }) => id === "label-content-name-mismatch")?.nodes
             .length,
         ).toBe(drawnOrder.length);
+        // Each bar is a pointer target, and lanes touch, so each must be the
+        // 24px WCAG 2.5.8 asks of a target. axe leaves that rule off unless it
+        // is asked for, so it is run by name.
+        // llmlint: ignore[e2e_uses_accessible_selectors] axe scopes a scan by CSS selector only, as above.
+        const targets = await new AxeBuilder({ page })
+          .include(".timeline-pane")
+          .withRules(["target-size"])
+          .analyze();
+        expect(
+          targets.violations.map(({ id, nodes }) => ({
+            id,
+            nodes: nodes.map(({ target }) => target.join(" ")),
+          })),
+        ).toEqual([]);
+        expect(
+          targets.passes.find(({ id }) => id === "target-size")?.nodes.length,
+        ).toBeGreaterThanOrEqual(drawnOrder.length);
       });
     });
 

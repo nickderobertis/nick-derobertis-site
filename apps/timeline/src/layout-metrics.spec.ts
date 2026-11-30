@@ -36,6 +36,11 @@ describe("timeline.css restates the chart's layout metrics", () => {
     [".timeline-period:nth-child(even)", "top", `${LANE_TOP + LANE_HEIGHT}px`],
     [".timeline-row", "min-height", `${ROW_CLEARANCE + LANE_HEIGHT}px`],
     [
+      ".timeline-row:has(.timeline-period:nth-child(even))",
+      "min-height",
+      `${ROW_CLEARANCE + 2 * LANE_HEIGHT}px`,
+    ],
+    [
       ".timeline-period[data-side] .timeline-label-right, .timeline-period[data-side] .timeline-label-left",
       "line-height",
       `${LANE_HEIGHT}px`,
