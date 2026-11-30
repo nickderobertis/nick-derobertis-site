@@ -1,7 +1,7 @@
 import type { TimelineEntry } from "@site/data-access-timeline";
 import { timelineOrganization } from "@site/data-access-timeline";
 import type { LabelPlacement } from "./label-placement";
-import { LANE_HEIGHT, TimelinePeriod } from "./timeline-period";
+import { LANE_HEIGHT, ROW_CLEARANCE, TimelinePeriod } from "./timeline-period";
 
 /**
  * One organisation's row, carrying every spell served there. The name is
@@ -32,7 +32,11 @@ export function TimelineRow({
   return (
     <div
       className="timeline-row"
-      style={lanes ? { minHeight: `${18 + lanes * LANE_HEIGHT}px` } : undefined}
+      style={
+        lanes
+          ? { minHeight: `${ROW_CLEARANCE + lanes * LANE_HEIGHT}px` }
+          : undefined
+      }
     >
       <span className="timeline-organization">
         <span className="timeline-organization-name timeline-wide">

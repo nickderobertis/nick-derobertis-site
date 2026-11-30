@@ -7,6 +7,13 @@ import {
   timelineLabel,
 } from "@site/data-access-timeline";
 import { contrastViolations } from "@site/e2e-harness";
+import {
+  LABEL_GAP,
+  LABEL_SIDES,
+  LABEL_TEXTS,
+  type LabelSide,
+  type LabelText,
+} from "../src/label-placement";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -22,21 +29,28 @@ const renderPaths: readonly { readonly name: string; readonly url: string }[] =
     { name: "standalone remote", url: "remotes/timeline/" },
   ];
 
-const viewports = [
+interface Viewport {
+  name: string;
+  width: number;
+  height: number;
+  phone: boolean;
+}
+
+const viewports: readonly Viewport[] = [
   { name: "desktop", width: 1280, height: 800, phone: false },
   { name: "phone", width: 375, height: 812, phone: true },
-] as const;
+];
 
 /**
  * The narrower desktop the visual captures are taken at, where a long title on
  * a short bar fits neither inside nor beside it.
  */
-const captureDesktop = {
+const captureDesktop: Viewport = {
   name: "narrow desktop",
   width: 1110,
   height: 900,
   phone: false,
-} as const;
+};
 
 function entryFor(id: string): TimelineEntry {
   const entry = timeline.find((candidate) => candidate.id === id);
@@ -134,6 +148,33 @@ async function openTimeline(page: Page, url: string) {
   await expect(details(page)).toHaveCount(0);
 }
 
+/**
+ * Puts the keyboard on the chart's last filter the way a pointer visitor does,
+ * by clicking it, so Tab goes on from there to the first bar. Clicking it twice
+ * leaves it checked, and so the chart as it was. Clicking the pane's heading
+ * would not do: the composed host's main region takes that focus, and Tab
+ * would then start from the top of the page.
+ */
+async function tabToFilters(page: Page) {
+  const education = page.getByRole("checkbox", { name: "Education" });
+  await education.click();
+  await expect(education).not.toBeChecked();
+  await education.click();
+  await expect(education).toBeChecked();
+  await expect(education).toBeFocused();
+  // The pointer then leaves for the page's corner, clear of the card, so a bar
+  // that Tab scrolls beneath it is not selected by hover instead.
+  await page.mouse.move(0, 0);
+}
+
+/** Tabs from the filters to one bar, through every bar drawn before it. */
+async function tabTo(page: Page, entry: TimelineEntry) {
+  await tabToFilters(page);
+  for (let step = 0; step <= drawnOrder.indexOf(entry); step += 1)
+    await page.keyboard.press("Tab");
+  await expect(bar(page, entry)).toBeFocused();
+}
+
 const senior = entryFor("carbon_health_senior");
 
 for (const renderPath of renderPaths)
@@ -159,11 +200,7 @@ for (const renderPath of renderPaths)
         page,
       }) => {
         await openTimeline(page, renderPath.url);
-        await page.getByRole("checkbox", { name: "Education" }).focus();
-        const at = drawnOrder.indexOf(senior);
-        for (let step = 0; step <= at; step += 1)
-          await page.keyboard.press("Tab");
-        await expect(bar(page, senior)).toBeFocused();
+        await tabTo(page, senior);
         await expectDetailsOf(page, senior);
 
         // Clicking the pane's heading, which takes no focus, leaves the chart.
@@ -178,7 +215,7 @@ for (const renderPath of renderPaths)
         page,
       }) => {
         await openTimeline(page, renderPath.url);
-        await page.getByRole("checkbox", { name: "Education" }).focus();
+        await tabToFilters(page);
         for (const entry of drawnOrder) {
           await page.keyboard.press("Tab");
           const focused = bar(page, entry);
@@ -202,7 +239,7 @@ for (const renderPath of renderPaths)
           page,
         }) => {
           await openTimeline(page, renderPath.url);
-          await bar(page, senior).focus();
+          await tabTo(page, senior);
           await expectDetailsOf(page, senior);
           const other = entryFor("parliament_tutor");
           await bar(page, other).hover();
@@ -270,9 +307,9 @@ interface LabelLayout {
   bar: Rect;
   row: Rect;
   padding: number;
-  shown: { which: "full" | "short"; text: string; box: Rect; clipped: boolean };
-  widths: { full: number; short: number };
-  texts: { full: string; short: string };
+  shown: { which: string; text: string; box: Rect; clipped: boolean };
+  widths: Record<string, number>;
+  texts: Record<string, string>;
 }
 
 /**
@@ -297,55 +334,65 @@ async function labelLayout(period: Locator): Promise<LabelLayout> {
       (label) => getComputedStyle(label).visibility === "visible",
     );
     if (!shown) throw new Error("the bar shows no label");
+    const row = element.parentElement;
+    if (!row) throw new Error("the bar sits in no row");
     const style = getComputedStyle(element);
-    const title = (which: string) =>
-      labels.find((label) => label.dataset.label === which) as HTMLElement;
+    const widths: Record<string, number> = {};
+    const texts: Record<string, string> = {};
+    for (const label of labels) {
+      const which = label.dataset.label ?? "";
+      widths[which] = label.getBoundingClientRect().width;
+      texts[which] = label.textContent ?? "";
+    }
     return {
       name: element.getAttribute("aria-label") ?? "",
       bar: rect(element),
-      row: rect(element.parentElement as HTMLElement),
+      row: rect(row),
       padding:
         Number.parseFloat(style.paddingLeft) +
         Number.parseFloat(style.paddingRight),
       shown: {
-        which: shown.dataset.label as "full" | "short",
+        which: shown.dataset.label ?? "",
         text: shown.textContent ?? "",
         box: rect(shown),
         clipped:
           shown.scrollWidth > shown.clientWidth + 1 ||
           getComputedStyle(shown).textOverflow === "ellipsis",
       },
-      widths: {
-        full: title("full").getBoundingClientRect().width,
-        short: title("short").getBoundingClientRect().width,
-      },
-      texts: {
-        full: title("full").textContent ?? "",
-        short: title("short").textContent ?? "",
-      },
+      widths,
+      texts,
     };
   });
   // llmlint: ignore-end[tests_mirror_real_usage, e2e_uses_accessible_selectors]
 }
 
-/** The gap timeline.css sets between a bar and a label beside it. */
-const GAP = 6;
 // Sub-pixel rounding between a box and the boxes it is compared with.
 const SLACK = 0.5;
 
-type Placement = `${"full" | "short"} ${"inside" | "right" | "left"}`;
+/**
+ * Every place a label may take, named as "full inside" or "short right", in
+ * the priority the chart tries them.
+ */
+const order: readonly {
+  placement: string;
+  text: LabelText;
+  side: LabelSide;
+}[] = LABEL_TEXTS.flatMap((text) =>
+  LABEL_SIDES.map((side) => ({ placement: `${text} ${side}`, text, side })),
+);
 
-function fits(layout: LabelLayout, placement: Placement): boolean {
-  const [which, side] = placement.split(" ") as ["full" | "short", string];
-  const width = layout.widths[which];
+/** Whether a title set in one place stays whole within its bar or its row. */
+function fits(layout: LabelLayout, text: LabelText, side: LabelSide): boolean {
+  const width = layout.widths[text] ?? Number.POSITIVE_INFINITY;
   if (side === "inside")
     return width + layout.padding <= layout.bar.right - layout.bar.left + SLACK;
   if (side === "right")
-    return layout.bar.right + GAP + width <= layout.row.right + SLACK;
-  return layout.bar.left - GAP - width >= layout.row.left - SLACK;
+    return layout.bar.right + LABEL_GAP + width <= layout.row.right + SLACK;
+  return layout.bar.left - LABEL_GAP - width >= layout.row.left - SLACK;
 }
 
-function placementOf(layout: LabelLayout): Placement {
+/** Where the label a visitor sees is drawn: inside the bar, or to one side. */
+function placementOf(layout: LabelLayout): string {
   const { box, which } = layout.shown;
   if (box.left >= layout.bar.right - SLACK) return `${which} right`;
   if (box.right <= layout.bar.left + SLACK) return `${which} left`;
@@ -368,29 +415,25 @@ for (const renderPath of renderPaths)
     }) => {
       await page.setViewportSize(viewport);
       await openTimeline(page, renderPath.url);
-      await page.evaluate(() => document.fonts.ready);
       const chart = page.getByRole("region", {
         name: "Education and employment by year",
       });
-      const order: Placement[] = [
-        "full inside",
-        "full right",
-        "full left",
-        "short inside",
-        "short right",
-        "short left",
-      ];
-      // The labels are placed once the chart has measured them, so read until
-      // every one has settled where the priority puts it.
+      // The labels are placed once the chart has measured them, and again once
+      // its web font has loaded, so read until every one has settled where the
+      // priority puts it.
       const firstFit = (layout: LabelLayout) =>
-        order.find((placement) => fits(layout, placement));
-      let layouts: LabelLayout[] = [];
+        order.find(({ text, side }) => fits(layout, text, side))?.placement;
+      let measured: { entry: TimelineEntry; layout: LabelLayout }[] = [];
       await expect
         .poll(async () => {
-          layouts = await Promise.all(
-            drawnOrder.map((entry) => labelLayout(bar(page, entry))),
+          measured = await Promise.all(
+            drawnOrder.map(async (entry) => ({
+              entry,
+              layout: await labelLayout(bar(page, entry)),
+            })),
           );
-          return layouts
+          return measured
+            .map(({ layout }) => layout)
             .filter((layout) => placementOf(layout) !== firstFit(layout))
             .map(
               (layout) =>
@@ -400,10 +443,13 @@ for (const renderPath of renderPaths)
         .toEqual([]);
       const chartBox = await chart.boundingBox();
       if (!chartBox) throw new Error("the chart is not laid out");
-      const placements = layouts.map(placementOf);
-      for (const [at, layout] of layouts.entries()) {
-        const placement = placements[at] as Placement;
-        expect(order, layout.name).toContain(placement);
+      const placements = measured.map(({ layout }) => placementOf(layout));
+      for (const [at, { entry, layout }] of measured.entries()) {
+        const placement = placementOf(layout);
+        expect(
+          order.map((candidate) => candidate.placement),
+          layout.name,
+        ).toContain(placement);
         expect(firstFit(layout), layout.name).toBe(placement);
         expect(layout.shown.text, layout.name).toBe(
           layout.texts[layout.shown.which],
@@ -412,9 +458,7 @@ for (const renderPath of renderPaths)
         // A speech-input user names the bar by the label it shows, so its name
         // contains that label as well as the whole record (WCAG 2.5.3).
         expect(layout.name).toContain(layout.shown.text);
-        expect(
-          layout.name.endsWith(barName(drawnOrder[at] as TimelineEntry)),
-        ).toBe(true);
+        expect(layout.name.endsWith(barName(entry))).toBe(true);
         const { box } = layout.shown;
         if (placement.endsWith("inside")) {
           expect(box.left, layout.name).toBeGreaterThanOrEqual(
@@ -434,7 +478,7 @@ for (const renderPath of renderPaths)
           chartBox.x + chartBox.width + SLACK,
         );
         // A label set beside its bar crosses no other bar and no other label.
-        for (const [other, neighbour] of layouts.entries())
+        for (const [other, { layout: neighbour }] of measured.entries())
           if (other !== at) {
             expect(
               overlaps(box, neighbour.bar),

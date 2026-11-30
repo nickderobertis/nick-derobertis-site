@@ -1,7 +1,18 @@
-/** Which of a role's two labels a bar shows: its full title or its short one. */
-export type LabelText = "full" | "short";
-/** Where a bar's label sits: inside the bar, or beside it on either side. */
-export type LabelSide = "inside" | "right" | "left";
+/**
+ * A role's two labels, in the order a bar tries them: its full title, then its
+ * short one. The type is read off this list, so the two cannot drift apart;
+ * `as const` keeps each entry its literal so there is a type to read.
+ */
+export const LABEL_TEXTS = ["full", "short"] as const;
+/** Which of a role's two labels a bar shows. */
+export type LabelText = (typeof LABEL_TEXTS)[number];
+/**
+ * Where a bar's label may sit, in the order it is tried: inside the bar, then
+ * beside it to its right, then to its left. Literal for the same reason.
+ */
+export const LABEL_SIDES = ["inside", "right", "left"] as const;
+/** Where a bar's label sits. */
+export type LabelSide = (typeof LABEL_SIDES)[number];
 
 export interface LabelPlacement {
   text: LabelText;
@@ -28,12 +39,10 @@ export interface RowPlacement {
 
 /**
  * The space between a bar and a label set beside it, and between neighbours in
- * one lane. timeline.css offsets a label beside its bar by the same 6px.
+ * one lane. timeline.css offsets a label beside its bar by the same 6px, which
+ * layout-metrics.spec.ts holds it to.
  */
 export const LABEL_GAP = 6;
-
-const TEXTS: readonly LabelText[] = ["full", "short"];
-const SIDES: readonly LabelSide[] = ["inside", "right", "left"];
 
 /** The span a label and its bar take together, or null where it cannot fit. */
 function footprint(
@@ -71,16 +80,17 @@ export function placeRowLabels(
   bars: readonly BarGeometry[],
   rowWidth: number,
 ): RowPlacement {
-  // Written with indexed loops and no destructuring, which this build target
-  // would compile to sizeable iterator helpers in the pane's chunk.
+  // Written with array callbacks rather than for-of loops or destructuring,
+  // which this build target would compile to sizeable iterator helpers in the
+  // pane's chunk.
   const lanes: Array<Array<readonly [number, number]>> = [];
   const placements: Record<string, LabelPlacement> = {};
   bars.forEach((bar) => {
     let text: LabelText = "short";
     let side: LabelSide = "inside";
     let span: readonly [number, number] = [bar.left, bar.right];
-    TEXTS.some((candidate) =>
-      SIDES.some((where) => {
+    LABEL_TEXTS.some((candidate) =>
+      LABEL_SIDES.some((where) => {
         const fits = footprint(bar, candidate, where, rowWidth);
         if (fits) {
           text = candidate;

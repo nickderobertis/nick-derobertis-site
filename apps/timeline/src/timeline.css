@@ -169,7 +169,9 @@ body:has(.timeline-pane) {
   visibility: visible;
 }
 /* A label beside its bar sits 6px clear of it, in the chart's own ink: the
-   gap label-placement.ts keeps around it. */
+   gap label-placement.ts keeps around it. The bar's height, its lane's offsets
+   and the row's height restate timeline-period.tsx's lane metrics, and
+   layout-metrics.spec.ts holds each of these figures to its source. */
 .timeline-period[data-side="right"],
 .timeline-period[data-side="left"] {
   overflow: visible;

@@ -13,9 +13,17 @@ import { readableFill } from "./readable-fill";
  */
 type PeriodStyle = CSSProperties & Record<`--${string}`, string | undefined>;
 
-/** The distance from a row's top to its first lane, and between lanes. */
-const LANE_TOP = 8;
+/*
+ * The chart's vertical rhythm. timeline.css restates these for the layout it
+ * draws before the labels are measured and for the line a label beside its bar
+ * sets on, and layout-metrics.spec.ts holds every such restatement to them.
+ */
+/** The distance from a row's top to its first lane. */
+export const LANE_TOP = 8;
+/** A lane's height, which is a bar's height and the line its label sets on. */
 export const LANE_HEIGHT = 23;
+/** How much taller a row is than its lanes: LANE_TOP above, the rest below. */
+export const ROW_CLEARANCE = 18;
 
 /**
  * One spell on the chart, placed and sized by its dates. Its accessible name
