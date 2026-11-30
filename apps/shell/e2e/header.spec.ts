@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
-  collectIcons,
   contrastRatio,
   opaqueBackground,
   parseCssColor,
   siteRoutes,
 } from "@site/e2e-harness";
+import sharp from "sharp";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -91,7 +91,6 @@ function headerLinks(page: Page) {
     banner,
     brand: banner.getByRole("link", { name: "Nick DeRobertis", exact: true }),
     nav: banner.getByRole("navigation", { name: "Primary" }).getByRole("link"),
-    contactList: banner.getByRole("list", { name: "Contact" }),
     contacts: banner.getByRole("list", { name: "Contact" }).getByRole("link"),
   };
 }
@@ -128,6 +127,60 @@ async function linkPaint(link: Locator) {
   };
 }
 
+type Rgb = [number, number, number];
+
+/**
+ * What a link paints on screen, as the visitor sees it: each colour of its
+ * screenshot with the number of pixels that carry it, most common first.
+ */
+async function paintedColours(link: Locator) {
+  const { data, info } = await sharp(
+    await link.screenshot({ animations: "disabled" }),
+  )
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const counts = new Map<string, { colour: Rgb; pixels: number }>();
+  for (let at = 0; at < data.length; at += info.channels) {
+    const colour: Rgb = [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0];
+    const key = colour.join();
+    counts.set(key, {
+      colour,
+      pixels: (counts.get(key)?.pixels ?? 0) + 1,
+    });
+  }
+  return {
+    pixels: info.width * info.height,
+    colours: [...counts.values()].sort((a, b) => b.pixels - a.pixels),
+  };
+}
+
+/** Whether `colour` is an antialiased blend of `from` and `to`, within rounding. */
+function blendOf(colour: Rgb, from: Rgb, to: Rgb): boolean {
+  const span = to.map((channel, at) => channel - (from[at] ?? 0));
+  const length = span.reduce((sum, channel) => sum + channel * channel, 0);
+  const t = Math.min(
+    1,
+    Math.max(
+      0,
+      colour.reduce(
+        (sum, channel, at) =>
+          sum + (channel - (from[at] ?? 0)) * (span[at] ?? 0),
+        0,
+      ) / length,
+    ),
+  );
+  return colour.every(
+    (channel, at) =>
+      Math.abs(channel - ((from[at] ?? 0) + t * (span[at] ?? 0))) <= 4,
+  );
+}
+
+const rgb = (css: string): Rgb => {
+  const [r = 0, g = 0, b = 0] = parseCssColor(css);
+  return [r, g, b];
+};
+
 const viewports = [
   { name: "1280px", width: 1280, height: 800 },
   { name: "375px", width: 375, height: 812 },
@@ -139,7 +192,7 @@ for (const viewport of viewports) {
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("", { waitUntil: "networkidle" });
-    const { banner, nav, contactList, contacts } = headerLinks(page);
+    const { banner, nav, contacts } = headerLinks(page);
     await expect(banner).toHaveCSS("background-color", charcoal);
     await expect(banner.getByRole("button")).toHaveCount(0);
     await expect(nav).toHaveCount(routes.length);
@@ -166,19 +219,31 @@ for (const viewport of viewports) {
     await expect(contacts).toHaveCount(3);
     for (const [index, name] of ["Email", "LinkedIn", "GitHub"].entries())
       await expect(contacts.nth(index)).toHaveAccessibleName(name);
-    // llmlint: ignore[tests_mirror_real_usage] The coral glyph is decoration with no role, name or text, so its painted fill and the bar behind it are read from the rendered SVG; the links around it are reached by role and accessible name above.
-    const icons = await collectIcons(page, contactList);
-    expect(icons.map(({ glyph }) => glyph)).toEqual([
-      "envelope",
-      "linkedin",
-      "github",
-    ]);
-    for (const icon of icons) {
-      expect(icon.fill, icon.glyph).toBe(coral);
-      expect(icon.background, icon.glyph).toBe(charcoal);
+    // Each glyph is read off the screen: the bar's charcoal fills the link
+    // around it, the glyph itself is solid coral, and every other pixel is
+    // only the antialiased edge between the two, so the icon a visitor sees
+    // is coral alone on the bar, at 3:1.
+    for (const [index, name] of ["Email", "LinkedIn", "GitHub"].entries()) {
+      const { pixels, colours } = await paintedColours(contacts.nth(index));
+      const [behind] = colours;
+      expect(behind?.colour.join(), `${name} background`).toBe(
+        rgb(charcoal).join(),
+      );
+      const glyph = colours.find(
+        ({ colour }) => colour.join() === rgb(coral).join(),
+      );
+      expect(glyph?.pixels ?? 0, `${name} coral pixels`).toBeGreaterThan(
+        pixels * 0.05,
+      );
+      const stray = colours
+        .filter(({ colour }) => !blendOf(colour, rgb(charcoal), rgb(coral)))
+        .map(({ colour }) => `rgb(${colour.join(", ")})`);
+      expect(stray, `${name} paints only coral on charcoal`).toEqual([]);
+      const painted = (colour: Rgb = [0, 0, 0]) =>
+        parseCssColor(`rgb(${colour.join(", ")})`);
       expect(
-        contrastRatio(parseCssColor(icon.fill), parseCssColor(icon.background)),
-        icon.glyph,
+        contrastRatio(painted(glyph?.colour), painted(behind?.colour)),
+        `${name} contrast`,
       ).toBeGreaterThanOrEqual(3);
     }
   });

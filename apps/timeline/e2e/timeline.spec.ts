@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   contrastRatio,
   expectIcon,
@@ -7,6 +7,7 @@ import {
   parseCssColor,
   white,
 } from "@site/e2e-harness";
+import sharp from "sharp";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -77,6 +78,49 @@ const timelineColors: readonly (readonly [string, string])[] = [
   [timelineRows[12], "rgb(221, 52, 52)"],
   [timelineRows[13], "rgb(221, 52, 52)"],
 ];
+
+/**
+ * What the chart paints to the left of a name, across the name's own height,
+ * as the visitor sees it. A background, a rule or a border is the same colour
+ * all the way down a pixel column; a glyph is not. Each column that changes
+ * colour top to bottom comes back as its x offset from the chart's edge.
+ */
+async function strayMarksBeside(page: Page, chart: Locator, label: Locator) {
+  const image = await chart.screenshot({ animations: "disabled" });
+  const [chartBox, labelBox] = await Promise.all([
+    chart.boundingBox(),
+    label.boundingBox(),
+  ]);
+  expect(chartBox).not.toBeNull();
+  expect(labelBox).not.toBeNull();
+  if (!chartBox || !labelBox) return [];
+  const scale = await page.evaluate(() => window.devicePixelRatio);
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const left = Math.floor((labelBox.x - chartBox.x) * scale) - 1;
+  const top = Math.ceil((labelBox.y - chartBox.y) * scale);
+  const bottom = Math.floor(
+    (labelBox.y + labelBox.height - chartBox.y) * scale,
+  );
+  expect(
+    left,
+    "the name sits inside the chart, clear of its edge",
+  ).toBeGreaterThan(0);
+  const pixel = (x: number, y: number) => {
+    const at = (y * info.width + x) * info.channels;
+    return `${data[at]},${data[at + 1]},${data[at + 2]}`;
+  };
+  const marked: number[] = [];
+  for (let x = 0; x < left; x += 1)
+    for (let y = top + 1; y < bottom; y += 1)
+      if (pixel(x, y) !== pixel(x, top)) {
+        marked.push(x);
+        break;
+      }
+  return marked;
+}
 
 async function openTimeline(page: Page, url: string, state?: string) {
   await page.goto(state ? `${url}?timeline-state=${state}` : url);
@@ -179,6 +223,10 @@ for (const renderPath of renderPaths) {
           .getByText(name, { exact: true })
           .filter({ visible: true });
         await expect(label).toHaveCount(1);
+        expect(
+          await strayMarksBeside(page, chart, label),
+          `${name} has nothing drawn beside it`,
+        ).toEqual([]);
         // llmlint: ignore[tests_mirror_real_usage] The label is located by its text. Clipping is layout: only the label's scroll and client widths, its text-overflow and the label column's box show whether a name is cut short or shares its column.
         const fit = await label.evaluate((element) => {
           const own = element.getBoundingClientRect();
@@ -190,8 +238,6 @@ for (const renderPath of renderPaths) {
             scrollWidth: element.scrollWidth,
             clientWidth: element.clientWidth,
             overflow: getComputedStyle(element).textOverflow,
-            // llmlint: ignore[e2e_uses_accessible_selectors] An organisation icon was an aria-hidden SVG with no role or name, so its absence from the label column can only be read from the column's own markup.
-            glyphs: column.querySelectorAll("svg").length,
             // The name fills the column inside its padding: no slot beside it.
             spare:
               box.width -
@@ -203,7 +249,6 @@ for (const renderPath of renderPaths) {
         });
         expect(fit.scrollWidth, name).toBeLessThanOrEqual(fit.clientWidth);
         expect(fit.overflow).not.toBe("ellipsis");
-        expect(fit.glyphs, name).toBe(0);
         expect(Math.abs(fit.spare), name).toBeLessThan(1);
       }
     });
