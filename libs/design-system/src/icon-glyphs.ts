@@ -8,7 +8,6 @@ import {
 import {
   faBook,
   faBrain,
-  faBuilding,
   faBuildingColumns,
   faBullhorn,
   faChartBar,
@@ -80,9 +79,8 @@ export const iconGlyphs = {
   },
   "fas fa-graduation-cap": { glyph: faGraduationCap },
   "fas fa-chart-bar": { glyph: faChartBar },
-  // The timeline: its filter control and its employment rows.
+  // The timeline's filter control.
   "fas fa-filter": { glyph: faFilter },
-  "far fa-building": { glyph: faBuilding, substitute: regularToSolid },
   // The story page's four headings.
   "far fa-lightbulb": { glyph: faLightbulb, substitute: regularToSolid },
   "fas fa-recycle": { glyph: faRecycle },

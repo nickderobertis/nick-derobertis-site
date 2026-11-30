@@ -4,9 +4,20 @@ export { timeline } from "./data";
 
 export type TimelineEntry = Timeline[number];
 
+/**
+ * One row per organisation, newest first, as the live site orders its chart:
+ * the entries are sorted by start date, most recent first, before grouping, so
+ * each organisation's row takes the position of its most recent entry and its
+ * own entries run newest first. The sort is stable and the dates are ISO
+ * `YYYY-MM-DD` strings, so entries starting on the same day keep the data's
+ * order.
+ */
 export function groupTimelineEntries(entries: Timeline) {
+  const newestFirst = [...entries].sort((a, b) =>
+    b.start.localeCompare(a.start),
+  );
   const groups = new Map<string, TimelineEntry[]>();
-  for (const entry of entries)
+  for (const entry of newestFirst)
     groups.set(entry.organization, [
       ...(groups.get(entry.organization) ?? []),
       entry,

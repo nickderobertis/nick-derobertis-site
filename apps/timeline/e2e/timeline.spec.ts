@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { timeline } from "@site/data-access-timeline";
+import { groupTimelineEntries, timeline } from "@site/data-access-timeline";
 import {
   contrastRatio,
   expectIcon,
@@ -166,7 +166,7 @@ for (const renderPath of renderPaths) {
     { width: 1280, height: 800, short: false },
     { width: 375, height: 812, short: true },
   ])
-    test(`${renderPath.name} clips no organisation beside its icon slot at ${viewport.width}px`, async ({
+    test(`${renderPath.name} clips no organisation and sets no icon beside it at ${viewport.width}px`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -180,36 +180,69 @@ for (const renderPath of renderPaths) {
           .getByText(name, { exact: true })
           .filter({ visible: true });
         await expect(label).toHaveCount(1);
-        // llmlint: ignore[tests_mirror_real_usage] The label is located by its text. Clipping is layout: only the label's scroll and client widths, its text-overflow and the slot's box beside it show whether a name is cut short.
+        // llmlint: ignore[tests_mirror_real_usage] The label is located by its text. Clipping is layout: only the label's scroll and client widths, its text-overflow and the label column's box show whether a name is cut short or shares its column.
         const fit = await label.evaluate((element) => {
-          // llmlint: ignore[e2e_uses_accessible_selectors] The icon slot is aria-hidden decoration with no role or name, so no accessible locator can reach it; a test id would ship test-only markup to every visitor, so it is reached from the element the locator found.
-          const slot = element.parentElement?.firstElementChild;
           const own = element.getBoundingClientRect();
-          const beside = slot?.getBoundingClientRect();
+          // llmlint: ignore[e2e_uses_accessible_selectors] The label column is the name's own parent, with no role or name of its own; it is reached from the element the locator found.
+          const column = element.parentElement as HTMLElement;
+          const style = getComputedStyle(column);
+          const box = column.getBoundingClientRect();
           return {
             scrollWidth: element.scrollWidth,
             clientWidth: element.clientWidth,
             overflow: getComputedStyle(element).textOverflow,
-            slot: beside && {
-              width: beside.width,
-              height: beside.height,
-              ariaHidden: slot?.getAttribute("aria-hidden"),
-              sameRow: beside.top < own.bottom && beside.bottom > own.top,
-              before: beside.right <= own.left,
-            },
+            glyphs: column.querySelectorAll("svg").length,
+            // The name fills the column inside its padding: no slot beside it.
+            spare:
+              box.width -
+              Number.parseFloat(style.paddingLeft) -
+              Number.parseFloat(style.paddingRight) -
+              Number.parseFloat(style.borderRightWidth) -
+              own.width,
           };
         });
         expect(fit.scrollWidth, name).toBeLessThanOrEqual(fit.clientWidth);
         expect(fit.overflow).not.toBe("ellipsis");
-        expect(fit.slot).toEqual({
-          width: 32,
-          height: 32,
-          ariaHidden: "true",
-          sameRow: true,
-          before: true,
-        });
+        expect(fit.glyphs, name).toBe(0);
+        expect(Math.abs(fit.spare), name).toBeLessThan(1);
       }
     });
+
+  test(`${renderPath.name} orders its rows by start date, newest first`, async ({
+    page,
+  }) => {
+    await openTimeline(page, renderPath.url);
+    const chart = page.getByRole("region", {
+      name: "Education and employment by year",
+    });
+    const expected = groupTimelineEntries(timeline).map(
+      ([organization]) => organization,
+    );
+    // The live site's order, so the shared grouping and the page agree.
+    expect(expected).toEqual([
+      "Stealth Mode Startup",
+      "Carbon Health Technologies",
+      "Spendoso, LLC",
+      "Parliament Tutors",
+      "Claimfound, Inc.",
+      "University of Florida",
+      "Virginia Commonwealth University",
+      "CNC Partners",
+      "Eastern Virginia Bankshares",
+      "Federal Reserve Board of Governors",
+    ]);
+    const tops: number[] = [];
+    for (const organization of expected) {
+      const label = chart
+        .getByText(organization, { exact: true })
+        .filter({ visible: true });
+      await expect(label).toHaveCount(1);
+      tops.push((await label.boundingBox())?.y ?? Number.NaN);
+    }
+    expect(tops.every((top, at) => at === 0 || top > (tops[at - 1] ?? 0))).toBe(
+      true,
+    );
+  });
 
   test(`${renderPath.name} filters education`, async ({ page }) => {
     await openTimeline(page, renderPath.url);
@@ -345,7 +378,7 @@ test("standalone remote loads the shared design-system foundation", async ({
 });
 
 for (const renderPath of renderPaths)
-  test(`${renderPath.name} marks education with a graduation cap, employment with a building, and its filter`, async ({
+  test(`${renderPath.name} marks only its filter, with no icon on any row`, async ({
     page,
   }) => {
     await openTimeline(page, renderPath.url);
@@ -356,16 +389,5 @@ for (const renderPath of renderPaths)
       page.getByRole("group", { name: "Filters:" }),
       "filter",
     );
-    const icons = await expectIconsAudited(page, chart);
-    const glyphs = new Set(icons.map(({ glyph }) => glyph));
-    expect(glyphs).toEqual(
-      new Set([
-        ...(timeline.some((entry) => entry.kind === "education")
-          ? ["graduation-cap"]
-          : []),
-        ...(timeline.some((entry) => entry.kind !== "education")
-          ? ["building"]
-          : []),
-      ]),
-    );
+    expect(await expectIconsAudited(page, chart)).toEqual([]);
   });
