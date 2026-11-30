@@ -29,7 +29,8 @@ const mediansSchema = z.record(
   z.string(),
   z.object(Object.fromEntries(presets.map((p) => [p, scoreSet]))),
 );
-const basisSchema = z.object({
+/** lighthouse-floors.json: the headroom and calibrations every floor derives from. */
+export const basisSchema = z.object({
   schemaVersion: z.literal(1),
   rule: z.string().min(1),
   headroom: z.object(

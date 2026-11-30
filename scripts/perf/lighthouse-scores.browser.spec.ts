@@ -78,7 +78,9 @@ describe("lighthouse-scores against the composed site", () => {
     expect(Object.keys(bio?.desktop?.median ?? {}).sort()).toEqual(
       [...categories].sort(),
     );
-    for (const category of categories)
+    for (const category of categories) {
+      // llmlint: ignore[tests_hold_no_nonfunctional_thresholds] A liveness check that Lighthouse really audited /bio, not a performance budget: a run that audited nothing scores 0, which resultsSchema accepts; the floors are judged only by onebudgetspec over budgets.yaml.
       expect(bio?.desktop?.median[category]).toBeGreaterThan(0);
+    }
   }, 200_000);
 });

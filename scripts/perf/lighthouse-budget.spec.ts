@@ -14,7 +14,11 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { childEnvironment, nxVariables } from "./child-environment.mjs";
 import { registeredFloors } from "./lighthouse-floors.mjs";
-import { categories, presets } from "./lighthouse-results.mjs";
+import {
+  categories,
+  presets,
+  scoreDetailSchema,
+} from "./lighthouse-results.mjs";
 import { siteRoutes } from "./lighthouse-routes.mjs";
 
 /**
@@ -235,7 +239,9 @@ describe("lighthouse category budgets", () => {
     const over = report?.results.filter(({ verdict }) => verdict === "over");
     expect(over).toHaveLength(1);
     expect(over?.[0]?.id).toBe("lighthouse-bio-mobile-accessibility");
-    expect(JSON.parse(over?.[0]?.detail ?? "")).toMatchObject(below);
+    expect(
+      scoreDetailSchema.parse(JSON.parse(over?.[0]?.detail ?? "")),
+    ).toMatchObject(below);
   });
 
   it("judges only the routes the range measured, skipping the rest", () => {

@@ -6,6 +6,7 @@ import {
   categories,
   presets,
   routeLabel,
+  scoreDetailSchema,
 } from "./lighthouse-results.mjs";
 
 // llmlint: ignore-file[changed_behavior_has_e2e] This Node CLI has no browser interface: it reads the result file lighthouse-scores.mjs writes and reports one figure to onebudgetspec, or prints the labels of the routes that file did not measure. lighthouse-budget.spec.ts drives it, and the registered budgets that run it, as real subprocesses over result files.
@@ -52,13 +53,15 @@ function main() {
     const { median, samples } = measured[preset];
     emit(
       median[category],
-      JSON.stringify({
-        route,
-        preset,
-        category,
-        median: median[category],
-        samples: samples.map((sample) => sample[category]),
-      }),
+      JSON.stringify(
+        scoreDetailSchema.parse({
+          route,
+          preset,
+          category,
+          median: median[category],
+          samples: samples.map((sample) => sample[category]),
+        }),
+      ),
       `${route} ${preset} ${category} ${median[category]} (median of ${samples.length})`,
     );
     return;

@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { childEnvironment, nxVariables } from "./child-environment.mjs";
 import {
+  basisSchema,
   expectedFloors,
   floorDrift,
   registeredFloors,
@@ -47,14 +48,12 @@ function registered(file: string) {
 }
 
 /** A scratch copy of the basis, with `edit` applied to lighthouse-floors.json. */
-function basisWith(
-  edit: (basis: { headroom: Record<string, number> }) => void,
-) {
+function basisWith(edit: (basis: z.infer<typeof basisSchema>) => void) {
   const directory = mkdtempSync(path.join(tmpdir(), "lighthouse-floors-"));
   for (const file of ["lighthouse-floors.json", "lighthouse-floors-basis.json"])
     copyFileSync(path.join(perf, file), path.join(directory, file));
   const file = path.join(directory, "lighthouse-floors.json");
-  const basis = JSON.parse(readFileSync(file, "utf8"));
+  const basis = basisSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   edit(basis);
   writeFileSync(file, JSON.stringify(basis));
   return directory;
@@ -94,19 +93,34 @@ describe("lighthouse floors", () => {
   });
 
   it("names a registered floor that drifts from the basis", () => {
-    const drifted = floorDrift(
-      expectedFloors(
-        routes,
-        basisWith((basis) => {
-          basis.headroom.performance = 5;
-        }),
-      ),
-      rows,
+    const cell = {
+      route: "/software",
+      preset: "mobile",
+      category: "performance",
+    };
+    const matches = (row: typeof cell) =>
+      row.route === cell.route &&
+      row.preset === cell.preset &&
+      row.category === cell.category;
+    const rederived = expectedFloors(
+      routes,
+      basisWith((basis) => {
+        basis.headroom.performance = 5;
+      }),
     );
+    const registeredRow = rows.find(matches);
+    const derived = rederived.find(matches);
+    if (!registeredRow || !derived)
+      throw new Error(
+        "budgets.yaml registers no /software mobile performance floor",
+      );
 
+    const drifted = floorDrift(rederived, rows);
+
+    expect(derived.floor).not.toBe(registeredRow.threshold);
     expect(drifted).toHaveLength(routes.length * presets.length);
     expect(drifted).toContain(
-      "lighthouse-software-mobile-performance holds /software mobile performance at 25, but lighthouse-floors.json derives 30",
+      `${registeredRow.id} holds /software mobile performance at ${registeredRow.threshold}, but lighthouse-floors.json derives ${derived.floor}`,
     );
   });
 

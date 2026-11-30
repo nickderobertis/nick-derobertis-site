@@ -98,6 +98,18 @@ export const resultsSchema = z
           });
   });
 
+/**
+ * The detail a `score` budget reports beside its figure: the route, preset and
+ * category judged, its median and every sample it was taken over.
+ */
+export const scoreDetailSchema = z.object({
+  route: shellRoute,
+  preset: z.enum(presets),
+  category: z.enum(categories),
+  median: score,
+  samples: z.array(score).min(1),
+});
+
 /** A measurement a budget can judge: enough runs, in every preset. */
 export const budgetResultsSchema = resultsSchema.superRefine(
   (results, context) => {
