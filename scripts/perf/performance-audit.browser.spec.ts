@@ -103,9 +103,9 @@ const findingsSchema = z.object({
 
 // The image weight each host-composed route loads in its happy state, for the
 // `route-image-transfer-bytes` budget to read. Recorded, never asserted
-// against a threshold here: the budget owns that. The directory is the e2e
-// target's `telemetryDir` option, which the target also declares as its Nx
-// output, passed in as PERF_TELEMETRY_DIR so the two cannot drift apart.
+// against a threshold here: the budget owns that. The directory is the one the
+// e2e target passes in as PERF_TELEMETRY_DIR and declares as its Nx output;
+// project-contracts.spec.ts fails when the two differ.
 const telemetryDirSchema = z
   .string({
     message:

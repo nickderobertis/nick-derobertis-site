@@ -39,10 +39,9 @@
           "projects": ["shell"]
         }
       ],
-      "outputs": ["{options.telemetryDir}"],
+      "outputs": ["{workspaceRoot}/dist/telemetry/tooling-perf"],
       "options": {
-        "telemetryDir": "dist/telemetry/tooling-perf",
-        "command": "PERF_TELEMETRY_DIR={args.telemetryDir} scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
+        "command": "PERF_TELEMETRY_DIR=dist/telemetry/tooling-perf scripts/ci/run-tooling-target.sh perf e2e vitest run --reporter=dot --config scripts/perf/vite.browser.config.ts"
       }
     },
     "lighthouse": {
@@ -58,19 +57,19 @@
           "projects": ["shell"]
         }
       ],
-      "outputs": ["{options.resultsFile}"],
+      "outputs": [
+        "{workspaceRoot}/dist/telemetry/tooling-perf/lighthouse-scores.json"
+      ],
       "options": {
-        "resultsFile": "dist/telemetry/tooling-perf/lighthouse-scores.json",
-        "command": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/perf/lighthouse-scores.mjs --runs 5 --out {args.resultsFile}"
+        "command": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/perf/lighthouse-scores.mjs --runs 5 --out dist/telemetry/tooling-perf/lighthouse-scores.json"
       }
     },
     "budgets": {
       "executor": "nx:run-commands",
       "dependsOn": ["e2e", "lighthouse"],
-      "outputs": ["{options.resultsFile}"],
+      "outputs": ["{workspaceRoot}/dist/budget-results/tooling-perf.json"],
       "options": {
-        "resultsFile": "dist/budget-results/tooling-perf.json",
-        "command": "exclusions=$(node scripts/perf/lighthouse-budget.mjs exclusions dist/telemetry/tooling-perf/lighthouse-scores.json) && onebudgetspec check scripts/perf/budgets.yaml --exclude-label host $exclusions --save-results {args.resultsFile}"
+        "command": "exclusions=$(node scripts/perf/lighthouse-budget.mjs exclusions dist/telemetry/tooling-perf/lighthouse-scores.json) && onebudgetspec check scripts/perf/budgets.yaml --exclude-label host $exclusions --save-results dist/budget-results/tooling-perf.json"
       }
     }
   }

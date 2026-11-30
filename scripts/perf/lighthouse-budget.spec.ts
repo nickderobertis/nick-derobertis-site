@@ -182,16 +182,13 @@ function check(root: string) {
       readFileSync(path.join(workspace, "scripts/perf/project.json"), "utf8"),
     ),
   ).targets.budgets.options;
-  const saved = path.join(root, "budget-results.json");
-  const result = spawnSync(
-    "bash",
-    ["-c", command.replace("{args.resultsFile}", saved)],
-    {
-      cwd: root,
-      encoding: "utf8",
-      env: toolEnvironment,
-    },
-  );
+  // The command writes its results at a literal path relative to `root`.
+  const saved = path.join(root, "dist/budget-results/tooling-perf.json");
+  const result = spawnSync("bash", ["-c", command], {
+    cwd: root,
+    encoding: "utf8",
+    env: toolEnvironment,
+  });
   const report = existsSync(saved)
     ? checkReport.parse(JSON.parse(readFileSync(saved, "utf8")))
     : undefined;

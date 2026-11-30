@@ -16,7 +16,11 @@ import {
   resultsSchema,
   shellRoute,
 } from "./lighthouse-results.mjs";
-import { routesToMeasure, siteRoutes } from "./lighthouse-routes.mjs";
+import {
+  rangeVariables,
+  routesToMeasure,
+  siteRoutes,
+} from "./lighthouse-routes.mjs";
 
 // llmlint: ignore-file[changed_behavior_has_e2e] Only the standalone render path is waived: Lighthouse measures what visitors load, which is the host-composed routes alone. lighthouse-scores.browser.spec.ts drives this command against the composed artifact in a real browser.
 
@@ -94,10 +98,12 @@ function parseArgs(values) {
   if (!options.out) throw new Error("--out names the result file to write");
   // The range comes from the gate's environment, as `just budgets` sets it on
   // the affected tier; without one every route is measured.
-  const base = process.env.PERF_LIGHTHOUSE_BASE || undefined;
-  const head = process.env.PERF_LIGHTHOUSE_HEAD || undefined;
+  const base = process.env[rangeVariables.base] || undefined;
+  const head = process.env[rangeVariables.head] || undefined;
   if (head !== undefined && base === undefined)
-    throw new Error("PERF_LIGHTHOUSE_HEAD is set without PERF_LIGHTHOUSE_BASE");
+    throw new Error(
+      `${rangeVariables.head} is set without ${rangeVariables.base}`,
+    );
   if (base !== undefined) {
     options.base = revision.parse(base);
     options.head = revision.parse(head ?? "HEAD");

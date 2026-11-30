@@ -203,6 +203,17 @@ export function affectedBuildsBetween(base, head, cwd = workspace) {
 }
 
 /**
+ * The environment variables naming the range `just budgets` hands to
+ * tooling-perf:lighthouse on the affected tier, and clears on the full sweep.
+ * lighthouse-scores.mjs reads exactly these; lighthouse-scores.spec.ts fails
+ * when the justfile's budgets recipe sets any other name.
+ */
+export const rangeVariables = Object.freeze({
+  base: "PERF_LIGHTHOUSE_BASE",
+  head: "PERF_LIGHTHOUSE_HEAD",
+});
+
+/**
  * The routes to measure: every route without a range, which is how the base
  * branch's full sweep measures, and the affected ones with `base` and `head`.
  */
