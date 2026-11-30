@@ -36,30 +36,35 @@ function measure(rows: HTMLElement): LabelLayout {
   // build target would compile to sizeable iterator helpers in the pane's chunk.
   Array.from(rows.querySelectorAll<HTMLElement>("[data-row]")).forEach(
     (row) => {
+      // A row or bar that names nothing is not one timeline-row.tsx and
+      // timeline-period.tsx render, so it is left out rather than keyed by
+      // nothing.
+      const name = row.dataset.row;
+      if (!name) return;
       const origin = row.getBoundingClientRect();
-      const bars = Array.from(
-        row.querySelectorAll<HTMLElement>("[data-entry]"),
-        (bar): BarGeometry => {
+      const bars: BarGeometry[] = [];
+      Array.from(row.querySelectorAll<HTMLElement>("[data-entry]")).forEach(
+        (bar) => {
+          const id = bar.dataset.entry;
+          if (!id) return;
           const box = bar.getBoundingClientRect();
           const style = getComputedStyle(bar);
-          // Every bar writes both labels and names its entry, as
-          // timeline-period.tsx renders it.
+          // A label the bar does not write fits nowhere.
           const width = (text: LabelText) =>
-            (
-              bar.querySelector(`[data-label="${text}"]`) as Element
-            ).getBoundingClientRect().width;
-          return {
-            id: bar.dataset.entry as string,
+            bar.querySelector(`[data-label="${text}"]`)?.getBoundingClientRect()
+              .width ?? Number.POSITIVE_INFINITY;
+          bars.push({
+            id,
             left: box.left - origin.left,
             right: box.right - origin.left,
             padding: pixels(style.paddingLeft) + pixels(style.paddingRight),
             widths: { full: width("full"), short: width("short") },
-          };
+          });
         },
       );
       const placed = placeRowLabels(bars, origin.width);
       Object.assign(layout.placements, placed.placements);
-      layout.lanes[row.dataset.row as string] = placed.lanes;
+      layout.lanes[name] = placed.lanes;
     },
   );
   return layout;

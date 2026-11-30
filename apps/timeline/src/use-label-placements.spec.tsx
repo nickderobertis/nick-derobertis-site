@@ -1,7 +1,9 @@
 import { timeline } from "@site/data-access-timeline";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type ReactNode, useRef } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { TimelineChart } from "./timeline-chart";
+import { useLabelPlacements } from "./use-label-placements";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -87,4 +89,48 @@ test("re-places the labels of whichever rows a filter leaves showing", () => {
   // before it disconnected, and none while no row was showing.
   expect(layout.observed).toHaveLength(3);
   expect(layout.disconnected).toHaveLength(2);
+});
+
+/** Lays out whatever rows it is given, and writes where their labels went. */
+function Probe({ children }: { children: ReactNode }) {
+  const rows = useRef<HTMLDivElement>(null);
+  const layout = useLabelPlacements(rows, "all");
+  return (
+    <>
+      <div ref={rows}>{children}</div>
+      <output aria-label="layout">{JSON.stringify(layout)}</output>
+    </>
+  );
+}
+
+test("leaves out a row or bar that names nothing, and fits no label a bar does not write", () => {
+  watchLayout();
+  render(
+    <Probe>
+      <div data-row="">
+        <span data-entry="unrowed">
+          <span data-label="full" />
+          <span data-label="short" />
+        </span>
+      </div>
+      <div data-row="Carbon Health Technologies">
+        <span data-entry="">
+          <span data-label="full" />
+        </span>
+        <span data-entry="unlabelled" />
+      </div>
+    </Probe>,
+  );
+
+  const layout = JSON.parse(
+    screen.getByRole("status", { name: "layout" }).textContent ?? "",
+  );
+  expect(Object.keys(layout.lanes)).toEqual(["Carbon Health Technologies"]);
+  expect(Object.keys(layout.placements)).toEqual(["unlabelled"]);
+  // Neither label is written, so neither fits anywhere, and the last resort —
+  // the short title inside the bar — is what it is given.
+  expect(layout.placements.unlabelled).toMatchObject({
+    text: "short",
+    side: "inside",
+  });
 });

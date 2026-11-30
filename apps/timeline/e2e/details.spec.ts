@@ -7,13 +7,6 @@ import {
   timelineLabel,
 } from "@site/data-access-timeline";
 import { contrastViolations } from "@site/e2e-harness";
-import {
-  LABEL_GAP,
-  LABEL_SIDES,
-  LABEL_TEXTS,
-  type LabelSide,
-  type LabelText,
-} from "../src/label-placement";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -97,7 +90,7 @@ function details(page: Page) {
 
 /** The polite region each selection is announced through. */
 function announcer(page: Page) {
-  // llmlint: ignore[e2e_uses_accessible_selectors] A polite live region has no role and no name: it is found by the attribute that makes assistive technology announce it.
+  // llmlint: ignore[e2e_uses_accessible_selectors] A bare polite live region has no role and no name, so no role or name locator reaches it. Giving it role="status" would add a second status beside the empty-filter message and each pane's loading or empty status, which those states' journeys find by role. It is found inside the timeline region by the attribute that makes assistive technology announce it.
   return page
     .getByRole("region", { name: "Timeline visualization" })
     .locator('[aria-live="polite"]');
@@ -269,7 +262,7 @@ for (const renderPath of renderPaths)
         await bar(page, senior).hover();
         await expectDetailsOf(page, senior);
         expect(await contrastViolations(page)).toEqual([]);
-        // llmlint: ignore[e2e_uses_accessible_selectors] axe scopes a scan by CSS selector only; this one names the timeline pane, so the host page's other panes are left to their own journeys.
+        // llmlint: ignore[e2e_uses_accessible_selectors] AxeBuilder.include takes CSS selectors by design and accepts no role or accessible-name locator; this one names the timeline pane, so the host page's other panes are left to their own journeys.
         const { violations, passes } = await new AxeBuilder({ page })
           .include(".timeline-pane")
           .analyze();
@@ -285,7 +278,7 @@ for (const renderPath of renderPaths)
         // Each bar is a pointer target, and lanes touch, so each must be the
         // 24px WCAG 2.5.8 asks of a target. axe leaves that rule off unless it
         // is asked for, so it is run by name.
-        // llmlint: ignore[e2e_uses_accessible_selectors] axe scopes a scan by CSS selector only, as above.
+        // llmlint: ignore[e2e_uses_accessible_selectors] AxeBuilder.include takes CSS selectors by design and accepts no role or accessible-name locator; this one scopes the target-size scan to the timeline pane, whose bars are the targets under test.
         const targets = await new AxeBuilder({ page })
           .include(".timeline-pane")
           .withRules(["target-size"])
@@ -330,13 +323,16 @@ interface LabelLayout {
 }
 
 /**
- * What a visitor sees of one bar's label: which of its two titles shows, and
- * where it is drawn against the bar and the row, beside how wide each title
- * sets unclipped.
+ * What a visitor sees of one bar's label: whether the title it shows is the
+ * role's full title or an abbreviation of it, and where it is drawn against the
+ * bar and the row, beside how wide each title sets unclipped.
  */
-async function labelLayout(period: Locator): Promise<LabelLayout> {
+async function labelLayout(
+  period: Locator,
+  role: string,
+): Promise<LabelLayout> {
   // llmlint: ignore-block[tests_mirror_real_usage, e2e_uses_accessible_selectors] The bar is found by its accessible name. Where its label lands is layout: only the bar's own box, its row's box, and the boxes and painted visibility of the two titles it writes say whether a label sits inside, beside, or is cut short. The titles and the row have no role of their own; they are reached from the bar the locator found.
-  return period.evaluate((element) => {
+  return period.evaluate((element, role) => {
     const rect = (target: Element): Rect => {
       const box = target.getBoundingClientRect();
       return {
@@ -356,10 +352,14 @@ async function labelLayout(period: Locator): Promise<LabelLayout> {
     const style = getComputedStyle(element);
     const widths: Record<string, number> = {};
     const texts: Record<string, string> = {};
+    // Which title a label is, read off the words it shows: the role's own
+    // title in full, or anything else, which the journey holds to be a
+    // shortening of it.
+    const which = (label: Element) =>
+      label.textContent === role ? "full" : "short";
     for (const label of labels) {
-      const which = label.dataset.label ?? "";
-      widths[which] = label.getBoundingClientRect().width;
-      texts[which] = label.textContent ?? "";
+      widths[which(label)] = label.getBoundingClientRect().width;
+      texts[which(label)] = label.textContent ?? "";
     }
     return {
       name: element.getAttribute("aria-label") ?? "",
@@ -369,7 +369,7 @@ async function labelLayout(period: Locator): Promise<LabelLayout> {
         Number.parseFloat(style.paddingLeft) +
         Number.parseFloat(style.paddingRight),
       shown: {
-        which: shown.dataset.label ?? "",
+        which: which(shown),
         text: shown.textContent ?? "",
         box: rect(shown),
         clipped:
@@ -379,33 +379,46 @@ async function labelLayout(period: Locator): Promise<LabelLayout> {
       widths,
       texts,
     };
-  });
+  }, role);
   // llmlint: ignore-end[tests_mirror_real_usage, e2e_uses_accessible_selectors]
 }
 
 // Sub-pixel rounding between a box and the boxes it is compared with.
 const SLACK = 0.5;
 
+type Title = "full" | "short";
+type Side = "inside" | "right" | "left";
+
 /**
  * Every place a label may take, named as "full inside" or "short right", in
- * the priority the chart tries them.
+ * the priority the user asked for: the full title inside its bar, then beside
+ * it — right, then left — and only then an abbreviation, in the same places.
  */
-const order: readonly {
-  placement: string;
-  text: LabelText;
-  side: LabelSide;
-}[] = LABEL_TEXTS.flatMap((text) =>
-  LABEL_SIDES.map((side) => ({ placement: `${text} ${side}`, text, side })),
+const order: readonly { placement: string; text: Title; side: Side }[] = (
+  ["full", "short"] as const
+).flatMap((text) =>
+  (["inside", "right", "left"] as const).map((side) => ({
+    placement: `${text} ${side}`,
+    text,
+    side,
+  })),
 );
 
+/**
+ * The space the design leaves between a bar and a label set beside it. Every
+ * label the journey sees beside its bar is held to it, so it is read off the
+ * page rather than taken on trust.
+ */
+const BESIDE = 6;
+
 /** Whether a title set in one place stays whole within its bar or its row. */
-function fits(layout: LabelLayout, text: LabelText, side: LabelSide): boolean {
+function fits(layout: LabelLayout, text: Title, side: Side): boolean {
   const width = layout.widths[text] ?? Number.POSITIVE_INFINITY;
   if (side === "inside")
     return width + layout.padding <= layout.bar.right - layout.bar.left + SLACK;
   if (side === "right")
-    return layout.bar.right + LABEL_GAP + width <= layout.row.right + SLACK;
-  return layout.bar.left - LABEL_GAP - width >= layout.row.left - SLACK;
+    return layout.bar.right + BESIDE + width <= layout.row.right + SLACK;
+  return layout.bar.left - BESIDE - width >= layout.row.left - SLACK;
 }
 
 /** Where the label a visitor sees is drawn: inside the bar, or to one side. */
@@ -446,7 +459,7 @@ for (const renderPath of renderPaths)
           measured = await Promise.all(
             drawnOrder.map(async (entry) => ({
               entry,
-              layout: await labelLayout(bar(page, entry)),
+              layout: await labelLayout(bar(page, entry), timelineLabel(entry)),
             })),
           );
           return measured
@@ -468,15 +481,33 @@ for (const renderPath of renderPaths)
           layout.name,
         ).toContain(placement);
         expect(firstFit(layout), layout.name).toBe(placement);
-        expect(layout.shown.text, layout.name).toBe(
-          layout.texts[layout.shown.which],
-        );
+        const { box } = layout.shown;
+        // The full title is the role verbatim; an abbreviation is shorter than
+        // it and says something.
+        const role = timelineLabel(entry);
+        if (layout.shown.which === "full")
+          expect(layout.shown.text, layout.name).toBe(role);
+        else {
+          expect(layout.shown.text.trim(), layout.name).not.toBe("");
+          expect(layout.shown.text.length, layout.name).toBeLessThan(
+            role.length,
+          );
+        }
+        if (placement.endsWith("right"))
+          expect(box.left - layout.bar.right, layout.name).toBeCloseTo(
+            BESIDE,
+            0,
+          );
+        if (placement.endsWith("left"))
+          expect(layout.bar.left - box.right, layout.name).toBeCloseTo(
+            BESIDE,
+            0,
+          );
         expect(layout.shown.clipped, layout.name).toBe(false);
         // A speech-input user names the bar by the label it shows, so its name
         // contains that label as well as the whole record (WCAG 2.5.3).
         expect(layout.name).toContain(layout.shown.text);
         expect(layout.name.endsWith(barName(entry))).toBe(true);
-        const { box } = layout.shown;
         if (placement.endsWith("inside")) {
           expect(box.left, layout.name).toBeGreaterThanOrEqual(
             layout.bar.left - SLACK,
