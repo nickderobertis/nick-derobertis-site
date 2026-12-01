@@ -1,1 +1,0 @@
-"use strict";(self.rspackChunkcourses=self.rspackChunkcourses||[]).push([[768],{4707(s,e,r){r.r(e);var l=r(7462),u=r(1745);r.d(e,{},{default:function(){return(0,l.jsx)(u.Skeleton,{className:"skeleton-courses",label:"Loading courses","aria-busy":"true",children:(0,l.jsxs)("div",{className:"skeleton-list",children:[(0,l.jsx)("i",{}),(0,l.jsx)("i",{})]})})}})}}]);

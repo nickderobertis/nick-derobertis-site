@@ -54,7 +54,7 @@
         "js": {
           "async": [],
           "sync": [
-            "805.ecb1dc33e3b64b59.js"
+            "805.1b5e64dac315fedd.js"
           ]
         },
         "css": {
@@ -76,7 +76,7 @@
         "js": {
           "async": [],
           "sync": [
-            "138.3d854930f1389c85.js"
+            "138.4302cea44e62a6d1.js"
           ]
         },
         "css": {
@@ -97,7 +97,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.586ae7ee2883b9ab.js"
+            "main.e3c6b42993e2fe6b.js"
           ]
         },
         "css": {
@@ -120,7 +120,7 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.586ae7ee2883b9ab.js"
+            "main.e3c6b42993e2fe6b.js"
           ]
         },
         "css": {
@@ -161,11 +161,11 @@
       "assets": {
         "js": {
           "sync": [
-            "__federation_expose_Page.d672d563cea449c3.js"
+            "__federation_expose_Page.bfdd42676e7747c5.js"
           ],
           "async": [
             "6.bceaf03254bf06a9.js",
-            "courses-content.dd987d390cc1feae.js",
+            "courses-content.0fa887797bb66357.js",
             "234.e6065088258348c9.js"
           ]
         },
