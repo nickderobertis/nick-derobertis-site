@@ -11,13 +11,15 @@ export const liveCategories: string[] = live.rows
  * path from a category reaches through `related_skill_ids`, read from that
  * data rather than restated: the skills views are built from those parent
  * links alone, so a skill none of them leads to is shown in neither view. They
- * include the twelve soft skills the CV files under its unlisted soft-skills
+ * are the twelve soft skills the CV files under its unlisted soft-skills
  * record, none of which the live site showed.
  */
 export function unreachedSkillNames(): string[] {
   const listed = skills.filter((skill) => skill.listed !== false);
+  // A category is a root whether or not its own record is listed: the CV
+  // files Other as unlisted, yet the views open on it all the same.
   const reached = new Set(
-    listed
+    skills
       .filter((skill) => liveCategories.includes(displayName(skill)))
       .map((skill) => skill.id),
   );
