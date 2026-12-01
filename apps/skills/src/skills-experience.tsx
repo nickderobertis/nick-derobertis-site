@@ -33,7 +33,11 @@ import { SkillsInfo } from "./skills-info";
  * ever about how they would rather get there.
  */
 export function SkillsExperience({ tree }: { tree: SkillTree }) {
-  const [view, setView] = useState<"chart" | "dropdowns">("chart");
+  // Read by index rather than destructured: the bundle targets browsers that
+  // need a helper for array destructuring, inlined per module.
+  const viewState = useState<"chart" | "dropdowns">("chart");
+  const view = viewState[0];
+  const setView = viewState[1];
   const categoryCount = tree.children.length;
   return (
     // llmlint: ignore[changed_behavior_has_e2e] skills/e2e/skills.spec.ts drives this pane's happy, empty, loading, and error scenarios through both standalone and host-composed URLs; the shared primitives' painted contract is additionally covered by the home-cards and home-story dual-path journeys, so duplicating CSS assertions here would not exercise a distinct boundary.

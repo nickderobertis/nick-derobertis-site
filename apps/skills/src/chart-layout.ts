@@ -1,6 +1,6 @@
 import type { SkillTreeNode } from "@site/data-access-skills";
 import { point, WHOLE } from "./chart-geometry";
-import { CATEGORY_COLORS, textOn, tint } from "./chart-palette";
+import { CATEGORY_PAINT, type CategoryPaint } from "./chart-palette";
 
 // The chart's rings, in the units of its 500-unit square. At the top level the
 // categories run from the centre out to `TOP_SPLIT` and their skills from there
@@ -57,6 +57,7 @@ function segment(
   zoomable: boolean,
   geometry: readonly number[],
   fill: string,
+  ink: string,
 ): Segment {
   const node = path[path.length - 1] as SkillTreeNode;
   return {
@@ -71,7 +72,7 @@ function segment(
     inner: geometry[2] as number,
     outer: geometry[3] as number,
     fill,
-    ink: textOn(fill),
+    ink,
     label: isCategory
       ? `${node.title} category, ${node.children.length} skills`
       : `${node.title}, level ${node.level}`,
@@ -95,7 +96,9 @@ export function layoutChart(
     const total = categories.reduce((sum, item) => sum + share(item), 0);
     let cursor = 0;
     categories.forEach((category, index) => {
-      const color = CATEGORY_COLORS[index % CATEGORY_COLORS.length] as string;
+      const paint = CATEGORY_PAINT[
+        index % CATEGORY_PAINT.length
+      ] as CategoryPaint;
       const span = (share(category) / total) * FULL;
       const start = cursor;
       cursor += span;
@@ -107,7 +110,8 @@ export function layoutChart(
           false,
           category.children.length > 0,
           [start, start + span, 0, TOP_SPLIT],
-          color,
+          paint.fill,
+          paint.ink,
         ),
       );
       // A category with nothing in it still gets an outer segment, itself, so
@@ -128,7 +132,8 @@ export function layoutChart(
               TOP_SPLIT,
               OUTER,
             ],
-            tint(color, 0.3),
+            paint.tint,
+            paint.tintInk,
           ),
         );
       });
@@ -137,9 +142,9 @@ export function layoutChart(
   }
   const root = path[0] as SkillTreeNode;
   const centre = path[path.length - 1] as SkillTreeNode;
-  const color = CATEGORY_COLORS[
-    Math.max(0, categories.indexOf(root)) % CATEGORY_COLORS.length
-  ] as string;
+  const paint = CATEGORY_PAINT[
+    Math.max(0, categories.indexOf(root)) % CATEGORY_PAINT.length
+  ] as CategoryPaint;
   segments.push(
     segment(
       path,
@@ -147,7 +152,8 @@ export function layoutChart(
       true,
       true,
       [0, FULL, 0, ZOOMED_SPLIT],
-      color,
+      paint.fill,
+      paint.ink,
     ),
   );
   const count = centre.children.length;
@@ -164,7 +170,8 @@ export function layoutChart(
           ZOOMED_SPLIT,
           OUTER,
         ],
-        tint(color, 0.3),
+        paint.tint,
+        paint.tintInk,
       ),
     );
   });

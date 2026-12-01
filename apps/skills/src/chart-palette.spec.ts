@@ -1,21 +1,62 @@
 import { expect, test } from "vitest";
-import { CATEGORY_COLORS, contrast, textOn, tint } from "./chart-palette";
+import { CATEGORY_PAINT } from "./chart-palette";
 
-test("mixes a colour with white by the amount asked", () => {
-  expect(tint("#000000", 0)).toBe("#000000");
+function channels(hex: string) {
+  return [1, 3, 5].map((index) =>
+    Number.parseInt(hex.slice(index, index + 2), 16),
+  );
+}
+
+/** `hex` mixed with white, `amount` of the way. */
+function tint(hex: string, amount: number) {
+  return `#${channels(hex)
+    .map((value) =>
+      Math.round(value + (255 - value) * amount)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
+/** WCAG 2 contrast ratio between two `#rrggbb` colours. */
+function contrast(first: string, second: string) {
+  const luminance = (hex: string) => {
+    const [r, g, b] = channels(hex).map((value) => {
+      const unit = value / 255;
+      return unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Whichever of black and white contrasts more with `fill`. */
+function bestInk(fill: string) {
+  return contrast(fill, "#000000") >= contrast(fill, "#ffffff")
+    ? "#000000"
+    : "#ffffff";
+}
+
+test("checks its own arithmetic against WCAG's fixed points", () => {
   expect(tint("#000000", 1)).toBe("#ffffff");
   expect(tint("#204060", 0.5)).toBe("#90a0b0");
-});
-
-test("measures contrast as WCAG does", () => {
   expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
-  expect(contrast("#ffffff", "#ffffff")).toBe(1);
 });
 
-test("writes on every segment colour, and every skill tint, in an ink that holds AA contrast", () => {
-  for (const color of CATEGORY_COLORS)
-    for (const fill of [color, tint(color, 0.3)])
-      expect(contrast(fill, textOn(fill)), fill).toBeGreaterThanOrEqual(4.5);
-  expect(textOn("#ffffff")).toBe("#000000");
-  expect(textOn("#000000")).toBe("#ffffff");
+test("tints each category's skills 30% toward white", () => {
+  for (const paint of CATEGORY_PAINT)
+    expect(paint.tint, paint.fill).toBe(tint(paint.fill, 0.3));
+});
+
+test("writes on every segment colour and skill tint in the ink that contrasts more, at AA", () => {
+  for (const paint of CATEGORY_PAINT)
+    for (const [fill, ink] of [
+      [paint.fill, paint.ink],
+      [paint.tint, paint.tintInk],
+    ] as const) {
+      expect(ink, fill).toBe(bestInk(fill));
+      expect(contrast(fill, ink), fill).toBeGreaterThanOrEqual(4.5);
+    }
 });

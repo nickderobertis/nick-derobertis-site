@@ -34,10 +34,8 @@ export function point(radius: number, angle: number) {
  */
 export function arc(inner: number, outer: number, start: number, end: number) {
   if (end - start >= WHOLE) return ring(inner, outer);
-  const [a, b] = point(outer, start);
-  const [c, d] = point(outer, end);
-  const [e, f] = point(inner, end);
-  const [g, h] = point(inner, start);
+  // Joined rather than destructured: the bundle targets browsers that need a
+  // helper for array destructuring, inlined per module into the page chunk.
   const large = end - start > 180 ? 1 : 0;
-  return `M ${a} ${b} A ${outer} ${outer} 0 ${large} 1 ${c} ${d} L ${e} ${f} A ${inner} ${inner} 0 ${large} 0 ${g} ${h} Z`;
+  return `M ${point(outer, start).join(" ")} A ${outer} ${outer} 0 ${large} 1 ${point(outer, end).join(" ")} L ${point(inner, end).join(" ")} A ${inner} ${inner} 0 ${large} 0 ${point(inner, start).join(" ")} Z`;
 }

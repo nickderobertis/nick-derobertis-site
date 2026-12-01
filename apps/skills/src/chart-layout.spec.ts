@@ -20,7 +20,7 @@ import {
   zoomInFrom,
   zoomOutFrom,
 } from "./chart-layout";
-import { CATEGORY_COLORS, tint } from "./chart-palette";
+import { CATEGORY_PAINT } from "./chart-palette";
 import { chartCategories } from "./use-chart-model";
 
 function node(
@@ -67,9 +67,9 @@ test("draws each category as a wedge and the skills inside it on the ring beyond
   expect(wedge.end).toBeCloseTo((FULL * 2) / 3);
   expect(segments[2]?.end).toBeCloseTo(wedge.end);
   expect(segments[4]?.end).toBeCloseTo(FULL);
-  expect(wedge.fill).toBe(CATEGORY_COLORS[0]);
-  expect(segments[1]?.fill).toBe(tint(CATEGORY_COLORS[0] as string, 0.3));
-  expect(segments[3]?.fill).toBe(CATEGORY_COLORS[1]);
+  expect(wedge.fill).toBe(CATEGORY_PAINT[0]?.fill);
+  expect(segments[1]?.fill).toBe(CATEGORY_PAINT[0]?.tint);
+  expect(segments[3]?.fill).toBe(CATEGORY_PAINT[1]?.fill);
   expect(splitFor([])).toBe(TOP_SPLIT);
 });
 
@@ -93,7 +93,7 @@ test("zoomed in, draws the zoomed node as the centre and its children around it"
     "Programming category, 2 skills",
   );
   // Every level keeps the colour of the category it is inside.
-  expect(centre.fill).toBe(CATEGORY_COLORS[0]);
+  expect(centre.fill).toBe(CATEGORY_PAINT[0]?.fill);
   expect(segments[1]?.inner).toBe(ZOOMED_SPLIT);
   expect(segments[1]?.outer).toBe(OUTER);
   expect(splitFor([programming])).toBe(ZOOMED_SPLIT);

@@ -1,63 +1,27 @@
+/** One category's paint: its own colour, the lighter tint its skills are drawn in, and the ink written on each. */
+export interface CategoryPaint {
+  readonly fill: string;
+  readonly ink: string;
+  readonly tint: string;
+  readonly tintInk: string;
+}
+
 /**
  * The live sunburst's category colours, in the order the chart draws its
- * categories. A category's skills are drawn in a lighter tint of its colour,
- * mixed here rather than by lowering opacity, so the colour a segment shows is
- * the colour its hover label is filled with, whatever it is drawn over.
+ * categories. A category's skills are drawn in its colour mixed 30% with
+ * white, an opaque tint rather than a lowered opacity, so the colour a segment
+ * shows is the colour its hover label is filled with, whatever it is drawn
+ * over. Each ink is whichever of black and white contrasts more with the
+ * colour it is written on. The table is written out rather than computed in
+ * the page; chart-palette.spec.ts derives every tint and ink again with the
+ * WCAG arithmetic and holds each pair to AA contrast.
  */
-export const CATEGORY_COLORS: readonly string[] = [
-  "#267bb5",
-  "#ff7f0e",
-  "#2ca02c",
-  "#d62728",
-  "#9467bd",
-  "#8c564b",
-  "#df65b0",
+export const CATEGORY_PAINT: readonly CategoryPaint[] = [
+  { fill: "#267bb5", ink: "#000000", tint: "#67a3cb", tintInk: "#000000" },
+  { fill: "#ff7f0e", ink: "#000000", tint: "#ffa556", tintInk: "#000000" },
+  { fill: "#2ca02c", ink: "#000000", tint: "#6bbd6b", tintInk: "#000000" },
+  { fill: "#d62728", ink: "#ffffff", tint: "#e26869", tintInk: "#000000" },
+  { fill: "#9467bd", ink: "#000000", tint: "#b495d1", tintInk: "#000000" },
+  { fill: "#8c564b", ink: "#ffffff", tint: "#af8981", tintInk: "#000000" },
+  { fill: "#df65b0", ink: "#000000", tint: "#e993c8", tintInk: "#000000" },
 ];
-
-const DARK_TEXT = "#000000";
-const LIGHT_TEXT = "#ffffff";
-
-function channels(hex: string) {
-  return [1, 3, 5].map((index) =>
-    Number.parseInt(hex.slice(index, index + 2), 16),
-  );
-}
-
-function toHex(values: readonly number[]) {
-  return `#${values.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
-}
-
-/** `hex` mixed with white, `amount` of the way: the tint a skill segment is drawn in. */
-export function tint(hex: string, amount: number) {
-  return toHex(channels(hex).map((value) => value + (255 - value) * amount));
-}
-
-/** WCAG 2 relative luminance of a `#rrggbb` colour. */
-function luminance(hex: string) {
-  const linear = channels(hex).map((value) => {
-    const unit = value / 255;
-    return unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
-  });
-  return (
-    0.2126 * (linear[0] as number) +
-    0.7152 * (linear[1] as number) +
-    0.0722 * (linear[2] as number)
-  );
-}
-
-/** WCAG 2 contrast ratio between two `#rrggbb` colours. */
-export function contrast(first: string, second: string) {
-  const a = luminance(first);
-  const b = luminance(second);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-
-/**
- * The text colour written on a segment, or on the label filled with its
- * colour: whichever of near-black and white contrasts more with it.
- */
-export function textOn(fill: string) {
-  return contrast(fill, DARK_TEXT) >= contrast(fill, LIGHT_TEXT)
-    ? DARK_TEXT
-    : LIGHT_TEXT;
-}
