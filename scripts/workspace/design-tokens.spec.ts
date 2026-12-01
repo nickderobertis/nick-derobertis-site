@@ -47,6 +47,8 @@ describe("design tokens are set once, in the design system", () => {
       "apps/courses/src/courses.css":
         ".course-card {\n  --card-surface: var(--navy);\n  padding: var(--space);\n  /* --space: 2rem; */\n  --card-space: 1rem;\n}\n",
       "apps/courses/node_modules/x/x.css": ":root { --navy: red; }",
+      "apps/courses/test-results/trace/resources/0a1b.css":
+        ":root { --navy: #0f2a3f; }",
     });
     expect(tokenAssignments(root)).toEqual([]);
   });

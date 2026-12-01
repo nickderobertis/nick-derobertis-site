@@ -1,2 +1,7 @@
 export { skills } from "./data";
-export { buildSkillTree, type SkillTree, type SkillTreeNode } from "./skills";
+export {
+  buildSkillTree,
+  displayName,
+  type SkillTree,
+  type SkillTreeNode,
+} from "./skills";

@@ -19,9 +19,16 @@ export function themeTokens(root: string): string[] {
   return [...block.matchAll(/(--[\w-]+)\s*:/g)].map(([, name = ""]) => name);
 }
 
+/**
+ * Directories of generated, gitignored output: installed packages, builds,
+ * and the Playwright results a browser journey leaves behind, whose traces
+ * hold copies of the built site's own stylesheets, theme included.
+ */
+const generated = new Set(["node_modules", "dist", "test-results"]);
+
 function cssFiles(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
-    if (name === "node_modules" || name === "dist") return [];
+    if (generated.has(name)) return [];
     const path = join(directory, name);
     if (statSync(path).isDirectory()) return cssFiles(path);
     return name.endsWith(".css") ? [path] : [];

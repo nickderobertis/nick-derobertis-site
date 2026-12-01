@@ -3,9 +3,18 @@ import type { SkillTree } from "@site/data-access-skills";
 import { Card, Icon, PageShell, SectionHeading } from "@site/design-system";
 import { useState } from "react";
 
-/** What the live site's info marker said about the skill levels. */
-const skillsInfo =
-  "The bars represent a self-evaluation of skill level from 1 to 5. For more information, such as relevant project experience, please contact me.";
+const contactNote =
+  "For more information, such as relevant project experience, please contact me.";
+
+/**
+ * What the info marker says, for the view it sits beside. The dropdown view's
+ * note is the live site's, about the bars and hours its rows show; the chart
+ * draws neither, so its note says what the chart does show.
+ */
+const skillsInfo: Record<"chart" | "dropdowns", string> = {
+  chart: `Each segment is a skill, inside the category it is filed under; point at one, or focus a category's button, to see its experience, estimated hours and first use. ${contactNote}`,
+  dropdowns: `The bars represent a self-evaluation of skill level from 1 to 5, and each row's Est. Hours is the estimated time spent using that skill. ${contactNote}`,
+};
 
 import { Chart } from "./chart";
 import { Dropdowns } from "./dropdowns";
@@ -52,10 +61,10 @@ export function SkillsExperience({ tree }: { tree: SkillTree }) {
           <button type="button" onClick={() => setView("dropdowns")}>
             View Dropdowns
           </button>
-          {/* The live site's info marker, with the note its tooltip carried:
+          {/* The live site's info marker, with a note on the view beside it:
               named for a screen reader, and a hover title for a pointer. */}
-          <span className="skills-info" title={skillsInfo}>
-            <Icon name="fas fa-info-circle" label={skillsInfo} />
+          <span className="skills-info" title={skillsInfo[view]}>
+            <Icon name="fas fa-info-circle" label={skillsInfo[view]} />
           </span>
         </Card>
       </div>

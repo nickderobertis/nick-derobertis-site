@@ -1,7 +1,12 @@
-import type { SkillTree, SkillTreeNode } from "@site/data-access-skills";
+import {
+  buildSkillTree,
+  type SkillTree,
+  type SkillTreeNode,
+  skills,
+} from "@site/data-access-skills";
 import { act, renderHook } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { useChartModel } from "./use-chart-model";
+import { chartCategories, useChartModel } from "./use-chart-model";
 
 function node(id: string, children: SkillTreeNode[] = []): SkillTreeNode {
   return {
@@ -56,4 +61,38 @@ test("spotlights whichever skill the visitor is on, and lets it go again", () =>
 
   act(() => result.current.setFocused(null));
   expect(result.current.focused).toBeNull();
+});
+
+test("draws the largest categories first, keeping the tree's order between equals", () => {
+  const one = node("one", [node("a")]);
+  const empty = node("empty");
+  const three = node("three", [node("b"), node("c"), node("d")]);
+  const ordered = chartCategories({
+    children: [one, programming, empty, three],
+    skillCount: 6,
+    title: "Skills",
+  });
+
+  // An empty category takes the same single share as a one-skill category.
+  expect(ordered.map((category) => category.id)).toEqual([
+    "three",
+    "programming",
+    "one",
+    "empty",
+  ]);
+});
+
+// Drawn over the tree the CV data builds, the order is the live sunburst's.
+test("places every category of the CV data's own tree in the live sunburst's order", () => {
+  expect(
+    chartCategories(buildSkillTree(skills)).map((category) => category.title),
+  ).toEqual([
+    "Frameworks",
+    "Programming",
+    "Dev-Ops",
+    "Data Science",
+    "Other",
+    "Presentation",
+    "IoT",
+  ]);
 });

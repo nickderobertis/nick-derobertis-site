@@ -67,8 +67,7 @@ body:has(.skills-pane) {
   text-transform: uppercase;
 }
 .skills-widget button:focus-visible,
-.skill-sector:focus-visible,
-.skills-dropdowns select:focus-visible {
+.skill-sector:focus-visible {
   outline: 3px solid #12324a;
   outline-offset: 3px;
 }
@@ -139,26 +138,96 @@ body:has(.skills-pane) {
   text-align: center;
   width: 100%;
 }
+/* The live site's dropdown view: a dark rounded panel of rows, each with its
+   level bar and hours line, whose groups open in place beneath them. The pane
+   lines up at the top while it shows, because an open tree can run far taller
+   than the intro beside it. */
+.skills-pane:has(.skills-dropdowns) {
+  align-items: start;
+}
 .skills-dropdowns {
-  align-content: center;
-  display: grid;
-  gap: 0.55rem;
+  background: var(--charcoal);
+  border-radius: var(--radius-lg);
+  color: var(--on-dark-text);
   justify-self: center;
-  min-height: 30rem;
-  padding: 2rem;
-  position: relative;
-  width: min(32rem, 100%);
+  margin: 2rem 0;
+  padding: 1.25rem 1rem;
+  width: min(40rem, calc(100% - 2rem));
 }
-/* biome-ignore lint/style/noDescendingSpecificity: the earlier focus ring must keep winning over these base select styles. */
-.skills-dropdowns select {
-  background: #fff;
-  border: 1px solid #9c8d8d;
+.skill-tree {
+  display: grid;
+  gap: 0.15rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.skill-tree .skill-tree {
+  border-left: 1px solid var(--charcoal-line);
+  margin: 0.15rem 0 0.35rem 0.75rem;
+  padding-left: 0.5rem;
+}
+.skill-row {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  display: grid;
   font: inherit;
-  padding: 0.8rem;
+  gap: 0.15rem;
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  width: 100%;
 }
-.skills-dropdowns .skill-details {
-  margin-top: 1rem;
-  position: static;
+button.skill-row {
+  cursor: pointer;
+}
+button.skill-row:hover {
+  background: var(--charcoal-raised);
+}
+/* The panel is dark, so its focus ring is the light mark colour rather than
+   the navy ring the light controls above it use. */
+button.skill-row:focus-visible {
+  outline: 3px solid var(--on-dark-mark);
+  outline-offset: 1px;
+}
+.skill-row-head {
+  align-items: center;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(6.5rem, 1fr) minmax(4rem, 1.5fr) 0.75rem;
+}
+.skill-row-name {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.skill-level-bar {
+  background: var(--blush);
+  border-radius: var(--radius-pill);
+  display: block;
+  height: 0.85rem;
+  overflow: hidden;
+}
+.skill-level-bar > span {
+  background: var(--coral);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+}
+/* The arrow a row that opens carries: down while closed, up once open. */
+button.skill-row .skill-row-head::after {
+  border-left: 0.35rem solid transparent;
+  border-right: 0.35rem solid transparent;
+  border-top: 0.4rem solid var(--coral);
+  content: "";
+  justify-self: center;
+}
+button.skill-row[aria-expanded="true"] .skill-row-head::after {
+  transform: rotate(180deg);
+}
+.skill-row-facts {
+  color: var(--on-dark-link);
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
 .skills-state {
   background: var(--sky, #e9f3f8);
@@ -203,6 +272,14 @@ body:has(.skills-pane) {
   }
   .chart-wrap {
     width: 100%;
+  }
+  .skills-dropdowns {
+    margin: 0 auto 2rem;
+    padding: 1rem 0.5rem;
+  }
+  .skill-row-head {
+    gap: 0.5rem;
+    grid-template-columns: minmax(5.5rem, 1fr) minmax(3rem, 1fr) 0.75rem;
   }
   .skills-chart {
     height: auto;

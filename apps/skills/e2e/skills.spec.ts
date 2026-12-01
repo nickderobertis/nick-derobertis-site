@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
+import { liveChartCategoryAccessibleLabels } from "./live-snapshot";
+import { unreachedSkillNames } from "./unreached-skills";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -34,7 +36,7 @@ for (const renderPath of renderPaths) {
       page.getByRole("heading", { name: "Skilled in…" }),
     ).toBeVisible();
     await expect(
-      page.getByText("Browse 198 skills in 7 categories"),
+      page.getByText("Browse 183 skills in 7 categories"),
     ).toBeVisible();
     await expect(
       page.getByRole("img", { name: "Skills sunburst chart" }),
@@ -44,7 +46,58 @@ for (const renderPath of renderPaths) {
     ).toBeVisible();
     await expect(
       page.getByLabel(/category, \d+ skills|, level \d$/),
-    ).toHaveCount(199);
+    ).toHaveCount(209);
+  });
+
+  test(`${renderPath.name} draws the restored tree's categories and explores each one`, async ({
+    page,
+  }) => {
+    await openSkills(page, renderPath.url);
+    // The live sunburst's categories, each sized by the skills one level down
+    // the tree the CV's parents build, in the order and with the counts the
+    // committed snapshot of the live site gives them.
+    await expect(page.getByLabel(/ category, \d+ skills$/)).toHaveCount(7);
+    const categories = await page
+      .getByLabel(/ category, \d+ skills$/)
+      .evaluateAll((sectors) =>
+        sectors.map((sector) => sector.getAttribute("aria-label")),
+      );
+    expect(categories).toEqual(liveChartCategoryAccessibleLabels);
+    // Every sector the chart draws is labelled, and none names one of the
+    // skills no category leads to in the CV, which the live site never showed.
+    const sectors = await page
+      .getByLabel(/category, \d+ skills|, level \d$/)
+      .evaluateAll((all) =>
+        all.map((sector) =>
+          (sector.getAttribute("aria-label") ?? "")
+            .replace(/( category, \d+ skills|, level \d)$/, "")
+            .toLowerCase(),
+        ),
+      );
+    expect(sectors).toHaveLength(209);
+    const unreached = unreachedSkillNames();
+    expect(unreached.length).toBeGreaterThan(0);
+    expect(
+      unreached.filter((name) => sectors.includes(name.toLowerCase())),
+    ).toEqual([]);
+    const explored: [category: string, skills: number][] = [
+      ["Frameworks", 66],
+      ["Presentation", 9],
+      ["IoT", 4],
+    ];
+    for (const [name, count] of explored) {
+      await page
+        .getByRole("button", { name: `Explore ${name} category` })
+        .click();
+      await expect(page.getByText(`${name} expanded.`)).toBeVisible();
+      await expect(
+        page.getByLabel(/category, \d+ skills|, level \d$/),
+      ).toHaveCount(count + 1);
+      await page.getByRole("button", { name: `Zoom out from ${name}` }).click();
+      await expect(
+        page.getByLabel(/category, \d+ skills|, level \d$/),
+      ).toHaveCount(209);
+    }
   });
 
   test(`${renderPath.name} tells a visitor how to use whichever view is showing, as the live site does`, async ({
@@ -54,7 +107,7 @@ for (const renderPath of renderPaths) {
     const pane = page.getByRole("region", { name: "Skilled in…" });
     await expect(
       pane.getByText(
-        "Browse 198 skills in 7 categories. Click inner categories in the chart to zoom in and out, or click the button below to switch to a dropdown view",
+        "Browse 183 skills in 7 categories. Click inner categories in the chart to zoom in and out, or click the button below to switch to a dropdown view",
         { exact: true },
       ),
     ).toBeVisible();
@@ -65,7 +118,7 @@ for (const renderPath of renderPaths) {
     await options.getByRole("button", { name: "View Dropdowns" }).click();
     await expect(
       pane.getByText(
-        "Browse 198 skills in 7 categories. Click the dropdowns to see nested skills, or click the button below to switch to a sunburst chart view",
+        "Browse 183 skills in 7 categories. Click the dropdowns to see nested skills, or click the button below to switch to a sunburst chart view",
         { exact: true },
       ),
     ).toBeVisible();
@@ -104,7 +157,7 @@ for (const renderPath of renderPaths) {
     ).toBeVisible();
     await expect(
       page.getByLabel(/category, \d+ skills|, level \d$/),
-    ).toHaveCount(50);
+    ).toHaveCount(54);
     await page
       .getByRole("button", { name: "Zoom out from Programming" })
       .press("Enter");
@@ -113,19 +166,17 @@ for (const renderPath of renderPaths) {
     ).toBeVisible();
   });
 
-  test(`${renderPath.name} browses skills through accessible dropdowns`, async ({
+  test(`${renderPath.name} browses skills through the dropdown tree`, async ({
     page,
   }) => {
     await openSkills(page, renderPath.url);
     await page.getByRole("button", { name: "View Dropdowns" }).click();
-    const category = page.getByLabel("Category", { exact: true });
-    const skill = page.getByLabel("Skill", { exact: true });
-    await category.selectOption("programming");
-    await skill.selectOption("python");
-    const stats = page.getByRole("complementary", { name: "Skill stats" });
-    await expect(stats).toContainText("Python");
-    await expect(stats).toContainText("High Aptitude");
-    await expect(stats).toContainText("Est. Hours: 12,290");
+    const tree = page.getByRole("list", { name: "Skills by category" });
+    await tree.getByRole("button", { name: /^Programming Level/ }).click();
+    const programming = page.getByRole("list", { name: "Programming skills" });
+    await expect(
+      programming.getByRole("listitem").filter({ hasText: /^Python ?Level/ }),
+    ).toContainText("Est. Hours: 12,290");
     await page.getByRole("button", { name: "View Chart" }).click();
     await expect(
       page.getByRole("img", { name: "Skills sunburst chart" }),
@@ -210,7 +261,7 @@ for (const renderPath of renderPaths)
       .getByRole("region", { name: "Skilled in…" })
       .getByRole("region", { name: "Skills options" });
     const info = options.getByRole("img", {
-      name: /The bars represent a self-evaluation of skill level from 1 to 5/,
+      name: /^Each segment is a skill, inside the category it is filed under/,
     });
     await expect(info).toBeVisible();
     await expectIcon(page, options, "circle-info");
