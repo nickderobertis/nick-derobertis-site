@@ -1,1 +1,0 @@
-"use strict";(self.rspackChunkresearch=self.rspackChunkresearch||[]).push([[768],{4707(e,s,r){r.r(s);var a=r(7462),n=r(1745);r.d(s,{},{default:function(){return(0,a.jsx)(n.Skeleton,{className:"skeleton-research",label:"Loading research","aria-busy":"true",children:(0,a.jsx)("div",{className:"skeleton-list",children:[1,2,3].map(function(e){return(0,a.jsx)("i",{},e)})})})}})}}]);
