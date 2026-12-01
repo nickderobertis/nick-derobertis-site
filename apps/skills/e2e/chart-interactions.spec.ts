@@ -401,6 +401,7 @@ for (const renderPath of renderPaths) {
         };
       });
       // llmlint: ignore-end[tests_mirror_real_usage,e2e_not_mocked]
+      // llmlint: ignore-block[tests_mirror_real_usage] The "Taking snapshot…" notice is a transient state that only controlled time makes observable: a real export finishes too quickly to read it, so the journey holds browser time with Playwright's clock just long enough to read the notice, then lets it run. Every user action and observation around it is real: pressing the download button, seeing the notice and then the failure message, and receiving the PNG file on the retry.
       // The page keeps real time while it loads; it is held just before the
       // download is pressed, so the failed encode's answer waits until the
       // journey lets time pass, and the notice a visitor sees while the
@@ -426,6 +427,7 @@ for (const renderPath of renderPaths) {
       expect(downloads).toEqual([]);
 
       await page.clock.resume();
+      // llmlint: ignore-end[tests_mirror_real_usage]
       // Pressing it again takes the snapshot the browser now encodes.
       const saving = page.waitForEvent("download");
       await save.click();
