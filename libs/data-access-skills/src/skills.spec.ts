@@ -85,6 +85,9 @@ describe("skill tree boundary", () => {
       "other",
       "iot",
     ]);
+    // Python and pandas are shown, pandas once though two groups list it; the
+    // categories, the unlisted skill and the orphan nothing leads to are not.
+    expect(tree.skillCount).toBe(2);
   });
 });
 
@@ -135,7 +138,9 @@ describe("the committed CV domain", () => {
 
   it("opens on the live site's seven categories, in its order and case", () => {
     expect(tree.title).toBe("Skills");
-    expect(tree.skillCount).toBe(198);
+    // The skills the seven categories lead to, each once: not the twelve soft
+    // skills no parent link reaches, nor a category that is not also a group.
+    expect(tree.skillCount).toBe(183);
     expect(tree.children.map((category) => category.title)).toEqual([
       "Programming",
       "Data Science",

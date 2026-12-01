@@ -27,6 +27,11 @@ export interface SkillTreeNode {
 
 export interface SkillTree {
   readonly children: readonly SkillTreeNode[];
+  /**
+   * How many distinct skills the categories lead to: every skill shown
+   * beneath a category, counted once however many groups list it, and not
+   * the categories themselves unless one is also a group inside another.
+   */
   readonly skillCount: number;
   readonly title: "Skills";
 }
@@ -133,5 +138,14 @@ export function buildSkillTree(skills: Skills): SkillTree {
       throw new Error(`Skills data is missing category ${categoryId}`);
     return toNode(category);
   });
-  return { children: categories, skillCount: listed.length, title: "Skills" };
+  const shown = new Set<string>();
+  function countBeneath(node: SkillTreeNode) {
+    node.children.forEach((child) => {
+      if (shown.has(child.id)) return;
+      shown.add(child.id);
+      countBeneath(child);
+    });
+  }
+  categories.forEach(countBeneath);
+  return { children: categories, skillCount: shown.size, title: "Skills" };
 }

@@ -173,6 +173,16 @@ for (const renderPath of renderPaths) {
       expect(unreached.filter((name) => shown.has(name.toLowerCase()))).toEqual(
         [],
       );
+      // The page's summary counts exactly the skills the categories open onto,
+      // each once however many groups list it, and the categories it names.
+      const skillsBeneath = new Set(
+        rendered.filter((r) => r.path.length > 1).map((r) => r.path.at(-1)),
+      );
+      await expect(
+        page.getByText(
+          `Browse ${skillsBeneath.size} skills in ${liveCategories.length} categories.`,
+        ),
+      ).toBeVisible();
     });
 
     test("keeps two branches open together, and its info marker describes their rows", async ({

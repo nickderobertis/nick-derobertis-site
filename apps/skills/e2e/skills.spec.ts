@@ -36,7 +36,7 @@ for (const renderPath of renderPaths) {
       page.getByRole("heading", { name: "Skilled in…" }),
     ).toBeVisible();
     await expect(
-      page.getByText("Browse 198 skills in 7 categories"),
+      page.getByText("Browse 183 skills in 7 categories"),
     ).toBeVisible();
     await expect(
       page.getByRole("img", { name: "Skills sunburst chart" }),
@@ -107,7 +107,7 @@ for (const renderPath of renderPaths) {
     const pane = page.getByRole("region", { name: "Skilled in…" });
     await expect(
       pane.getByText(
-        "Browse 198 skills in 7 categories. Click inner categories in the chart to zoom in and out, or click the button below to switch to a dropdown view",
+        "Browse 183 skills in 7 categories. Click inner categories in the chart to zoom in and out, or click the button below to switch to a dropdown view",
         { exact: true },
       ),
     ).toBeVisible();
@@ -118,7 +118,7 @@ for (const renderPath of renderPaths) {
     await options.getByRole("button", { name: "View Dropdowns" }).click();
     await expect(
       pane.getByText(
-        "Browse 198 skills in 7 categories. Click the dropdowns to see nested skills, or click the button below to switch to a sunburst chart view",
+        "Browse 183 skills in 7 categories. Click the dropdowns to see nested skills, or click the button below to switch to a sunburst chart view",
         { exact: true },
       ),
     ).toBeVisible();
