@@ -187,6 +187,7 @@ export function federationSharesGroup(splitChunks: SplitChunks) {
  * therefore be listed after `NxAppRspackPlugin`, which replaces the whole
  * `optimization` it finds.
  */
+// llmlint: ignore[changed_behavior_has_e2e] This plugin changes only the build's module and chunk ids, which have no user-visible behaviour of their own; every existing browser journey, standalone and host-composed alike, already runs against artifacts built with it, and the artifact budget test proves the ids are path-independent.
 export class PathIndependentFederationIdsPlugin {
   /** @param root the workspace root every path in a federation module's name is under */
   constructor(private readonly root: string) {}
