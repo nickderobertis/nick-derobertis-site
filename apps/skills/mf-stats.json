@@ -62,7 +62,7 @@
         "js": {
           "async": [],
           "sync": [
-            "805.e440a3c0ee5dbe6b.js"
+            "805.92e6d469b5fb4bcd.js"
           ]
         },
         "css": {
@@ -92,13 +92,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.1636f21f86fab076.js"
+            "main.ff92f4c80d9cf54d.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.dcd39dedabe23a95.css"
+            "main.bc158342e4d15b82.css"
           ]
         }
       },
@@ -119,13 +119,13 @@
           "async": [],
           "sync": [
             "remoteEntry.js",
-            "main.1636f21f86fab076.js"
+            "main.ff92f4c80d9cf54d.js"
           ]
         },
         "css": {
           "async": [],
           "sync": [
-            "main.dcd39dedabe23a95.css"
+            "main.bc158342e4d15b82.css"
           ]
         }
       },
@@ -151,17 +151,17 @@
       "assets": {
         "js": {
           "sync": [
-            "166.83516b5773a0f378.js",
+            "995.8423b4ed7a6ac91c.js",
             "__federation_expose_Page.7c616925ace51ae7.js"
           ],
           "async": [
             "6.76eea15bd340cebe.js",
-            "234.06149ff0fcf41309.js"
+            "234.36e94ddc2a529534.js"
           ]
         },
         "css": {
           "sync": [
-            "__federation_expose_Page.995f7e437a3d7181.css"
+            "__federation_expose_Page.70d2846bb4dd1801.css"
           ],
           "async": [
             "805.96a436512a272ef6.css"
@@ -180,7 +180,7 @@
       "assets": {
         "js": {
           "sync": [
-            "__federation_expose_Skeleton.be1d28dff6c80c1b.js"
+            "__federation_expose_Skeleton.de386dd1ce9be6b2.js"
           ],
           "async": [
             "6.76eea15bd340cebe.js"
@@ -188,7 +188,7 @@
         },
         "css": {
           "sync": [
-            "__federation_expose_Skeleton.995f7e437a3d7181.css"
+            "__federation_expose_Skeleton.70d2846bb4dd1801.css"
           ],
           "async": [
             "805.96a436512a272ef6.css"
