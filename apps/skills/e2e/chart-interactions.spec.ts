@@ -345,6 +345,55 @@ for (const renderPath of renderPaths) {
       await expect(stats(page)).toContainText("Frameworks");
     });
 
+    test("says so when the browser cannot encode the PNG, and saves it on a retry", async ({
+      page,
+    }) => {
+      // llmlint: ignore[e2e_not_mocked] The failure is induced at the browser's own PNG encoder, the boundary the export hands its drawing to: the first encode answers with no image, as a browser does when it cannot encode a canvas, and every later one is the browser's real encoder. The toolbar, the serialisation, the image decode and the canvas drawing all run unchanged.
+      await page.addInitScript(() => {
+        const encode = HTMLCanvasElement.prototype.toBlob;
+        let failures = 1;
+        HTMLCanvasElement.prototype.toBlob = function (
+          this: HTMLCanvasElement,
+          done: BlobCallback,
+          ...rest: [string?, number?]
+        ) {
+          if (failures > 0) {
+            failures--;
+            setTimeout(() => done(null));
+            return;
+          }
+          encode.call(this, done, ...rest);
+        };
+      });
+      await page.goto(renderPath.url);
+      const downloads: string[] = [];
+      page.on("download", (download) => {
+        downloads.push(download.suggestedFilename());
+      });
+      const save = page.getByRole("button", { name: "Download plot as a png" });
+
+      await save.click();
+      await expect(
+        page.getByText("The snapshot could not be taken", { exact: true }),
+      ).toBeVisible();
+      expect(downloads).toEqual([]);
+
+      // Pressing it again takes the snapshot the browser now encodes.
+      const saving = page.waitForEvent("download");
+      await save.click();
+      const download = await saving;
+      expect(download.suggestedFilename()).toBe("skills-chart.png");
+      const bytes = await readFile(await download.path());
+      expect([...bytes.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+      await expect(
+        page.getByText("Snapshot saved as skills-chart.png", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("The snapshot could not be taken"),
+      ).toHaveCount(0);
+      expect(downloads).toEqual(["skills-chart.png"]);
+    });
+
     test("opens the styled two-paragraph info tooltip by pointer and keyboard, with no native title", async ({
       page,
     }) => {
