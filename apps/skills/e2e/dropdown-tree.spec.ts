@@ -285,6 +285,27 @@ for (const renderPath of renderPaths) {
   });
 }
 
+/**
+ * Asserts the focused row draws a visible focus ring: a solid outline at
+ * least 2px wide, in a colour other than the pane it sits on.
+ */
+async function expectFocusRing(page: Page, focused: Locator) {
+  const surface = await page
+    .getByRole("region", { name: "Skills dropdown browser" })
+    .evaluate((pane) => getComputedStyle(pane).backgroundColor);
+  const ring = await focused.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      style: style.outlineStyle,
+      width: Number.parseFloat(style.outlineWidth),
+      color: style.outlineColor,
+    };
+  });
+  expect(ring.style).toBe("solid");
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+  expect(ring.color).not.toBe(surface);
+}
+
 /** Programming, then Software Development, then Back-End Development's Flask. */
 async function expectThreeLevelsOpen(tree: Locator) {
   const programming = group(tree, "Programming");
@@ -344,21 +365,25 @@ for (const renderPath of renderPaths)
 
     test("opens a path three levels deep by keyboard", async ({ page }) => {
       const tree = await openDropdownsByKeyboard(page, renderPath.url);
-      await page.keyboard.press("Tab");
-      await expect(category(tree, "Programming")).toBeFocused();
-      await page.keyboard.press("Enter");
-      await page.keyboard.press("Tab");
       const programming = group(tree, "Programming");
-      await expect(branch(programming, "Software Development")).toBeFocused();
-      await page.keyboard.press("Enter");
-      await page.keyboard.press("Tab");
-      await expect(
-        branch(
-          group(programming, "Software Development"),
-          "Back-End Development",
-        ),
-      ).toBeFocused();
-      await page.keyboard.press("Space");
+      // Each Tab lands on the next row down the path, the category and then
+      // each nested row it opened, and each shows its focus ring.
+      for (const [reached, key] of [
+        [category(tree, "Programming"), "Enter"],
+        [branch(programming, "Software Development"), "Enter"],
+        [
+          branch(
+            group(programming, "Software Development"),
+            "Back-End Development",
+          ),
+          "Space",
+        ],
+      ] as const) {
+        await page.keyboard.press("Tab");
+        await expect(reached).toBeFocused();
+        await expectFocusRing(page, reached);
+        await page.keyboard.press(key);
+      }
       await expectThreeLevelsOpen(tree);
     });
   });
@@ -403,24 +428,11 @@ for (const viewport of [
         page,
       }) => {
         const tree = await openDropdownsByKeyboard(page, renderPath.url);
-        const surface = await page
-          .getByRole("region", { name: "Skills dropdown browser" })
-          .evaluate((pane) => getComputedStyle(pane).backgroundColor);
         for (const name of liveCategories) {
           await page.keyboard.press("Tab");
           const row = category(tree, name);
           await expect(row).toBeFocused();
-          const ring = await row.evaluate((element) => {
-            const style = getComputedStyle(element);
-            return {
-              style: style.outlineStyle,
-              width: Number.parseFloat(style.outlineWidth),
-              color: style.outlineColor,
-            };
-          });
-          expect(ring.style).toBe("solid");
-          expect(ring.width).toBeGreaterThanOrEqual(2);
-          expect(ring.color).not.toBe(surface);
+          await expectFocusRing(page, row);
         }
       });
     });
