@@ -21,6 +21,7 @@ import {
   zoomOutFrom,
 } from "./chart-layout";
 import { CATEGORY_PAINT } from "./chart-palette";
+import { must } from "./must";
 import { chartCategories } from "./use-chart-model";
 
 function node(
@@ -60,7 +61,7 @@ test("draws each category as a wedge and the skills inside it on the ring beyond
       ["presentation/presentation", "Presentation, level 4", false],
     ],
   );
-  const wedge = segments[0] as Segment;
+  const wedge = must(segments[0], "segment 0");
   expect([wedge.inner, wedge.outer, wedge.start]).toEqual([0, TOP_SPLIT, 0]);
   // Programming's two skills take two thirds of the circle, the empty
   // category's sliver the rest.
@@ -80,7 +81,7 @@ test("zoomed in, draws the zoomed node as the centre and its children around it"
     ["programming/back-end", true],
     ["programming/back-end/flask", false],
   ]);
-  const centre = segments[0] as Segment;
+  const centre = must(segments[0], "segment 0");
   expect([centre.start, centre.end, centre.inner, centre.outer]).toEqual([
     0,
     FULL,
@@ -113,7 +114,7 @@ test("starts a zoom in from the span the zoomed segment had, and a zoom out stre
 });
 
 test("moves every segment from where the zoom started to its resting place", () => {
-  const ring = layoutChart(categories, [programming])[1] as Segment;
+  const ring = must(layoutChart(categories, [programming])[1], "segment 1");
   const from = zoomInFrom(0, 90);
 
   expect(tween(ring, from, TOP_SPLIT, ZOOMED_SPLIT, 0)).toEqual([
@@ -148,13 +149,13 @@ function corners(item: Segment) {
   const height = place.size * LINE;
   const length = place.length + place.size * OVERHANG;
   return [-1, 1].flatMap((sx) =>
-    [-1, 1].map((sy) => {
+    [-1, 1].map((sy): [number, number] => {
       const dx = (sx * length) / 2;
       const dy = (sy * height) / 2;
       return [
         place.x + dx * Math.cos(turn) - dy * Math.sin(turn),
         place.y + dx * Math.sin(turn) + dy * Math.cos(turn),
-      ] as const;
+      ];
     }),
   );
 }
@@ -173,9 +174,10 @@ function inside(item: Segment, x: number, y: number) {
 test("writes every name that fits inside its own segment, at every level of the real tree", () => {
   const tree = buildSkillTree(skills);
   const ordered = chartCategories(tree);
-  const programmingNode = ordered.find(
-    (item) => item.id === "programming",
-  ) as SkillTreeNode;
+  const programmingNode = must(
+    ordered.find((item) => item.id === "programming"),
+    "the Programming category",
+  );
   const views = [[], [programmingNode]];
   let labelled = 0;
   for (const view of views)
@@ -190,10 +192,10 @@ test("writes every name that fits inside its own segment, at every level of the 
 
 test("writes a ring label along its radius, read left to right on both halves", () => {
   const right = layoutChart([node("a", "A", [node("b", "Left")])], []);
-  const place = placeLabel(right[0] as Segment);
+  const place = placeLabel(must(right[0], "segment 0"));
   expect(place?.rotate).toBeCloseTo(FULL / 2 - 90);
   const quarter: Segment = {
-    ...(right[1] as Segment),
+    ...must(right[1], "segment 1"),
     start: 60,
     end: 120,
   };
@@ -206,23 +208,23 @@ test("writes a ring label along its radius, read left to right on both halves", 
 
 test("leaves a name unwritten only when it cannot fit", () => {
   const sliver: Segment = {
-    ...(layoutChart(categories, [])[2] as Segment),
+    ...must(layoutChart(categories, [])[2], "segment 2"),
     start: 0,
     end: 0.2,
   };
   expect(placeLabel(sliver)).toBeNull();
   const tinyCentre: Segment = {
-    ...(layoutChart(categories, [programming])[0] as Segment),
+    ...must(layoutChart(categories, [programming])[0], "segment 0"),
     outer: 6,
   };
   expect(placeLabel(tinyCentre)).toBeNull();
   const longName: Segment = {
-    ...(layoutChart(categories, [programming])[0] as Segment),
+    ...must(layoutChart(categories, [programming])[0], "segment 0"),
     node: node("long", "Wm".repeat(60)),
   };
   expect(placeLabel(longName)).toBeNull();
   expect(
-    placeLabel(layoutChart(categories, [programming])[0] as Segment),
+    placeLabel(must(layoutChart(categories, [programming])[0], "segment 0")),
   ).toMatchObject({
     x: 250,
     y: 250,
@@ -233,7 +235,9 @@ test("leaves a name unwritten only when it cannot fit", () => {
 
 test("anchors a label beside the middle of its segment's outer edge, or the centre's right edge", () => {
   const segments = layoutChart(categories, [programming]);
-  expect(anchorOf(segments[0] as Segment)).toEqual(point(ZOOMED_SPLIT, 90));
-  const ring = segments[1] as Segment;
+  expect(anchorOf(must(segments[0], "segment 0"))).toEqual(
+    point(ZOOMED_SPLIT, 90),
+  );
+  const ring = must(segments[1], "segment 1");
   expect(anchorOf(ring)).toEqual(point(OUTER, (ring.start + ring.end) / 2));
 });

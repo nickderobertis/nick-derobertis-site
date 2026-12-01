@@ -2,6 +2,7 @@ import type { SkillTree, SkillTreeNode } from "@site/data-access-skills";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Chart } from "./chart";
+import { must } from "./must";
 
 function node(
   id: string,
@@ -36,10 +37,7 @@ const tree: SkillTree = {
 // reduced motion; use-chart-model.spec.ts and the browser journeys cover the
 // animation itself.
 beforeEach(() => {
-  vi.stubGlobal(
-    "matchMedia",
-    () => ({ matches: true }) as unknown as MediaQueryList,
-  );
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
 });
 
 afterEach(() => {
@@ -59,9 +57,12 @@ function segmentNames() {
 
 /** The drawn segment carrying `name` as its label. */
 function drawn(name: string) {
-  return screen
-    .getByRole("img", { name: "Skills sunburst chart" })
-    .querySelectorAll("g")[segmentNames().indexOf(name)] as SVGGElement;
+  return must(
+    screen
+      .getByRole("img", { name: "Skills sunburst chart" })
+      .querySelectorAll("g")[segmentNames().indexOf(name)],
+    `the drawn segment ${name}`,
+  );
 }
 
 function stats() {
@@ -184,7 +185,7 @@ test("a tap zooms in and leaves the tapped segment's facts showing, where a hove
 
 test("moves between segments with the arrow keys and zooms with Enter and Escape", () => {
   render(<Chart tree={tree} />);
-  const first = segmentButtons()[0] as HTMLButtonElement;
+  const first = must(segmentButtons()[0], "segment button 0");
   act(() => first.focus());
   expect(stats()).toHaveTextContent("Programming");
   expect(document.querySelector(".segment-focus-ring")).not.toBeNull();
@@ -192,39 +193,55 @@ test("moves between segments with the arrow keys and zooms with Enter and Escape
   fireEvent.keyDown(first, { key: "ArrowRight" });
   expect(segmentButtons()[1]).toHaveFocus();
   expect(segmentButtons()[1]?.tabIndex).toBe(0);
-  fireEvent.keyDown(segmentButtons()[1] as HTMLElement, { key: "ArrowLeft" });
+  fireEvent.keyDown(must(segmentButtons()[1], "segment button 1"), {
+    key: "ArrowLeft",
+  });
   expect(segmentButtons()[0]).toHaveFocus();
-  fireEvent.keyDown(segmentButtons()[0] as HTMLElement, { key: "ArrowUp" });
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "ArrowUp",
+  });
   expect(segmentButtons()[6]).toHaveFocus();
-  fireEvent.keyDown(segmentButtons()[6] as HTMLElement, { key: "ArrowDown" });
+  fireEvent.keyDown(must(segmentButtons()[6], "segment button 6"), {
+    key: "ArrowDown",
+  });
   expect(segmentButtons()[0]).toHaveFocus();
-  fireEvent.keyDown(segmentButtons()[0] as HTMLElement, { key: "End" });
-  fireEvent.keyDown(segmentButtons()[6] as HTMLElement, { key: "Home" });
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "End",
+  });
+  fireEvent.keyDown(must(segmentButtons()[6], "segment button 6"), {
+    key: "Home",
+  });
   expect(segmentButtons()[0]).toHaveFocus();
   // Other keys are left to the browser.
-  fireEvent.keyDown(segmentButtons()[0] as HTMLElement, { key: "a" });
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "a",
+  });
   expect(segmentButtons()[0]).toHaveFocus();
   // Escape at the top has nowhere to go.
-  fireEvent.keyDown(segmentButtons()[0] as HTMLElement, { key: "Escape" });
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "Escape",
+  });
   expect(segmentNames()).toHaveLength(7);
 
-  pressEnter(segmentButtons()[0] as HTMLElement);
+  pressEnter(must(segmentButtons()[0], "segment button 0"));
   expect(segmentNames()).toHaveLength(3);
   // Focus follows into the new view, on its centre.
   expect(segmentButtons()[0]).toHaveFocus();
 
-  fireEvent.keyDown(segmentButtons()[0] as HTMLElement, { key: "Escape" });
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "Escape",
+  });
   expect(segmentNames()).toHaveLength(7);
   expect(segmentButtons()[0]).toHaveFocus();
 
-  fireEvent.blur(segmentButtons()[0] as HTMLElement);
+  fireEvent.blur(must(segmentButtons()[0], "segment button 0"));
   expect(stats()).not.toBeInTheDocument();
   expect(document.querySelector(".segment-focus-ring")).toBeNull();
 });
 
 test("a leaf pressed from the keyboard keeps its view and its focus", () => {
   render(<Chart tree={tree} />);
-  pressEnter(segmentButtons()[2] as HTMLElement);
+  pressEnter(must(segmentButtons()[2], "segment button 2"));
 
   expect(segmentNames()).toHaveLength(7);
   expect(segmentButtons()[2]).toHaveFocus();

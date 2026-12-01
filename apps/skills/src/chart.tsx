@@ -1,20 +1,13 @@
 import type { SkillTree } from "@site/data-access-skills";
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { ChartControls } from "./chart-controls";
-import { arc } from "./chart-geometry";
-import {
-  type Arc,
-  anchorOf,
-  keyOf,
-  placeLabel,
-  type Segment,
-  splitFor,
-  tween,
-} from "./chart-layout";
+import { anchorOf, keyOf, placeLabel, type Segment } from "./chart-layout";
 import { ChartSegments } from "./chart-segments";
 import { ChartToolbar } from "./chart-toolbar";
 import { SkillDetails } from "./skill-details";
 import { useChartModel } from "./use-chart-model";
+import { useChartPointer } from "./use-chart-pointer";
+import { useSegmentGeometry } from "./use-segment-geometry";
 
 /** A segment's name, written along it at the size that fits, or nothing when none does. */
 function SegmentLabel({ item }: { item: Segment }) {
@@ -50,27 +43,13 @@ function SegmentLabel({ item }: { item: Segment }) {
 export function Chart({ tree }: { tree: SkillTree }) {
   const model = useChartModel(tree);
   const svg = useRef<SVGSVGElement>(null);
-  const pointer = useRef("mouse");
-  const ringState = useState<string | null>(null);
+  const chartPointer = useChartPointer(model);
+  const draw = useSegmentGeometry(model.path, model.zoom);
   const instructionId = useId();
   const zoom = model.zoom;
-  const toSplit = splitFor(model.path);
   const viewKey = keyOf(model.path);
-  const ring = zoom
-    ? null
-    : (model.segments.find((item) => item.key === ringState[0]) ?? null);
+  const ring = chartPointer.ring;
   const shown = model.shown;
-
-  function geometry(item: Segment): Arc {
-    return zoom
-      ? tween(item, zoom.from, zoom.fromSplit, toSplit, zoom.progress)
-      : [item.start, item.end, item.inner, item.outer];
-  }
-
-  function draw(item: Segment) {
-    const at = geometry(item);
-    return arc(at[2], at[3], at[0], at[1]);
-  }
 
   return (
     <div className="chart-wrap">
@@ -88,9 +67,7 @@ export function Chart({ tree }: { tree: SkillTree }) {
         data-graphic="chart"
         role="img"
         aria-label="Skills sunburst chart"
-        onPointerDown={(event) => {
-          pointer.current = event.pointerType;
-        }}
+        onPointerDown={chartPointer.pressed}
       >
         {model.segments.map((item) => (
           // biome-ignore lint/a11y/noStaticElementInteractions: the drawn chart is one image to assistive technology; every segment's keyboard and screen-reader route is its button in ChartSegments below.
@@ -99,13 +76,9 @@ export function Chart({ tree }: { tree: SkillTree }) {
             className={
               item.centre ? "skill-sector centre-sector" : "skill-sector"
             }
-            onPointerEnter={(event) => {
-              if (event.pointerType !== "touch") model.setHovered(item.key);
-            }}
-            onPointerLeave={(event) => {
-              if (event.pointerType !== "touch") model.setHovered(null);
-            }}
-            onClick={() => model.activate(item, pointer.current === "touch")}
+            onPointerEnter={(event) => chartPointer.entered(item, event)}
+            onPointerLeave={chartPointer.left}
+            onClick={() => chartPointer.clicked(item)}
           >
             <path d={draw(item)} fill={item.fill} stroke="#ffffff" />
             {zoom ? null : <SegmentLabel item={item} />}
@@ -126,22 +99,13 @@ export function Chart({ tree }: { tree: SkillTree }) {
         describedBy={instructionId}
         onActivate={(item) => model.activate(item, false)}
         onEscape={model.zoomOut}
-        onFocusChange={(key) => {
-          ringState[1](key);
-          model.setFocused(key);
-        }}
+        onFocusChange={chartPointer.focused}
       />
       <ChartControls
         centre={model.centre}
         centreKey={viewKey}
         categories={model.categories}
-        onExplore={(category) =>
-          model.zoomInto(
-            // The category buttons are only offered at the top level, where
-            // every category is drawn as a segment keyed by its id.
-            model.segments.find((item) => item.key === category.id) as Segment,
-          )
-        }
+        onExplore={chartPointer.explore}
         onZoomOut={model.zoomOut}
         onSpotlight={model.setFocused}
       />

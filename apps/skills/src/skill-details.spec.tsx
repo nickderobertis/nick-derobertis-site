@@ -2,6 +2,7 @@ import type { SkillTreeNode } from "@site/data-access-skills";
 import { render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { expect, test } from "vitest";
+import { must } from "./must";
 import { SkillDetails } from "./skill-details";
 
 function skill(overrides: Partial<SkillTreeNode> = {}): SkillTreeNode {
@@ -70,14 +71,21 @@ test("says a figure is unrecorded rather than reporting it as none", () => {
   expect(within(panel).getByText("First use not recorded")).toBeInTheDocument();
 });
 
+/** A box at the page's top left, `width` by `height`, as layout reports one. */
+function box(width: number, height: number): DOMRect {
+  const edges = { x: 0, y: 0, left: 0, top: 0, width, height };
+  return {
+    ...edges,
+    right: width,
+    bottom: height,
+    toJSON: () => edges,
+  };
+}
+
 test("sits beside its anchor, on the side facing away from the chart's centre", () => {
   const original = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function (this: Element) {
-    return (
-      this instanceof SVGSVGElement
-        ? { left: 0, top: 0, width: 500, height: 500 }
-        : { left: 0, top: 0, width: 600, height: 500 }
-    ) as DOMRect;
+    return this instanceof SVGSVGElement ? box(500, 500) : box(600, 500);
   };
   const offsetWidth = Object.getOwnPropertyDescriptor(
     HTMLElement.prototype,
@@ -106,12 +114,12 @@ test("sits beside its anchor, on the side facing away from the chart's centre", 
     Object.defineProperty(
       HTMLElement.prototype,
       "offsetWidth",
-      offsetWidth as PropertyDescriptor,
+      must(offsetWidth, "the offsetWidth property"),
     );
     Object.defineProperty(
       HTMLElement.prototype,
       "offsetHeight",
-      offsetHeight as PropertyDescriptor,
+      must(offsetHeight, "the offsetHeight property"),
     );
   }
 });

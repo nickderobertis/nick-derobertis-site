@@ -6,7 +6,7 @@ import {
 } from "@site/data-access-skills";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { Segment } from "./chart-layout";
+import { must } from "./must";
 import { chartCategories, useChartModel } from "./use-chart-model";
 
 function node(id: string, children: SkillTreeNode[] = []): SkillTreeNode {
@@ -33,13 +33,9 @@ const tree: SkillTree = {
 
 /** Asks the browser for reduced motion, as a visitor's system setting does. */
 function reduceMotion(reduce: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    (query: string) =>
-      ({
-        matches: reduce && query === "(prefers-reduced-motion: reduce)",
-      }) as MediaQueryList,
-  );
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: reduce && query === "(prefers-reduced-motion: reduce)",
+  }));
 }
 
 afterEach(() => {
@@ -50,7 +46,10 @@ function segment(
   result: { current: ReturnType<typeof useChartModel> },
   key: string,
 ) {
-  return result.current.segments.find((item) => item.key === key) as Segment;
+  return must(
+    result.current.segments.find((item) => item.key === key),
+    `the segment ${key}`,
+  );
 }
 
 test("opens on the whole tree, at rest, with nothing shown", () => {

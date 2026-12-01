@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { chartPng, downloadPng, PNG_NAME, standaloneSvg } from "./chart-export";
+import { must } from "./must";
 
 // jsdom neither decodes images nor draws on a canvas, so these stand in for
 // the browser's own; apps/skills/e2e/chart-interactions.spec.ts downloads the
@@ -7,7 +8,7 @@ import { chartPng, downloadPng, PNG_NAME, standaloneSvg } from "./chart-export";
 
 function chart() {
   document.body.innerHTML = `<svg viewBox="0 0 500 500"><path d="M0 0" fill="#267bb5"/><path data-export="skip" d="M1 1"/><text fill="#fff">Python</text></svg>`;
-  return document.querySelector("svg") as SVGSVGElement;
+  return must(document.querySelector("svg"), "the chart");
 }
 
 /** A stand-in Image that loads, or fails to, as soon as it is given a source. */

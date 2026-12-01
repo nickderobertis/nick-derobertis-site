@@ -8,6 +8,15 @@ function channels(hex: string) {
   );
 }
 
+/** A colour's red, green and blue channels, 0 to 255. */
+function rgb(hex: string): [number, number, number] {
+  return [
+    Number.parseInt(hex.slice(1, 3), 16),
+    Number.parseInt(hex.slice(3, 5), 16),
+    Number.parseInt(hex.slice(5, 7), 16),
+  ];
+}
+
 /** `hex` mixed with white, `amount` of the way. */
 function tint(hex: string, amount: number) {
   return `#${channels(hex)
@@ -22,11 +31,12 @@ function tint(hex: string, amount: number) {
 /** WCAG 2 contrast ratio between two `#rrggbb` colours. */
 function contrast(first: string, second: string) {
   const luminance = (hex: string) => {
-    const [r, g, b] = channels(hex).map((value) => {
+    const linear = (value: number) => {
       const unit = value / 255;
       return unit <= 0.04045 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
-    }) as [number, number, number];
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [r, g, b] = rgb(hex);
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   };
   const a = luminance(first);
   const b = luminance(second);
@@ -71,7 +81,7 @@ test("writes on every segment colour and skill tint in the ink that contrasts mo
     for (const [fill, ink] of [
       [paint.fill, paint.ink],
       [paint.tint, paint.tintInk],
-    ] as const) {
+    ] satisfies [string, string][]) {
       expect(ink, fill).toBe(bestInk(fill));
       expect(contrast(fill, ink), fill).toBeGreaterThanOrEqual(4.5);
     }

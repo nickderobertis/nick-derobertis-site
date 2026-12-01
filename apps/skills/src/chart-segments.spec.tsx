@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { layoutChart } from "./chart-layout";
 import { ChartSegments } from "./chart-segments";
+import { must } from "./must";
 
 function node(
   id: string,
@@ -75,7 +76,9 @@ test("moves focus with the arrow keys, Home and End, wrapping at either end, and
   expect(onFocusChange).toHaveBeenLastCalledWith("programming");
 
   const press = (key: string) =>
-    fireEvent.keyDown(document.activeElement as Element, { key });
+    fireEvent.keyDown(must(document.activeElement, "a focused element"), {
+      key,
+    });
   press("ArrowDown");
   expect(buttons()[1]).toHaveFocus();
   expect(buttons()[1]?.tabIndex).toBe(0);
@@ -92,7 +95,7 @@ test("moves focus with the arrow keys, Home and End, wrapping at either end, and
   press("Home");
   expect(buttons()[0]).toHaveFocus();
 
-  fireEvent.blur(buttons()[0] as HTMLElement);
+  fireEvent.blur(must(buttons()[0], "segment button 0"));
   expect(onFocusChange).toHaveBeenLastCalledWith(null);
 });
 
@@ -101,26 +104,26 @@ test("hands a pressed segment over, and asks to zoom out on Escape", () => {
   const onEscape = vi.fn();
   render(segments(zoomed, { onActivate, onEscape }, "programming"));
 
-  fireEvent.click(buttons()[1] as HTMLElement);
+  fireEvent.click(must(buttons()[1], "segment button 1"));
   expect(onActivate).toHaveBeenCalledWith(zoomed[1]);
-  fireEvent.keyDown(buttons()[0] as HTMLElement, { key: "Escape" });
+  fireEvent.keyDown(must(buttons()[0], "segment button 0"), { key: "Escape" });
   expect(onEscape).toHaveBeenCalledOnce();
   // Other keys are the browser's.
-  fireEvent.keyDown(buttons()[0] as HTMLElement, { key: "Tab" });
+  fireEvent.keyDown(must(buttons()[0], "segment button 0"), { key: "Tab" });
   expect(onEscape).toHaveBeenCalledOnce();
 });
 
 test("follows a keyboard zoom into the new view, starting on its first segment", () => {
   const view = render(segments(top, {}, ""));
   act(() => buttons()[0]?.focus());
-  fireEvent.click(buttons()[0] as HTMLElement);
+  fireEvent.click(must(buttons()[0], "segment button 0"));
 
   view.rerender(segments(zoomed, {}, "programming"));
   expect(buttons()[0]).toHaveFocus();
   expect(buttons()[0]?.tabIndex).toBe(0);
 
   // Escape from a zoomed view follows focus back out the same way.
-  fireEvent.keyDown(buttons()[0] as HTMLElement, { key: "Escape" });
+  fireEvent.keyDown(must(buttons()[0], "segment button 0"), { key: "Escape" });
   view.rerender(segments(top, {}, ""));
   expect(buttons()[0]).toHaveFocus();
 });
@@ -128,7 +131,7 @@ test("follows a keyboard zoom into the new view, starting on its first segment",
 test("leaves focus alone when the view changes without the keyboard asking", () => {
   const view = render(segments(top, {}, ""));
   // A leaf has nowhere to zoom, so pressing it does not move focus later.
-  fireEvent.click(buttons()[1] as HTMLElement);
+  fireEvent.click(must(buttons()[1], "segment button 1"));
 
   view.rerender(segments(zoomed, {}, "programming"));
   expect(document.body).toHaveFocus();

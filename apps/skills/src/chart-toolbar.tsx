@@ -1,5 +1,5 @@
-import { type RefObject, useState } from "react";
-import { downloadPng, PNG_NAME } from "./chart-export";
+import type { RefObject } from "react";
+import { useSnapshot } from "./use-snapshot";
 
 /**
  * The live chart's toolbar, kept to the two tools it offers a visitor: saving
@@ -16,22 +16,10 @@ export function ChartToolbar({
   hoverOn: boolean;
   onToggleHover: () => void;
 }) {
-  const noticeState = useState("");
-  const setNotice = noticeState[1];
+  const snapshot = useSnapshot(chart);
   return (
     <div className="chart-toolbar">
-      <button
-        type="button"
-        onClick={() => {
-          setNotice("Taking snapshot…");
-          // The button is drawn beside the chart, so the chart is mounted
-          // whenever it can be pressed.
-          downloadPng(chart.current as SVGSVGElement).then(
-            () => setNotice(`Snapshot saved as ${PNG_NAME}`),
-            () => setNotice("The snapshot could not be taken"),
-          );
-        }}
-      >
+      <button type="button" onClick={snapshot.take}>
         Download plot as a png
       </button>
       <button type="button" aria-pressed={hoverOn} onClick={onToggleHover}>
@@ -40,7 +28,7 @@ export function ChartToolbar({
       {/* A polite live region rather than a status: the pane's status is its
           loading state, which Home and the shell count by that role. */}
       <span className="chart-notice" aria-live="polite">
-        {noticeState[0]}
+        {snapshot.notice}
       </span>
     </div>
   );
