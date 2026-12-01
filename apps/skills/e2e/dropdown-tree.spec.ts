@@ -111,11 +111,7 @@ function rowsOf(snapshot: string): RenderedRow[] {
  * The bar is drawn for a sighted visitor and hidden from a screen reader,
  * which reads the level written beside it, so both are checked.
  */
-async function expectRowFacts(
-  item: Locator,
-  level: number,
-  factsLine: string,
-) {
+async function expectRowFacts(item: Locator, level: number, factsLine: string) {
   await expect(item).toContainText(`Level ${level} of 5.`);
   // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader; what is asserted is that a sighted visitor sees it, drawn to that level's share, so its track can only be reached by its class.
   const track = item.locator(".skill-level-bar").first();
