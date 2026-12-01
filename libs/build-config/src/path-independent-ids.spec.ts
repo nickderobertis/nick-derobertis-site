@@ -28,7 +28,7 @@ import { remoteConfig } from "./rspack-remote";
  * from the task environment and writes its groups only for a production
  * build, so both are declared for the call and then put back.
  */
-function generatedSplitChunks() {
+function generatedCacheGroups() {
   const saved = {
     NODE_ENV: process.env.NODE_ENV,
     NX_TASK_TARGET_PROJECT: process.env.NX_TASK_TARGET_PROJECT,
@@ -52,7 +52,7 @@ function generatedSplitChunks() {
   }
 }
 
-const generated = generatedSplitChunks();
+const generated = generatedCacheGroups();
 
 /**
  * A miniature of one of this workspace's remotes: a container exposing a page,
