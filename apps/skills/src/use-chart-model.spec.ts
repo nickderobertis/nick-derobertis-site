@@ -1,4 +1,9 @@
-import type { SkillTree, SkillTreeNode } from "@site/data-access-skills";
+import {
+  buildSkillTree,
+  type SkillTree,
+  type SkillTreeNode,
+  skills,
+} from "@site/data-access-skills";
 import { act, renderHook } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { chartCategories, useChartModel } from "./use-chart-model";
@@ -72,5 +77,23 @@ test("draws the categories in the live sunburst's order, any it does not name la
     "programming",
     "presentation",
     "unnamed",
+  ]);
+});
+
+// The chart's order names the categories by id, and the CV data names them
+// too; drawn over the tree that data builds, every category the views open on
+// is one the order places, in the live sunburst's order, so a category id
+// renamed on either side fails here instead of drifting to the end unnoticed.
+test("places every category of the CV data's own tree in the live sunburst's order", () => {
+  expect(
+    chartCategories(buildSkillTree(skills)).map((category) => category.title),
+  ).toEqual([
+    "Frameworks",
+    "Programming",
+    "Dev-Ops",
+    "Data Science",
+    "Other",
+    "Presentation",
+    "IoT",
   ]);
 });
