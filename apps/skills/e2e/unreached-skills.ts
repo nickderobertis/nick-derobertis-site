@@ -1,3 +1,4 @@
+// llmlint: ignore[tests_mirror_real_usage] The expected set of unshown skills must come from the one source of that data, the CV records the site consumes, rather than a restated copy (a hand-written list of them was rejected under contracts_have_one_source_or_a_drift_gate); the browser journeys that use it assert only what a user sees on the rendered page.
 import { displayName, skills } from "@site/data-access-skills";
 import { liveCategories } from "./live-snapshot";
 
