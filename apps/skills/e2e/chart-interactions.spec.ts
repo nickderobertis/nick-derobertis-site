@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { contrastViolations } from "@site/e2e-harness";
+import { z } from "zod";
 import { live } from "./live-snapshot";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
@@ -48,6 +49,16 @@ function stats(page: Page) {
   return page.getByRole("complementary", { name: "Skill stats" });
 }
 
+/**
+ * `value`, failing the journey with `what` was missing when the page has no
+ * such thing, rather than carrying a missing value on into later steps.
+ */
+function defined<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined)
+    throw new Error(`The page has no ${what}`);
+  return value;
+}
+
 /** The accessible names of the segments the chart is drawing now. */
 async function viewLabels(page: Page): Promise<string[]> {
   return segmentButtons(page).evaluateAll((buttons) =>
@@ -65,15 +76,17 @@ function nameOf(label: string) {
  * its children as the committed snapshot of the live site's tree lists them.
  */
 function liveView(path: readonly string[]): string[] {
-  return [path[path.length - 1] as string].concat(
-    live.rows
-      .filter(
-        (row) =>
-          row.length === path.length + 1 &&
-          path.every((name, index) => row[index] === name),
-      )
-      .map((row) => row[path.length] as string),
-  );
+  return path
+    .slice(-1)
+    .concat(
+      live.rows
+        .filter(
+          (row) =>
+            row.length === path.length + 1 &&
+            path.every((name, index) => row[index] === name),
+        )
+        .flatMap((row) => row.slice(path.length)),
+    );
 }
 
 /**
@@ -100,7 +113,9 @@ async function expectView(page: Page, path: readonly string[]) {
   // Labels are written once the zoom lands, so the centre's name is the sign
   // the view is at rest.
   await expect(
-    chart(page).getByText(path[path.length - 1] as string, { exact: true }),
+    chart(page).getByText(defined(path.at(-1), "zoomed node"), {
+      exact: true,
+    }),
   ).toBeVisible();
 }
 
@@ -115,7 +130,8 @@ async function pointIn(page: Page, label: string) {
   expect(index, label).toBeGreaterThanOrEqual(0);
   // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] A segment is a drawn shape inside one image, so it has no role a locator could reach; its index is the one its accessible button has, and the point is read off the shape the browser drew so the real pointer lands on it.
   return chart(page).evaluate((svg, at) => {
-    const path = svg.querySelectorAll("g > path")[at] as SVGPathElement;
+    const path = svg.querySelectorAll<SVGPathElement>("g > path")[at];
+    if (!path) throw new Error(`The chart draws no segment ${at}`);
     const box = path.getBBox();
     const inside = (x: number, y: number) =>
       path.isPointInFill(new DOMPoint(x, y));
@@ -146,17 +162,18 @@ async function pointIn(page: Page, label: string) {
         ? point
         : best,
     );
-    const screen = new DOMPoint(nearest[0], nearest[1]).matrixTransform(
-      path.getScreenCTM() as DOMMatrix,
-    );
+    const matrix = path.getScreenCTM();
+    if (!matrix) throw new Error("The segment is not drawn on screen");
+    const screen = new DOMPoint(nearest[0], nearest[1]).matrixTransform(matrix);
     return { x: screen.x, y: screen.y };
   }, index);
 }
 
 async function labelFor(page: Page, name: string) {
-  return (await viewLabels(page)).find(
-    (label) => nameOf(label) === name,
-  ) as string;
+  return defined(
+    (await viewLabels(page)).find((label) => nameOf(label) === name),
+    `segment named ${name}`,
+  );
 }
 
 /** Zooms down `DEEP_PATH` and back out by its centre, asserting each level. */
@@ -165,14 +182,15 @@ async function zoomThreeLevels(
   press: (x: number, y: number) => Promise<void>,
 ) {
   await expectView(page, []);
-  for (let depth = 1; depth <= DEEP_PATH.length; depth++) {
-    const target = await labelFor(page, DEEP_PATH[depth - 1] as string);
+  for (const [index, name] of DEEP_PATH.entries()) {
+    const depth = index + 1;
+    const target = await labelFor(page, name);
     const at = await pointIn(page, target);
     await press(at.x, at.y);
     await expectView(page, DEEP_PATH.slice(0, depth));
   }
   for (let depth = DEEP_PATH.length - 1; depth >= 0; depth--) {
-    const centre = (await viewLabels(page))[0] as string;
+    const centre = defined((await viewLabels(page))[0], "centre segment");
     const at = await pointIn(page, centre);
     await press(at.x, at.y);
     await expectView(page, DEEP_PATH.slice(0, depth));
@@ -333,10 +351,10 @@ for (const renderPath of renderPaths) {
         name: "Show closest data on hover",
       });
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
-      const python = await labelFor(page, "Frameworks");
+      const frameworks = await labelFor(page, "Frameworks");
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
-      const at = await pointIn(page, python);
+      const at = await pointIn(page, frameworks);
       await page.mouse.move(at.x, at.y);
       await expect(stats(page)).toHaveCount(0);
       await toggle.click();
@@ -348,6 +366,7 @@ for (const renderPath of renderPaths) {
     test("says so when the browser cannot encode the PNG, and saves it on a retry", async ({
       page,
     }) => {
+      // llmlint: ignore[tests_mirror_real_usage] No user action can make a browser fail to encode a canvas, yet that error path is what tells a visitor their download did not happen, so the journey induces it here and then retries through the real toolbar.
       // llmlint: ignore[e2e_not_mocked] The failure is induced at the browser's own PNG encoder, the boundary the export hands its drawing to: the first encode answers with no image, as a browser does when it cannot encode a canvas, and every later one is the browser's real encoder. The toolbar, the serialisation, the image decode and the canvas drawing all run unchanged.
       await page.addInitScript(() => {
         const encode = HTMLCanvasElement.prototype.toBlob;
@@ -438,7 +457,9 @@ for (const renderPath of renderPaths) {
         for (let step = 0; step < labels.length; step++) {
           const focused = segmentButtons(page).nth(step);
           await expect(focused).toBeFocused();
-          reached.push((await focused.getAttribute("aria-label")) as string);
+          reached.push(
+            defined(await focused.getAttribute("aria-label"), "segment name"),
+          );
           expect(await focusRingOn(page, step)).toBe(true);
           await page.keyboard.press("ArrowRight");
         }
@@ -523,9 +544,12 @@ for (const renderPath of renderPaths) {
       );
 
       // A tap on a skill with nothing inside it shows its facts too.
-      const leaf = (await viewLabels(page)).find(
-        (label, index) => index > 0 && nameOf(label) === "Python",
-      ) as string;
+      const leaf = defined(
+        (await viewLabels(page)).find(
+          (label, index) => index > 0 && nameOf(label) === "Python",
+        ),
+        "Python skill segment",
+      );
       const python = await pointIn(page, leaf);
       await page.touchscreen.tap(python.x, python.y);
       await expect(stats(page)).toContainText("Python");
@@ -597,7 +621,7 @@ async function labelledSegments(page: Page) {
       const box = text.getBBox();
       const matrix =
         text.transform.baseVal.consolidate()?.matrix ?? new DOMMatrix();
-      const corners = [
+      const corners: [number, number][] = [
         [box.x, box.y],
         [box.x + box.width, box.y],
         [box.x, box.y + box.height],
@@ -606,9 +630,7 @@ async function labelledSegments(page: Page) {
       if (
         corners.some(
           ([x, y]) =>
-            !path.isPointInFill(
-              new DOMPoint(x, y).matrixTransform(matrix as DOMMatrix),
-            ),
+            !path.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix)),
         )
       )
         overflowing.push(name);
@@ -638,7 +660,7 @@ async function topAndBottomSegments(page: Page) {
     );
     return [top.index, bottom.index];
   });
-  return extremes.map((index) => labels[index] as string);
+  return extremes.map((index) => defined(labels[index], `segment ${index}`));
 }
 
 /**
@@ -649,7 +671,8 @@ async function besideCheck(page: Page, label: string) {
   const index = (await viewLabels(page)).indexOf(label);
   const segment = await chart(page).evaluate((svg, at) => {
     // llmlint: ignore[e2e_uses_accessible_selectors] As above: the drawn shape the label must sit beside has no accessible form.
-    const path = svg.querySelectorAll("g > path")[at] as SVGPathElement;
+    const path = svg.querySelectorAll<SVGPathElement>("g > path")[at];
+    if (!path) throw new Error(`The chart draws no segment ${at}`);
     const box = path.getBoundingClientRect();
     return {
       left: box.left,
@@ -708,9 +731,13 @@ async function framesOfZoom(page: Page, start: () => Promise<void>) {
   await expect(chart(page)).toHaveAttribute("data-frames", /.+/, {
     timeout: 5000,
   });
-  const frames = JSON.parse(
-    (await chart(page).getAttribute("data-frames")) as string,
-  ) as string[];
+  const frames = z
+    .array(z.string())
+    .parse(
+      JSON.parse(
+        defined(await chart(page).getAttribute("data-frames"), "frame record"),
+      ),
+    );
   // Each change between consecutive frames is one step of the zoom.
   return frames.filter(
     (frame, index) => index > 0 && frame !== frames[index - 1],

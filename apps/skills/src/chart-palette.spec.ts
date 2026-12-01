@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { live, liveChartCategoryAccessibleLabels } from "../e2e/live-snapshot";
 import { CATEGORY_PAINT } from "./chart-palette";
 
 function channels(hex: string) {
@@ -45,9 +46,24 @@ test("checks its own arithmetic against WCAG's fixed points", () => {
   expect(contrast("#000000", "#ffffff")).toBeCloseTo(21);
 });
 
-test("tints each category's skills 30% toward white", () => {
+test("paints the categories in the live sunburst's colours, in the order it draws them", () => {
+  expect(CATEGORY_PAINT.map((paint) => paint.fill)).toEqual(
+    live.chart.categoryFills.map((entry) => entry.fill),
+  );
+  // The colours are listed in the order the live chart draws its categories,
+  // which is the order this chart draws them in too.
+  expect(live.chart.categoryFills.map((entry) => entry.category)).toEqual(
+    liveChartCategoryAccessibleLabels.map((label) =>
+      label.replace(/ category, \d+ skills$/, ""),
+    ),
+  );
+});
+
+test("tints each category's skills as the live chart's skill opacity shows them over white", () => {
   for (const paint of CATEGORY_PAINT)
-    expect(paint.tint, paint.fill).toBe(tint(paint.fill, 0.3));
+    expect(paint.tint, paint.fill).toBe(
+      tint(paint.fill, 1 - live.chart.leafOpacity),
+    );
 });
 
 test("writes on every segment colour and skill tint in the ink that contrasts more, at AA", () => {
