@@ -7,7 +7,10 @@ import { downloadPng, PNG_NAME } from "./chart-export";
  * could not be, as the live toolbar's notices do.
  */
 export function useSnapshot(chart: RefObject<SVGSVGElement | null>) {
-  const [notice, setNotice] = useState("");
+  // Indexed rather than destructured: the build targets browsers that need
+  // array destructuring compiled to a helper, which would grow the chunk.
+  const noticeState = useState("");
+  const setNotice = noticeState[1];
 
   function take() {
     setNotice("Taking snapshot…");
@@ -19,5 +22,5 @@ export function useSnapshot(chart: RefObject<SVGSVGElement | null>) {
     );
   }
 
-  return { notice, take };
+  return { notice: noticeState[0], take };
 }

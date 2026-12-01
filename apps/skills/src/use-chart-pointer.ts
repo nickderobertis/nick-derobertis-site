@@ -11,7 +11,10 @@ import type { useChartModel } from "./use-chart-model";
  */
 export function useChartPointer(model: ReturnType<typeof useChartModel>) {
   const pointer = useRef("mouse");
-  const [focusKey, setFocusKey] = useState<string | null>(null);
+  // Indexed rather than destructured, as useChartModel's state is, so the
+  // build adds no array-destructuring helper.
+  const focusState = useState<string | null>(null);
+  const focusKey = focusState[0];
   const ring = model.zoom
     ? null
     : (model.segments.find((item) => item.key === focusKey) ?? null);
@@ -33,7 +36,7 @@ export function useChartPointer(model: ReturnType<typeof useChartModel>) {
     },
     /** The keyboard moved onto the segment keyed `key`, or off the chart. */
     focused(key: string | null) {
-      setFocusKey(key);
+      focusState[1](key);
       model.setFocused(key);
     },
     explore(category: SkillTreeNode) {

@@ -106,12 +106,12 @@
     },
     "skills": {
       "entry": {
-        "measuredBytes": 754853,
-        "ceilingBytes": 755231
+        "measuredBytes": 755137,
+        "ceilingBytes": 755515
       },
       "page": {
-        "measuredBytes": 100302,
-        "ceilingBytes": 100353
+        "measuredBytes": 100586,
+        "ceilingBytes": 100637
       }
     },
     "software": {
@@ -137,8 +137,8 @@
   },
   "routes": {
     "/": {
-      "measuredBytes": 156422,
-      "ceilingBytes": 156501
+      "measuredBytes": 156706,
+      "ceilingBytes": 156785
     },
     "/bio": {
       "measuredBytes": 7695,

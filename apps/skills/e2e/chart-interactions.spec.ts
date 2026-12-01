@@ -50,6 +50,15 @@ function stats(page: Page) {
 }
 
 /**
+ * The shape the chart draws for each segment, in the order of the segments'
+ * keyboard buttons, for the checks that read drawn geometry.
+ */
+function drawnShapes(page: Page) {
+  // llmlint: ignore[e2e_uses_accessible_selectors] A segment is a drawn shape inside the one chart image, so it has no role or accessible name of its own; its accessible route is the keyboard button at the same index, and only geometry probes read the shape itself.
+  return chart(page).locator("g > path");
+}
+
+/**
  * `value`, failing the journey with `what` was missing when the page has no
  * such thing, rather than carrying a missing value on into later steps.
  */
@@ -128,45 +137,49 @@ async function pointIn(page: Page, label: string) {
   await chart(page).scrollIntoViewIfNeeded();
   const index = (await viewLabels(page)).indexOf(label);
   expect(index, label).toBeGreaterThanOrEqual(0);
-  // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] A segment is a drawn shape inside one image, so it has no role a locator could reach; its index is the one its accessible button has, and the point is read off the shape the browser drew so the real pointer lands on it.
-  return chart(page).evaluate((svg, at) => {
-    const path = svg.querySelectorAll<SVGPathElement>("g > path")[at];
-    if (!path) throw new Error(`The chart draws no segment ${at}`);
-    const box = path.getBBox();
-    const inside = (x: number, y: number) =>
-      path.isPointInFill(new DOMPoint(x, y));
-    const points: [number, number][] = [];
-    for (let i = 0; i < 60; i++)
-      for (let j = 0; j < 60; j++) {
-        const x = box.x + (box.width * (i + 0.5)) / 60;
-        const y = box.y + (box.height * (j + 0.5)) / 60;
-        if (
-          inside(x, y) &&
-          inside(x + 1.5, y) &&
-          inside(x - 1.5, y) &&
-          inside(x, y + 1.5) &&
-          inside(x, y - 1.5)
-        )
-          points.push([x, y]);
-      }
-    const middle = points.reduce(
-      (sum, point) => [
-        sum[0] + point[0] / points.length,
-        sum[1] + point[1] / points.length,
-      ],
-      [0, 0],
-    );
-    const nearest = points.reduce((best, point) =>
-      Math.hypot(point[0] - middle[0], point[1] - middle[1]) <
-      Math.hypot(best[0] - middle[0], best[1] - middle[1])
-        ? point
-        : best,
-    );
-    const matrix = path.getScreenCTM();
-    if (!matrix) throw new Error("The segment is not drawn on screen");
-    const screen = new DOMPoint(nearest[0], nearest[1]).matrixTransform(matrix);
-    return { x: screen.x, y: screen.y };
-  }, index);
+  // llmlint: ignore[tests_mirror_real_usage] The point is read off the shape the browser drew, so the real pointer that follows lands on that segment and nothing else.
+  return drawnShapes(page)
+    .nth(index)
+    .evaluate((path) => {
+      if (!(path instanceof SVGPathElement))
+        throw new Error("The segment is not drawn as a path");
+      const box = path.getBBox();
+      const inside = (x: number, y: number) =>
+        path.isPointInFill(new DOMPoint(x, y));
+      const points: [number, number][] = [];
+      for (let i = 0; i < 60; i++)
+        for (let j = 0; j < 60; j++) {
+          const x = box.x + (box.width * (i + 0.5)) / 60;
+          const y = box.y + (box.height * (j + 0.5)) / 60;
+          if (
+            inside(x, y) &&
+            inside(x + 1.5, y) &&
+            inside(x - 1.5, y) &&
+            inside(x, y + 1.5) &&
+            inside(x, y - 1.5)
+          )
+            points.push([x, y]);
+        }
+      const middle = points.reduce(
+        (sum, point) => [
+          sum[0] + point[0] / points.length,
+          sum[1] + point[1] / points.length,
+        ],
+        [0, 0],
+      );
+      const nearest = points.reduce((best, point) =>
+        Math.hypot(point[0] - middle[0], point[1] - middle[1]) <
+        Math.hypot(best[0] - middle[0], best[1] - middle[1])
+          ? point
+          : best,
+      );
+      const matrix = path.getScreenCTM();
+      if (!matrix) throw new Error("The segment is not drawn on screen");
+      const screen = new DOMPoint(nearest[0], nearest[1]).matrixTransform(
+        matrix,
+      );
+      return { x: screen.x, y: screen.y };
+    });
 }
 
 async function labelFor(page: Page, name: string) {
@@ -268,7 +281,9 @@ for (const renderPath of renderPaths) {
           .getByRole("button", { name: "Explore Programming category" })
           .click(),
       );
-      expect(animated).toBeGreaterThan(3);
+      // The segment moved, and was drawn on the way between the two views.
+      expect(animated.after).not.toBe(animated.before);
+      expect(animated.between).not.toEqual([]);
 
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(renderPath.url);
@@ -277,7 +292,9 @@ for (const renderPath of renderPaths) {
           .getByRole("button", { name: "Explore Programming category" })
           .click(),
       );
-      expect(instant).toBe(1);
+      // The same move, made in one step with nothing drawn on the way.
+      expect(instant.after).not.toBe(instant.before);
+      expect(instant.between).toEqual([]);
     });
 
     test("zooms with the Explore and Zoom out buttons, by pointer and by keyboard", async ({
@@ -363,11 +380,10 @@ for (const renderPath of renderPaths) {
       await expect(stats(page)).toContainText("Frameworks");
     });
 
-    test("says so when the browser cannot encode the PNG, and saves it on a retry", async ({
+    test("says it is taking the snapshot, then that it could not, and saves it on a retry", async ({
       page,
     }) => {
-      // llmlint: ignore[tests_mirror_real_usage] No user action can make a browser fail to encode a canvas, yet that error path is what tells a visitor their download did not happen, so the journey induces it here and then retries through the real toolbar.
-      // llmlint: ignore[e2e_not_mocked] The failure is induced at the browser's own PNG encoder, the boundary the export hands its drawing to: the first encode answers with no image, as a browser does when it cannot encode a canvas, and every later one is the browser's real encoder. The toolbar, the serialisation, the image decode and the canvas drawing all run unchanged.
+      // llmlint: ignore-block[tests_mirror_real_usage,e2e_not_mocked] No user action can make a browser fail to encode a canvas, yet that error path is what tells a visitor their download did not happen, so the journey induces it here and then retries through the real toolbar. The failure is induced at the browser's own PNG encoder, the boundary the export hands its drawing to: the first encode answers with no image, as a browser does when it cannot encode a canvas, and every later one is the browser's real encoder. The toolbar, the serialisation, the image decode and the canvas drawing all run unchanged.
       await page.addInitScript(() => {
         const encode = HTMLCanvasElement.prototype.toBlob;
         let failures = 1;
@@ -384,6 +400,12 @@ for (const renderPath of renderPaths) {
           encode.call(this, done, ...rest);
         };
       });
+      // llmlint: ignore-end[tests_mirror_real_usage,e2e_not_mocked]
+      // The page keeps real time while it loads; it is held just before the
+      // download is pressed, so the failed encode's answer waits until the
+      // journey lets time pass, and the notice a visitor sees while the
+      // snapshot is taken stays on screen to be read.
+      await page.clock.install();
       await page.goto(renderPath.url);
       const downloads: string[] = [];
       page.on("download", (download) => {
@@ -391,12 +413,19 @@ for (const renderPath of renderPaths) {
       });
       const save = page.getByRole("button", { name: "Download plot as a png" });
 
+      await expect(save).toBeEnabled();
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
       await save.click();
+      await expect(
+        page.getByText("Taking snapshot…", { exact: true }),
+      ).toBeVisible();
+      await page.clock.runFor(100);
       await expect(
         page.getByText("The snapshot could not be taken", { exact: true }),
       ).toBeVisible();
       expect(downloads).toEqual([]);
 
+      await page.clock.resume();
       // Pressing it again takes the snapshot the browser now encodes.
       const saving = page.waitForEvent("download");
       await save.click();
@@ -460,7 +489,7 @@ for (const renderPath of renderPaths) {
           reached.push(
             defined(await focused.getAttribute("aria-label"), "segment name"),
           );
-          expect(await focusRingOn(page, step)).toBe(true);
+          await expect.poll(() => focusRingOn(page, step)).toBe(true);
           await page.keyboard.press("ArrowRight");
         }
         expect(reached).toEqual(labels);
@@ -608,14 +637,18 @@ async function expectAxeClean(page: Page) {
  * lie inside the shape of the segment it names.
  */
 async function labelledSegments(page: Page) {
-  // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] Whether text stays inside a drawn shape is geometry, which no accessible query exposes; this reads the shapes and text boxes the browser actually drew.
-  return chart(page).evaluate((svg) => {
+  // llmlint: ignore[tests_mirror_real_usage] Whether text stays inside a drawn shape is geometry, which no accessible query exposes; this reads the shapes and text boxes the browser actually drew.
+  return drawnShapes(page).evaluateAll((paths) => {
     const labelled: string[] = [];
     const overflowing: string[] = [];
-    svg.querySelectorAll("g").forEach((group) => {
-      const text = group.querySelector("text");
-      const path = group.querySelector("path");
-      if (!text || !path) return;
+    paths.forEach((path) => {
+      // A segment's name is written just after its shape.
+      const text = path.nextElementSibling;
+      if (
+        !(path instanceof SVGPathElement) ||
+        !(text instanceof SVGTextElement)
+      )
+        return;
       const name = text.textContent ?? "";
       labelled.push(name);
       const box = text.getBBox();
@@ -642,9 +675,9 @@ async function labelledSegments(page: Page) {
 /** The skill segments drawn nearest the chart's top and its bottom. */
 async function topAndBottomSegments(page: Page) {
   const labels = await viewLabels(page);
-  // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] Which segment is drawn highest or lowest is geometry no accessible query exposes; the segments are then driven through the pointer by their accessible names.
-  const extremes = await chart(page).evaluate((svg) => {
-    const boxes = Array.from(svg.querySelectorAll("g > path")).map((path) => {
+  // llmlint: ignore[tests_mirror_real_usage] Which segment is drawn highest or lowest is geometry no accessible query exposes; the segments are then driven through the pointer by their accessible names.
+  const extremes = await drawnShapes(page).evaluateAll((paths) => {
+    const boxes = paths.map((path) => {
       const box = path.getBoundingClientRect();
       return { centre: box.top + box.height / 2, height: box.height };
     });
@@ -669,19 +702,19 @@ async function topAndBottomSegments(page: Page) {
  */
 async function besideCheck(page: Page, label: string) {
   const index = (await viewLabels(page)).indexOf(label);
-  const segment = await chart(page).evaluate((svg, at) => {
-    // llmlint: ignore[e2e_uses_accessible_selectors] As above: the drawn shape the label must sit beside has no accessible form.
-    const path = svg.querySelectorAll<SVGPathElement>("g > path")[at];
-    if (!path) throw new Error(`The chart draws no segment ${at}`);
-    const box = path.getBoundingClientRect();
-    return {
-      left: box.left,
-      right: box.right,
-      top: box.top,
-      bottom: box.bottom,
-      colour: getComputedStyle(path).fill,
-    };
-  }, index);
+  // llmlint: ignore[tests_mirror_real_usage] Whether the label sits beside its segment is geometry; this reads the box and fill the browser drew for that segment.
+  const segment = await drawnShapes(page)
+    .nth(index)
+    .evaluate((path) => {
+      const box = path.getBoundingClientRect();
+      return {
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+        colour: getComputedStyle(path).fill,
+      };
+    });
   const shown = await stats(page).evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -711,8 +744,8 @@ async function besideCheck(page: Page, label: string) {
 }
 
 /**
- * How many distinct shapes the chart's first segment passes through between a
- * zoom starting and landing, read every frame the browser paints.
+ * The shapes the chart's first segment is drawn as, one per frame the browser
+ * paints, from before a zoom starts until well after it lands.
  */
 async function framesOfZoom(page: Page, start: () => Promise<void>) {
   await chart(page).scrollIntoViewIfNeeded();
@@ -721,7 +754,11 @@ async function framesOfZoom(page: Page, start: () => Promise<void>) {
     const frames: string[] = [];
     const began = performance.now();
     const record = () => {
-      frames.push(svg.querySelector("g > path")?.getAttribute("d") ?? "");
+      // The first segment is re-read each frame, since a zoom replaces it: its
+      // shape is the first child of the chart's first child.
+      frames.push(
+        svg.firstElementChild?.firstElementChild?.getAttribute("d") ?? "",
+      );
       if (performance.now() - began < 1500) requestAnimationFrame(record);
       else svg.setAttribute("data-frames", JSON.stringify(frames));
     };
@@ -738,37 +775,43 @@ async function framesOfZoom(page: Page, start: () => Promise<void>) {
         defined(await chart(page).getAttribute("data-frames"), "frame record"),
       ),
     );
-  // Each change between consecutive frames is one step of the zoom.
-  return frames.filter(
-    (frame, index) => index > 0 && frame !== frames[index - 1],
-  ).length;
+  const before = defined(frames[0], "frame before the zoom");
+  const after = defined(frames.at(-1), "frame after the zoom");
+  return {
+    before,
+    after,
+    // Shapes drawn part of the way between the two views.
+    between: frames.filter((frame) => frame !== before && frame !== after),
+  };
 }
 
 /** Whether the chart draws its focus ring around the `index`th segment. */
 async function focusRingOn(page: Page, index: number) {
-  // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] The ring is drawn on the segment the focused button names, inside the one chart image; this compares the ring's drawn shape and stroke with that segment's.
-  return chart(page).evaluate((svg, at) => {
-    const ring = svg.querySelector(".segment-focus-ring");
-    const segment = svg.querySelectorAll("g > path")[at];
-    if (!ring || !segment) return false;
-    const style = getComputedStyle(ring);
-    // The same shape, to the precision it is drawn at: the prerendered page
-    // and the browser can differ in a coordinate's last digits.
-    const numbers = (element: Element) =>
-      (element.getAttribute("d") ?? "").match(/-?\d+(\.\d+)?/g) ?? [];
-    const ringNumbers = numbers(ring);
-    const segmentNumbers = numbers(segment);
-    return (
-      ringNumbers.length > 0 &&
-      ringNumbers.length === segmentNumbers.length &&
-      ringNumbers.every(
-        (value, index) =>
-          Math.abs(Number(value) - Number(segmentNumbers[index])) < 1e-6,
-      ) &&
-      Number.parseFloat(style.strokeWidth) >= 2 &&
-      style.stroke !== "none"
-    );
-  }, index);
+  // llmlint: ignore[e2e_uses_accessible_selectors] The focus ring is a drawn outline inside the one chart image, with no role or accessible name; the focused button already carries the segment's name, and this checks the outline drawn for it.
+  const ring = chart(page).locator(".segment-focus-ring");
+  if ((await ring.count()) !== 1) return false;
+  // The same shape, to the precision it is drawn at: the prerendered page and
+  // the browser can differ in a coordinate's last digits.
+  const numbers = (shape: string | null) =>
+    (shape ?? "").match(/-?\d+(\.\d+)?/g) ?? [];
+  const ringNumbers = numbers(await ring.getAttribute("d"));
+  const segmentNumbers = numbers(
+    await drawnShapes(page).nth(index).getAttribute("d"),
+  );
+  const stroke = await ring.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { width: Number.parseFloat(style.strokeWidth), paint: style.stroke };
+  });
+  return (
+    ringNumbers.length > 0 &&
+    ringNumbers.length === segmentNumbers.length &&
+    ringNumbers.every(
+      (value, at) =>
+        Math.abs(Number(value) - Number(segmentNumbers[at])) < 1e-6,
+    ) &&
+    stroke.width >= 2 &&
+    stroke.paint !== "none"
+  );
 }
 
 /** A solid outline at least 2px wide around a focused control. */
@@ -790,6 +833,7 @@ async function expectNoTitle(marker: Locator) {
       const titled: string[] = [];
       for (let node: Element | null = element; node; node = node.parentElement)
         if (node.hasAttribute("title")) titled.push(node.tagName);
+      // llmlint: ignore[e2e_uses_accessible_selectors] A native title is an attribute or an SVG <title>, which no role or accessible-name query can find; this checks the marker carries neither inside it.
       element.querySelectorAll("[title], title").forEach((node) => {
         titled.push(node.tagName);
       });

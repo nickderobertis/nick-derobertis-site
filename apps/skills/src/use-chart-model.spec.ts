@@ -106,7 +106,8 @@ test("animates a zoom over several frames unless reduced motion is asked for", a
     if (result.current.zoom) seen.add(result.current.zoom.progress);
     expect(result.current.zoom).toBeNull();
   });
-  expect(seen.size).toBeGreaterThan(1);
+  // It passed through a view part of the way between the two.
+  expect([...seen].some((progress) => progress > 0 && progress < 1)).toBe(true);
   expect(result.current.centre).toBe(programming);
 
   act(() => result.current.zoomOut());
