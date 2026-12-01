@@ -145,6 +145,11 @@ test("shows the hovered segment over the focused one, and the focused over the t
   expect(result.current.shown?.key).toBe("presentation");
   act(() => result.current.toggleHover());
   expect(result.current.shown?.key).toBe("programming");
+
+  // A zoom moves everything, so what the pointer and the focus were on is let
+  // go until they land somewhere again.
+  act(() => result.current.zoomInto(segment(result, "programming")));
+  expect(result.current.shown).toBeNull();
 });
 
 test("a tap zooms in and leaves the zoomed segment's facts showing, and zooming out clears them", () => {

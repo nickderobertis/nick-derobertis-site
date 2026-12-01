@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { arc, point } from "./chart-geometry";
+import { arc, point, WHOLE } from "./chart-geometry";
 
 const CENTRE = 250;
 
@@ -57,4 +57,22 @@ test("draws a sector wider than a half turn the long way round", () => {
   // two corners, and the sector comes out as its own complement.
   expect(sector(0, 245, 0, 181).largeArcFlags).toEqual(["1", "1"]);
   expect(sector(0, 245, 0, 180).largeArcFlags).toEqual(["0", "0"]);
+});
+
+test("draws a whole turn as a seamless disc or ring rather than a sector", () => {
+  // A disc is two half circles from twelve o'clock, with no straight edge.
+  expect(arc(0, 145, 0, WHOLE)).toBe(
+    "M 250 105 A 145 145 0 1 1 250 395 A 145 145 0 1 1 250 105 Z",
+  );
+  // A ring cuts its inner circle out, drawn the other way round.
+  expect(arc(125, 245, 0, 360)).toBe(
+    "M 250 5 A 245 245 0 1 1 250 495 A 245 245 0 1 1 250 5 Z M 250 125 A 125 125 0 1 0 250 375 A 125 125 0 1 0 250 125 Z",
+  );
+  expect(sector(0, 245, 0, WHOLE - 0.1).commands).toEqual([
+    "M",
+    "A",
+    "L",
+    "A",
+    "Z",
+  ]);
 });

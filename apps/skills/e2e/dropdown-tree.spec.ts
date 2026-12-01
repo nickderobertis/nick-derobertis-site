@@ -37,7 +37,8 @@ async function openDropdowns(page: Page, url: string) {
 /**
  * Opens the dropdown view the way a keyboard visitor does: from the top of
  * the page, Tab until the "View Dropdowns" toggle has focus, then press Enter.
- * Focus stays on the toggle, so the tree's rows follow it in Tab order.
+ * Focus stays on the toggle; one more Tab reaches the info marker, which opens
+ * its tooltip, and the tree's rows follow it in Tab order.
  */
 async function openDropdownsByKeyboard(page: Page, url: string) {
   await page.goto(url);
@@ -54,6 +55,11 @@ async function openDropdownsByKeyboard(page: Page, url: string) {
   const tree = page.getByRole("list", { name: "Skills by category" });
   await expect(tree).toBeVisible();
   await expect(toggle).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "About this view" }),
+  ).toBeFocused();
+  await expect(page.getByRole("tooltip")).toBeVisible();
   return tree;
 }
 
@@ -238,8 +244,8 @@ for (const renderPath of renderPaths) {
       // The note names the bars and the hours, and the rows show both.
       const info = page
         .getByRole("region", { name: "Skills options" })
-        .getByRole("img", { name: /^The bars represent/ });
-      await expect(info).toHaveAccessibleName(
+        .getByRole("button", { name: "About this view" });
+      await expect(info).toHaveAccessibleDescription(
         "The bars represent a self-evaluation of skill level from 1 to 5, and each row's Est. Hours is the estimated time spent using that skill. For more information, such as relevant project experience, please contact me.",
       );
       await expectRowFacts(

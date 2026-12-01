@@ -6,8 +6,10 @@ import {
   anchorOf,
   ease,
   FULL,
+  LINE,
   layoutChart,
   OUTER,
+  OVERHANG,
   placeLabel,
   type Segment,
   splitFor,
@@ -143,10 +145,11 @@ function corners(item: Segment) {
   const place = placeLabel(item);
   if (!place) return null;
   const turn = (place.rotate * Math.PI) / 180;
-  const height = place.size * 1.25;
+  const height = place.size * LINE;
+  const length = place.length + place.size * OVERHANG;
   return [-1, 1].flatMap((sx) =>
     [-1, 1].map((sy) => {
-      const dx = (sx * place.length) / 2;
+      const dx = (sx * length) / 2;
       const dy = (sy * height) / 2;
       return [
         place.x + dx * Math.cos(turn) - dy * Math.sin(turn),

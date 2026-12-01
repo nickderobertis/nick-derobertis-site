@@ -1,5 +1,5 @@
 import type { SkillTreeNode } from "@site/data-access-skills";
-import { point } from "./chart-geometry";
+import { point, WHOLE } from "./chart-geometry";
 import { CATEGORY_COLORS, textOn, tint } from "./chart-palette";
 
 // The chart's rings, in the units of its 500-unit square. At the top level the
@@ -12,7 +12,7 @@ export const OUTER = 245;
  * The degrees a full ring spans. A whole 360 would start and end an arc on the
  * same point, which SVG draws as nothing, so the ring stops just short of it.
  */
-export const FULL = 359.9;
+export const FULL = WHOLE;
 
 /** One drawn segment of the sunburst, at its resting place. */
 export interface Segment {
@@ -250,9 +250,19 @@ export function textEms(text: string) {
   return width;
 }
 
-const LINE = 1.25;
+/**
+ * The height a label's box takes, in ems. Browsers size a text box by its
+ * font's ascent and descent, which Chromium measures at about 1.4em for the
+ * site's sans-serif stack; this leaves room for a font a little taller.
+ */
+export const LINE = 1.5;
+/**
+ * The width beyond its drawn length a label's box can take, in ems: glyphs may
+ * overhang the length the text is stretched to by their side bearings.
+ */
+export const OVERHANG = 0.2;
 const PAD = 4;
-const MIN_SIZE = 5;
+const MIN_SIZE = 4.5;
 
 /**
  * Where a segment's name fits, at the largest size up to the segment's own
@@ -265,7 +275,8 @@ export function placeLabel(item: Segment): LabelPlacement | null {
   if (item.centre) {
     for (let size = 18; size >= MIN_SIZE; size -= 0.5) {
       const length = size * ems;
-      if (Math.hypot(length / 2, (size * LINE) / 2) <= item.outer - PAD)
+      const extent = length + size * OVERHANG;
+      if (Math.hypot(extent / 2, (size * LINE) / 2) <= item.outer - PAD)
         return { x: 250, y: 250, rotate: 0, size, length };
     }
     return null;
@@ -274,18 +285,19 @@ export function placeLabel(item: Segment): LabelPlacement | null {
   const half = (((item.end - item.start) / 2) * Math.PI) / 180;
   for (let size = 12; size >= MIN_SIZE; size -= 0.5) {
     const length = size * ems;
+    const extent = length + size * OVERHANG;
     const height = size * LINE;
-    if (length > item.outer - item.inner - 2 * PAD) continue;
+    if (extent > item.outer - item.inner - 2 * PAD) continue;
     // Centred on the ring if it fits there, otherwise pushed out to where the
     // segment is widest.
     const centres = [
       (item.inner + item.outer) / 2,
-      item.outer - PAD - length / 2,
+      item.outer - PAD - extent / 2,
     ];
     for (let index = 0; index < centres.length; index++) {
       const centre = centres[index] as number;
-      const near = centre - length / 2;
-      const far = centre + length / 2;
+      const near = centre - extent / 2;
+      const far = centre + extent / 2;
       const wide = half >= Math.PI / 2 || height / 2 <= near * Math.tan(half);
       if (
         wide &&

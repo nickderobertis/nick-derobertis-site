@@ -96,7 +96,11 @@ export function useChartModel(tree: SkillTree) {
         : { id: zoomId + 1, from, fromSplit: splitFor(path), progress: 0 },
     );
     pathState[1](next);
+    // What was under the pointer, the focus or the last tap has moved or gone;
+    // whatever lands there next sets it again.
     hoveredState[1](null);
+    focusedState[1](null);
+    pinnedState[1](null);
   }
 
   /** Zooms into `item`, from where it is drawn now. */
@@ -113,7 +117,6 @@ export function useChartModel(tree: SkillTree) {
       (item) => item.key === leaving,
     ) as Segment;
     go(next, zoomOutFrom(left.start, left.end));
-    pinnedState[1](null);
   }
 
   /**
