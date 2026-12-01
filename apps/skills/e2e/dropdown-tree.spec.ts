@@ -368,7 +368,7 @@ for (const renderPath of renderPaths)
       const programming = group(tree, "Programming");
       // Each Tab lands on the next row down the path, the category and then
       // each nested row it opened, and each shows its focus ring.
-      for (const [reached, key] of [
+      const path: ReadonlyArray<readonly [row: Locator, key: string]> = [
         [category(tree, "Programming"), "Enter"],
         [branch(programming, "Software Development"), "Enter"],
         [
@@ -378,7 +378,8 @@ for (const renderPath of renderPaths)
           ),
           "Space",
         ],
-      ] as const) {
+      ];
+      for (const [reached, key] of path) {
         await page.keyboard.press("Tab");
         await expect(reached).toBeFocused();
         await expectFocusRing(page, reached);
