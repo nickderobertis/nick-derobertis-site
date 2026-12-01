@@ -5,7 +5,7 @@ import type { Skill, Skills } from "@site/data-access-core";
  * dropdown view lists them. The CV records each skill's parents but not which
  * of them a visitor should start from, so this is the one choice made here.
  */
-const CATEGORY_IDS = [
+const CATEGORY_IDS: readonly string[] = [
   "programming",
   "data-science",
   "frameworks",
@@ -13,7 +13,7 @@ const CATEGORY_IDS = [
   "presentation",
   "other",
   "iot",
-] as const;
+];
 
 export interface SkillTreeNode {
   readonly children: readonly SkillTreeNode[];

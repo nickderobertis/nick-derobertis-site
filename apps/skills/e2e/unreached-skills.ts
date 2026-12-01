@@ -1,10 +1,5 @@
 import { displayName, skills } from "@site/data-access-skills";
-import live from "./fixtures/live-skill-rows.json" with { type: "json" };
-
-/** The categories the live site's dropdown view opens on, in its order. */
-export const liveCategories: string[] = live.rows
-  .filter((path) => path.length === 1)
-  .flat();
+import { liveCategories } from "./live-snapshot";
 
 /**
  * The display names of the listed skills in the CV the site consumes that no

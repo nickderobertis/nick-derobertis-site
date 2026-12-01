@@ -63,27 +63,26 @@ test("spotlights whichever skill the visitor is on, and lets it go again", () =>
   expect(result.current.focused).toBeNull();
 });
 
-test("draws the categories in the live sunburst's order, any it does not name last", () => {
-  const unnamed = node("unnamed");
-  const frameworks = node("frameworks");
+test("draws the largest categories first, keeping the tree's order between equals", () => {
+  const one = node("one", [node("a")]);
+  const empty = node("empty");
+  const three = node("three", [node("b"), node("c"), node("d")]);
   const ordered = chartCategories({
-    children: [programming, unnamed, presentation, frameworks],
-    skillCount: 3,
+    children: [one, programming, empty, three],
+    skillCount: 6,
     title: "Skills",
   });
 
+  // An empty category takes the same single share as a one-skill category.
   expect(ordered.map((category) => category.id)).toEqual([
-    "frameworks",
+    "three",
     "programming",
-    "presentation",
-    "unnamed",
+    "one",
+    "empty",
   ]);
 });
 
-// The chart's order names the categories by id, and the CV data names them
-// too; drawn over the tree that data builds, every category the views open on
-// is one the order places, in the live sunburst's order, so a category id
-// renamed on either side fails here instead of drifting to the end unnoticed.
+// Drawn over the tree the CV data builds, the order is the live sunburst's.
 test("places every category of the CV data's own tree in the live sunburst's order", () => {
   expect(
     chartCategories(buildSkillTree(skills)).map((category) => category.title),

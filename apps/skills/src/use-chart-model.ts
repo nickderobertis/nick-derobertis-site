@@ -2,31 +2,23 @@ import type { SkillTree, SkillTreeNode } from "@site/data-access-skills";
 import { useState } from "react";
 
 /**
- * The order the live site's sunburst draws its categories in, clockwise from
- * its first. The dropdown view lists them in a different order of its own, so
- * the chart puts the tree's categories into this one, and a category this list
- * does not name follows the ones it does.
+ * A category's share of the chart: the skills directly inside it, and at least
+ * one, so an empty category is drawn as a sliver rather than as nothing.
  */
-const CHART_ORDER: readonly string[] = [
-  "frameworks",
-  "programming",
-  "dev-ops",
-  "data-science",
-  "other",
-  "presentation",
-  "iot",
-];
-
-function chartRank(category: SkillTreeNode) {
-  const rank = CHART_ORDER.indexOf(category.id);
-  return rank === -1 ? CHART_ORDER.length : rank;
+function share(category: SkillTreeNode) {
+  return Math.max(1, category.children.length);
 }
 
-/** The tree's categories in the order the chart draws them. */
+/**
+ * The tree's categories in the order the chart draws them: largest share
+ * first, as the live site's Plotly sunburst sorts its sectors by value, and in
+ * the tree's own order between equals. The order is read from the CV data's
+ * tree rather than listed, so it follows the data as it changes.
+ */
 export function chartCategories(tree: SkillTree) {
   return tree.children
     .slice()
-    .sort((left, right) => chartRank(left) - chartRank(right));
+    .sort((left, right) => share(right) - share(left));
 }
 
 /**
@@ -42,7 +34,7 @@ export function useChartModel(tree: SkillTree) {
   const orderedCategories = chartCategories(tree);
   const categories = active ? [active] : orderedCategories;
   const total = categories.reduce(
-    (count, category) => count + Math.max(1, category.children.length),
+    (count, category) => count + share(category),
     0,
   );
   return {

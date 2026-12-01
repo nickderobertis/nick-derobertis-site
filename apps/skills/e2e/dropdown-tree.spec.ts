@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { contrastViolations } from "@site/e2e-harness";
-import live from "./fixtures/live-skill-rows.json" with { type: "json" };
-import { liveCategories, unreachedSkillNames } from "./unreached-skills";
+import { live, liveCategories } from "./live-snapshot";
+import { unreachedSkillNames } from "./unreached-skills";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -113,16 +113,17 @@ function rowsOf(snapshot: string): RenderedRow[] {
  */
 async function expectRowFacts(item: Locator, level: number, hours: string) {
   await expect(item).toContainText(`Level ${level} of 5.`);
-  // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader; what is asserted is that a sighted visitor sees it, drawn to that level's share, so it can only be reached by its class.
-  const bar = item.locator(".skill-level-bar > span").first();
-  await expect(bar).toBeVisible();
-  const share = await bar.evaluate((fill) => {
-    const track = fill.parentElement;
-    if (!track) throw new Error("A level bar's fill sits outside its track");
-    return (
-      fill.getBoundingClientRect().width / track.getBoundingClientRect().width
-    );
-  });
+  // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader; what is asserted is that a sighted visitor sees it, drawn to that level's share, so its track can only be reached by its class.
+  const track = item.locator(".skill-level-bar").first();
+  // llmlint: ignore[e2e_uses_accessible_selectors] The bar's fill is inside that aria-hidden track and has no accessible surface either; its width against the track's is the level a sighted visitor sees.
+  const fill = track.locator(":scope > span");
+  await expect(fill).toBeVisible();
+  const [trackBox, fillBox] = [
+    await track.boundingBox(),
+    await fill.boundingBox(),
+  ];
+  if (!trackBox || !fillBox) throw new Error("A level bar is not laid out");
+  const share = fillBox.width / trackBox.width;
   expect(share).toBeCloseTo(level / 5, 2);
   await expect(item.getByText(hours, { exact: true }).first()).toBeVisible();
 }
@@ -142,8 +143,8 @@ for (const renderPath of renderPaths) {
         await closed.first().click();
       }
       const rendered = rowsOf(await tree.ariaSnapshot());
-      // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader, so the width it is drawn at has no accessible surface; one read of every bar, in the order the rows are listed, is the narrowest that shows each row draws its own level.
       const bars = await tree
+        // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader, so the width it is drawn at has no accessible surface; one read of every bar, in the order the rows are listed, is the narrowest that shows each row draws its own level.
         .locator(".skill-level-bar > span")
         .evaluateAll((fills) => fills.map((fill) => fill.style.width));
       const key = (path: readonly string[]) => path.join(" > ");

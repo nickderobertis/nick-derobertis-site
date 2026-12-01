@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
+import { liveSunburstCategories } from "./live-snapshot";
 import { unreachedSkillNames } from "./unreached-skills";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
@@ -52,23 +53,16 @@ for (const renderPath of renderPaths) {
     page,
   }) => {
     await openSkills(page, renderPath.url);
-    // The live sunburst's order, with each category's skills one level down
-    // the tree the CV's parents build.
+    // The live sunburst's categories, each sized by the skills one level down
+    // the tree the CV's parents build, in the order and with the counts the
+    // committed snapshot of the live site gives them.
     await expect(page.getByLabel(/ category, \d+ skills$/)).toHaveCount(7);
     const categories = await page
       .getByLabel(/ category, \d+ skills$/)
       .evaluateAll((sectors) =>
         sectors.map((sector) => sector.getAttribute("aria-label")),
       );
-    expect(categories).toEqual([
-      "Frameworks category, 66 skills",
-      "Programming category, 53 skills",
-      "Dev-Ops category, 31 skills",
-      "Data Science category, 27 skills",
-      "Other category, 12 skills",
-      "Presentation category, 9 skills",
-      "IoT category, 4 skills",
-    ]);
+    expect(categories).toEqual(liveSunburstCategories);
     // Every sector the chart draws is labelled, and none names one of the
     // skills no category leads to in the CV, which the live site never showed.
     const sectors = await page

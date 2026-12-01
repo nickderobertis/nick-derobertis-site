@@ -25,7 +25,7 @@ const programming = node("programming", "Programming", [python, rust]);
 const frameworks = node("frameworks", "Frameworks", [node("react", "React")]);
 const presentation = node("presentation", "Presentation");
 const tree: SkillTree = {
-  children: [programming, frameworks, presentation],
+  children: [presentation, frameworks, programming],
   skillCount: 3,
   title: "Skills",
 };
@@ -64,11 +64,10 @@ test("draws every category and every skill beneath it", () => {
   expect(
     screen.getByRole("img", { name: "Skills sunburst chart" }),
   ).toBeInTheDocument();
-  // The tree lists Programming first, as the dropdown view does; the chart
-  // draws its categories in the live sunburst's order, Frameworks first.
+  // The tree lists Programming last; the chart draws its categories as the
+  // live sunburst does, the most skills first, and the tree's order between
+  // categories of equal share.
   expect(sectorNames()).toEqual([
-    "Frameworks category, 1 skills",
-    "React, level 5",
     "Programming category, 2 skills",
     "Python, level 5",
     "Rust, level 5",
@@ -76,6 +75,8 @@ test("draws every category and every skill beneath it", () => {
     // own, so it stays visible rather than collapsing out of the chart.
     "Presentation category, 0 skills",
     "Presentation, level 5",
+    "Frameworks category, 1 skills",
+    "React, level 5",
   ]);
   expect(
     screen.getByText("Activate an inner category to drill down."),
