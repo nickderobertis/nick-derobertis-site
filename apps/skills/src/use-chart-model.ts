@@ -115,6 +115,8 @@ export function useChartModel(tree: SkillTree) {
     const leaving = keyOf(path);
     const left = layoutChart(categories, next).find(
       (item) => item.key === leaving,
+      // The node being left is always drawn in the view one level out, since
+      // that view is the one it was zoomed into from.
     ) as Segment;
     go(next, zoomOutFrom(left.start, left.end));
   }
@@ -143,7 +145,7 @@ export function useChartModel(tree: SkillTree) {
   return {
     activate,
     categories,
-    centre: path.length ? (path[path.length - 1] as SkillTreeNode) : null,
+    centre: path[path.length - 1] ?? null,
     hoverOn: hoverOnState[0],
     path,
     segments,

@@ -1,5 +1,5 @@
 import type { SkillTreeNode } from "@site/data-access-skills";
-import { useEffect, useRef } from "react";
+import { useReplacementFocus } from "./use-replacement-focus";
 
 /**
  * The chart's category buttons. At the top level each category gets a button
@@ -24,30 +24,11 @@ export function ChartControls({
   onZoomOut: () => void;
   onSpotlight: (key: string | null) => void;
 }) {
-  const controls = useRef<HTMLDivElement>(null);
-  const refocus = useRef(false);
-  const previous = useRef(centreKey);
+  const { container, pressed } = useReplacementFocus(centreKey);
   const clear = () => onSpotlight(null);
 
-  useEffect(() => {
-    const left = (previous.current || centreKey).split("/")[0];
-    previous.current = centreKey;
-    if (!refocus.current) return;
-    refocus.current = false;
-    const buttons = controls.current?.querySelectorAll("button");
-    let target = buttons?.[0];
-    buttons?.forEach((button) => {
-      if (button.value === left) target = button;
-    });
-    target?.focus();
-  }, [centreKey]);
-
-  function pressed(event: { currentTarget: HTMLButtonElement }) {
-    refocus.current = event.currentTarget === document.activeElement;
-  }
-
   return (
-    <div className="chart-keyboard-controls" ref={controls}>
+    <div className="chart-keyboard-controls" ref={container}>
       {centre ? (
         <button
           type="button"

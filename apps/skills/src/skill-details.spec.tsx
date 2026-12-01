@@ -116,7 +116,7 @@ test("sits beside its anchor, on the side facing away from the chart's centre", 
   }
 });
 
-function Placed({ anchor }: { anchor: readonly number[] }) {
+function Placed({ anchor }: { anchor: readonly [number, number] }) {
   const chart = createRef<SVGSVGElement>();
   return (
     <div>

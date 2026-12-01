@@ -9,6 +9,7 @@ const PNG_SIZE = 1000;
  * font its labels are written in carried over from the page.
  */
 export function standaloneSvg(svg: SVGSVGElement) {
+  // cloneNode is typed as returning a plain Node; a deep clone of an <svg> is one.
   const copy = svg.cloneNode(true) as SVGSVGElement;
   copy.querySelectorAll("[data-export='skip']").forEach((element) => {
     element.remove();

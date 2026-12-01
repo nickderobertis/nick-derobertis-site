@@ -37,6 +37,23 @@ export interface Segment {
   readonly label: string;
 }
 
+/** Where a segment is drawn: its start and end angles, then its inner and outer radii. */
+export type Arc = readonly [
+  start: number,
+  end: number,
+  inner: number,
+  outer: number,
+];
+
+/**
+ * The paint of the category drawn `index`th. The chart cycles through the
+ * palette, so the index is always in range.
+ */
+function paintAt(index: number) {
+  // A modulo of the palette's own length always lands on one of its entries.
+  return CATEGORY_PAINT[index % CATEGORY_PAINT.length] as CategoryPaint;
+}
+
 export function keyOf(path: readonly SkillTreeNode[]) {
   return path.map((node) => node.id).join("/");
 }
@@ -52,14 +69,14 @@ export function share(category: SkillTreeNode) {
 
 function segment(
   path: readonly SkillTreeNode[],
+  node: SkillTreeNode,
   isCategory: boolean,
   centre: boolean,
   zoomable: boolean,
-  geometry: readonly number[],
+  geometry: Arc,
   fill: string,
   ink: string,
 ): Segment {
-  const node = path[path.length - 1] as SkillTreeNode;
   return {
     path,
     node,
@@ -67,10 +84,10 @@ function segment(
     centre,
     category: isCategory,
     zoomable,
-    start: geometry[0] as number,
-    end: geometry[1] as number,
-    inner: geometry[2] as number,
-    outer: geometry[3] as number,
+    start: geometry[0],
+    end: geometry[1],
+    inner: geometry[2],
+    outer: geometry[3],
     fill,
     ink,
     label: isCategory
@@ -92,13 +109,13 @@ export function layoutChart(
   path: readonly SkillTreeNode[],
 ): Segment[] {
   const segments: Segment[] = [];
-  if (path.length === 0) {
+  const root = path[0];
+  const centre = path[path.length - 1];
+  if (!root || !centre) {
     const total = categories.reduce((sum, item) => sum + share(item), 0);
     let cursor = 0;
     categories.forEach((category, index) => {
-      const paint = CATEGORY_PAINT[
-        index % CATEGORY_PAINT.length
-      ] as CategoryPaint;
+      const paint = paintAt(index);
       const span = (share(category) / total) * FULL;
       const start = cursor;
       cursor += span;
@@ -106,6 +123,7 @@ export function layoutChart(
       segments.push(
         segment(
           own,
+          category,
           true,
           false,
           category.children.length > 0,
@@ -123,6 +141,7 @@ export function layoutChart(
         segments.push(
           segment(
             own.concat(child),
+            child,
             false,
             false,
             child !== category && child.children.length > 0,
@@ -140,14 +159,11 @@ export function layoutChart(
     });
     return segments;
   }
-  const root = path[0] as SkillTreeNode;
-  const centre = path[path.length - 1] as SkillTreeNode;
-  const paint = CATEGORY_PAINT[
-    Math.max(0, categories.indexOf(root)) % CATEGORY_PAINT.length
-  ] as CategoryPaint;
+  const paint = paintAt(Math.max(0, categories.indexOf(root)));
   segments.push(
     segment(
       path,
+      centre,
       path.length === 1,
       true,
       true,
@@ -161,6 +177,7 @@ export function layoutChart(
     segments.push(
       segment(
         path.concat(child),
+        child,
         false,
         false,
         child.children.length > 0,
@@ -216,7 +233,7 @@ export function tween(
   fromSplit: number,
   toSplit: number,
   progress: number,
-) {
+): Arc {
   const eased = ease(progress);
   const at = (angle: number) => {
     const begin = from(angle);
@@ -272,6 +289,30 @@ const PAD = 4;
 const MIN_SIZE = 4.5;
 
 /**
+ * Where a ring segment's label of `extent` by `height` is drawn when centred
+ * `centre` units out, or `null` when it would cross the segment's edges there.
+ */
+function fitsAt(item: Segment, centre: number, extent: number, height: number) {
+  const middle = (item.start + item.end) / 2;
+  const half = (((item.end - item.start) / 2) * Math.PI) / 180;
+  const near = centre - extent / 2;
+  const far = centre + extent / 2;
+  const wide = half >= Math.PI / 2 || height / 2 <= near * Math.tan(half);
+  if (
+    !wide ||
+    near < item.inner + PAD ||
+    Math.hypot(far, height / 2) > item.outer - 1
+  )
+    return null;
+  const at = point(centre, middle);
+  return {
+    x: at[0],
+    y: at[1],
+    rotate: middle > 180 ? middle - 270 : middle - 90,
+  };
+}
+
+/**
  * Where a segment's name fits, at the largest size up to the segment's own
  * maximum, or `null` when even the smallest legible size does not fit. A ring
  * segment's name runs along its radius, read left to right on both halves of
@@ -288,8 +329,6 @@ export function placeLabel(item: Segment): LabelPlacement | null {
     }
     return null;
   }
-  const middle = (item.start + item.end) / 2;
-  const half = (((item.end - item.start) / 2) * Math.PI) / 180;
   for (let size = 12; size >= MIN_SIZE; size -= 0.5) {
     const length = size * ems;
     const extent = length + size * OVERHANG;
@@ -297,30 +336,11 @@ export function placeLabel(item: Segment): LabelPlacement | null {
     if (extent > item.outer - item.inner - 2 * PAD) continue;
     // Centred on the ring if it fits there, otherwise pushed out to where the
     // segment is widest.
-    const centres = [
-      (item.inner + item.outer) / 2,
-      item.outer - PAD - extent / 2,
-    ];
-    for (let index = 0; index < centres.length; index++) {
-      const centre = centres[index] as number;
-      const near = centre - extent / 2;
-      const far = centre + extent / 2;
-      const wide = half >= Math.PI / 2 || height / 2 <= near * Math.tan(half);
-      if (
-        wide &&
-        near >= item.inner + PAD &&
-        Math.hypot(far, height / 2) <= item.outer - 1
-      ) {
-        const at = point(centre, middle);
-        return {
-          x: at[0] as number,
-          y: at[1] as number,
-          rotate: middle > 180 ? middle - 270 : middle - 90,
-          size,
-          length,
-        };
-      }
-    }
+    const placed =
+      fitsAt(item, (item.inner + item.outer) / 2, extent, height) ??
+      fitsAt(item, item.outer - PAD - extent / 2, extent, height);
+    if (placed)
+      return { x: placed.x, y: placed.y, rotate: placed.rotate, size, length };
   }
   return null;
 }

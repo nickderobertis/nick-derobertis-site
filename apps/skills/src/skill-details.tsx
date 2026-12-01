@@ -1,9 +1,7 @@
 import type { SkillTreeNode } from "@site/data-access-skills";
-import { type RefObject, useLayoutEffect, useRef } from "react";
+import type { RefObject } from "react";
 import { firstUsedText, hoursText } from "./skill-facts";
-
-/** The gap, in CSS pixels, between a segment's edge and its label. */
-const GAP = 8;
+import { usePositionBeside } from "./use-position-beside";
 
 /**
  * The label for the segment a visitor is pointing at, has focused, or tapped:
@@ -24,30 +22,12 @@ export function SkillDetails({
   chart,
 }: {
   skill: SkillTreeNode;
-  anchor: readonly number[];
+  anchor: readonly [number, number];
   fill: string;
   ink: string;
   chart: RefObject<SVGSVGElement | null>;
 }) {
-  const label = useRef<HTMLElement>(null);
-  const x = anchor[0] as number;
-  const y = anchor[1] as number;
-
-  useLayoutEffect(() => {
-    const element = label.current as HTMLElement;
-    const svg = chart.current as SVGSVGElement;
-    const frame = (element.offsetParent ?? element.parentElement) as Element;
-    const drawn = svg.getBoundingClientRect();
-    const box = frame.getBoundingClientRect();
-    const scale = drawn.width / 500;
-    const pointX = drawn.left - box.left + x * scale;
-    const pointY = drawn.top - box.top + y * scale;
-    const width = element.offsetWidth;
-    const wanted = x >= 250 ? pointX + GAP : pointX - GAP - width;
-    const left = Math.max(0, Math.min(wanted, box.width - width));
-    element.style.left = `${left}px`;
-    element.style.top = `${pointY - element.offsetHeight / 2}px`;
-  });
+  const label = usePositionBeside(anchor, chart);
 
   return (
     <aside

@@ -3,6 +3,7 @@ import { useId, useRef, useState } from "react";
 import { ChartControls } from "./chart-controls";
 import { arc } from "./chart-geometry";
 import {
+  type Arc,
   anchorOf,
   keyOf,
   placeLabel,
@@ -60,7 +61,7 @@ export function Chart({ tree }: { tree: SkillTree }) {
     : (model.segments.find((item) => item.key === ringState[0]) ?? null);
   const shown = model.shown;
 
-  function geometry(item: Segment) {
+  function geometry(item: Segment): Arc {
     return zoom
       ? tween(item, zoom.from, zoom.fromSplit, toSplit, zoom.progress)
       : [item.start, item.end, item.inner, item.outer];
@@ -68,12 +69,7 @@ export function Chart({ tree }: { tree: SkillTree }) {
 
   function draw(item: Segment) {
     const at = geometry(item);
-    return arc(
-      at[2] as number,
-      at[3] as number,
-      at[0] as number,
-      at[1] as number,
-    );
+    return arc(at[2], at[3], at[0], at[1]);
   }
 
   return (
@@ -141,6 +137,8 @@ export function Chart({ tree }: { tree: SkillTree }) {
         categories={model.categories}
         onExplore={(category) =>
           model.zoomInto(
+            // The category buttons are only offered at the top level, where
+            // every category is drawn as a segment keyed by its id.
             model.segments.find((item) => item.key === category.id) as Segment,
           )
         }

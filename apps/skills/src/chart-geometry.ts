@@ -19,7 +19,7 @@ function ring(inner: number, outer: number) {
 }
 
 /** The point on the chart at `radius` units from the centre, `angle` degrees clockwise from 12 o'clock. */
-export function point(radius: number, angle: number) {
+export function point(radius: number, angle: number): [number, number] {
   const radians = ((angle - 90) * Math.PI) / 180;
   return [
     CENTRE + radius * Math.cos(radians),

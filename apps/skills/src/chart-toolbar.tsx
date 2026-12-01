@@ -24,6 +24,8 @@ export function ChartToolbar({
         type="button"
         onClick={() => {
           setNotice("Taking snapshot…");
+          // The button is drawn beside the chart, so the chart is mounted
+          // whenever it can be pressed.
           downloadPng(chart.current as SVGSVGElement).then(
             () => setNotice(`Snapshot saved as ${PNG_NAME}`),
             () => setNotice("The snapshot could not be taken"),
