@@ -34,7 +34,9 @@ test("reports a download as it is taken and once it is saved", async () => {
   );
 
   expect(download).toHaveBeenCalledWith(chart.current);
-  expect(screen.getByRole("status")).toHaveTextContent("Taking snapshot…");
+  const notice = screen.getByText("Taking snapshot…");
+  expect(notice).toHaveAttribute("aria-live", "polite");
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
   expect(
     await screen.findByText(`Snapshot saved as ${exporter.PNG_NAME}`),
   ).toBeInTheDocument();

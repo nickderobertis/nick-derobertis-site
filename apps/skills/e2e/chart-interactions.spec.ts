@@ -323,10 +323,11 @@ for (const renderPath of renderPaths) {
         1000, 1000,
       ]);
       await expect(
-        page
-          .getByRole("status")
-          .filter({ hasText: "Snapshot saved as skills-chart.png" }),
+        page.getByText("Snapshot saved as skills-chart.png"),
       ).toBeVisible();
+      // The notice is announced without adding a status, which is the pane's
+      // loading state.
+      await expect(page.getByRole("status")).toHaveCount(0);
 
       const toggle = page.getByRole("button", {
         name: "Show closest data on hover",

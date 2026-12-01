@@ -35,7 +35,9 @@ export function ChartToolbar({
       <button type="button" aria-pressed={hoverOn} onClick={onToggleHover}>
         Show closest data on hover
       </button>
-      <span className="chart-notice" role="status">
+      {/* A polite live region rather than a status: the pane's status is its
+          loading state, which Home and the shell count by that role. */}
+      <span className="chart-notice" aria-live="polite">
         {noticeState[0]}
       </span>
     </div>
