@@ -34,6 +34,29 @@ async function openDropdowns(page: Page, url: string) {
   return page.getByRole("list", { name: "Skills by category" });
 }
 
+/**
+ * Opens the dropdown view the way a keyboard visitor does: from the top of
+ * the page, Tab until the "View Dropdowns" toggle has focus, then press Enter.
+ * Focus stays on the toggle, so the tree's rows follow it in Tab order.
+ */
+async function openDropdownsByKeyboard(page: Page, url: string) {
+  await page.goto(url);
+  const toggle = page.getByRole("button", { name: "View Dropdowns" });
+  for (
+    let presses = 0;
+    presses < 80 &&
+    !(await toggle.evaluate((element) => element === document.activeElement));
+    presses++
+  )
+    await page.keyboard.press("Tab");
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Enter");
+  const tree = page.getByRole("list", { name: "Skills by category" });
+  await expect(tree).toBeVisible();
+  await expect(toggle).toBeFocused();
+  return tree;
+}
+
 /** The row that opens, by the skill it names, inside `scope`. */
 function branch(scope: Locator | Page, name: string) {
   return scope.getByRole("button", { name: new RegExp(`^${name} Level`) });
@@ -320,8 +343,7 @@ for (const renderPath of renderPaths)
     });
 
     test("opens a path three levels deep by keyboard", async ({ page }) => {
-      const tree = await openDropdowns(page, renderPath.url);
-      await page.getByRole("button", { name: "View Dropdowns" }).focus();
+      const tree = await openDropdownsByKeyboard(page, renderPath.url);
       await page.keyboard.press("Tab");
       await expect(category(tree, "Programming")).toBeFocused();
       await page.keyboard.press("Enter");
@@ -380,11 +402,10 @@ for (const viewport of [
       test("reaches every category by Tab, each with a visible focus ring", async ({
         page,
       }) => {
-        const tree = await openDropdowns(page, renderPath.url);
+        const tree = await openDropdownsByKeyboard(page, renderPath.url);
         const surface = await page
           .getByRole("region", { name: "Skills dropdown browser" })
           .evaluate((pane) => getComputedStyle(pane).backgroundColor);
-        await page.getByRole("button", { name: "View Dropdowns" }).focus();
         for (const name of liveCategories) {
           await page.keyboard.press("Tab");
           const row = category(tree, name);
