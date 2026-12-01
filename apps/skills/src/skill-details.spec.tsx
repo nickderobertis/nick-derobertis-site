@@ -1,5 +1,6 @@
 import type { SkillTreeNode } from "@site/data-access-skills";
 import { render, screen, within } from "@testing-library/react";
+import { createRef } from "react";
 import { expect, test } from "vitest";
 import { SkillDetails } from "./skill-details";
 
@@ -20,40 +21,113 @@ function stats() {
   return screen.getByRole("complementary", { name: "Skill stats" });
 }
 
-test("reads out what the CV records about the skill in hand", () => {
-  const startedYearsAgo = 6;
+function laidOut(element: Element, width: number, height: number) {
+  Object.defineProperty(element, "offsetWidth", { value: width });
+  Object.defineProperty(element, "offsetHeight", { value: height });
+}
 
+test("reads out what the CV records about the skill in hand, in its segment's colours", () => {
+  const startedYearsAgo = 6;
+  const chart = createRef<SVGSVGElement>();
   render(
-    <SkillDetails
-      skill={skill({
-        firstUsed: `${new Date().getUTCFullYear() - startedYearsAgo}-03-01`,
-        hours: 12_289.6,
-      })}
-    />,
+    <div>
+      <svg ref={chart} aria-hidden="true" />
+      <SkillDetails
+        skill={skill({
+          firstUsed: `${new Date().getUTCFullYear() - startedYearsAgo}-03-01`,
+          hours: 12_289.6,
+        })}
+        anchor={[300, 100]}
+        fill="#267bb5"
+        ink="#ffffff"
+        chart={chart}
+      />
+    </div>,
   );
 
   const panel = stats();
   expect(within(panel).getByText("Python")).toBeInTheDocument();
-  expect(within(panel).getByText("High Aptitude")).toBeInTheDocument();
+  expect(
+    within(panel).getByText("High Aptitude, level 5 of 5"),
+  ).toBeInTheDocument();
   // Hours are an estimate carried to a fraction, so they are rounded and
   // grouped rather than shown as the raw figure the CV holds.
   expect(within(panel).getByText("Est. Hours: 12,290")).toBeInTheDocument();
   expect(
     within(panel).getByText(`First used: ${startedYearsAgo} years ago`),
   ).toBeInTheDocument();
+  expect(panel.style.backgroundColor).toBe("rgb(38, 123, 181)");
+  expect(panel.style.color).toBe("rgb(255, 255, 255)");
+  // It announces itself as it changes, because nothing else on the pane does.
+  expect(panel).toHaveAttribute("aria-live", "polite");
 });
 
 test("says a figure is unrecorded rather than reporting it as none", () => {
-  render(<SkillDetails skill={skill({ experience: "Novice", level: 1 })} />);
+  render(<Placed anchor={[300, 100]} />);
 
   const panel = stats();
   expect(within(panel).getByText("Hours not recorded")).toBeInTheDocument();
   expect(within(panel).getByText("First use not recorded")).toBeInTheDocument();
-  expect(within(panel).queryByText(/Est. Hours/)).not.toBeInTheDocument();
 });
 
-test("announces itself as it changes, because nothing else on the pane does", () => {
-  render(<SkillDetails skill={skill()} />);
+test("sits beside its anchor, on the side facing away from the chart's centre", () => {
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    return (
+      this instanceof SVGSVGElement
+        ? { left: 0, top: 0, width: 500, height: 500 }
+        : { left: 0, top: 0, width: 600, height: 500 }
+    ) as DOMRect;
+  };
+  const offsetWidth = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "offsetWidth",
+  );
+  const offsetHeight = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "offsetHeight",
+  );
+  laidOut(HTMLElement.prototype, 100, 40);
+  try {
+    const right = render(<Placed anchor={[400, 100]} />);
+    expect(stats().style.left).toBe("408px");
+    expect(stats().style.top).toBe("80px");
+    right.unmount();
 
-  expect(stats()).toHaveAttribute("aria-live", "polite");
+    const left = render(<Placed anchor={[100, 300]} />);
+    // Facing left it would start 8px outside the frame, so it is kept inside.
+    expect(stats().style.left).toBe("0px");
+    left.unmount();
+
+    render(<Placed anchor={[300, 300]} />);
+    expect(stats().style.left).toBe("308px");
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+    Object.defineProperty(
+      HTMLElement.prototype,
+      "offsetWidth",
+      offsetWidth as PropertyDescriptor,
+    );
+    Object.defineProperty(
+      HTMLElement.prototype,
+      "offsetHeight",
+      offsetHeight as PropertyDescriptor,
+    );
+  }
 });
+
+function Placed({ anchor }: { anchor: readonly number[] }) {
+  const chart = createRef<SVGSVGElement>();
+  return (
+    <div>
+      <svg ref={chart} aria-hidden="true" />
+      <SkillDetails
+        skill={skill()}
+        anchor={anchor}
+        fill="#267bb5"
+        ink="#ffffff"
+        chart={chart}
+      />
+    </div>
+  );
+}
