@@ -64,31 +64,30 @@ test("names both browsers from the pane's own options panel", () => {
   expect(
     within(options)
       .getAllByRole("button")
-      .map((button) => button.textContent),
-  ).toEqual(["View Chart", "View Dropdowns"]);
+      .map((button) => button.getAttribute("aria-label") ?? button.textContent),
+  ).toEqual(["View Chart", "View Dropdowns", "About this view"]);
 });
 
-test("keeps the live site's info marker, its note describing the view beside it", () => {
+test("keeps the live site's info marker, its two-paragraph note describing the view beside it", () => {
   render(<SkillsExperience tree={tree} />);
 
   const options = screen.getByRole("region", { name: "Skills options" });
-  const chartInfo = within(options).getByRole("img", {
-    name: /^Each segment is a skill, inside the category it is filed under/,
+  const marker = within(options).getByRole("button", {
+    name: "About this view",
   });
-  expect(chartInfo).toHaveAttribute("data-icon", "circle-info");
-  expect(chartInfo.parentElement).toHaveAttribute(
-    "title",
-    expect.stringContaining("please contact me"),
+  expect(marker).toHaveAccessibleDescription(
+    /^Each segment is a skill, inside the category it is filed under\. .* please contact me\.$/,
   );
+  expect(marker).not.toHaveAttribute("title");
+  fireEvent.click(marker);
+  expect(
+    within(options).getByRole("tooltip").querySelectorAll("p"),
+  ).toHaveLength(2);
 
   fireEvent.click(screen.getByRole("button", { name: "View Dropdowns" }));
 
-  const dropdownInfo = within(options).getByRole("img", {
-    name: /^The bars represent a self-evaluation of skill level from 1 to 5, and each row's Est\. Hours is the estimated time spent using that skill\./,
-  });
-  expect(dropdownInfo.parentElement).toHaveAttribute(
-    "title",
-    expect.stringContaining("please contact me"),
+  expect(marker).toHaveAccessibleDescription(
+    "The bars represent a self-evaluation of skill level from 1 to 5, and each row's Est. Hours is the estimated time spent using that skill. For more information, such as relevant project experience, please contact me.",
   );
 });
 

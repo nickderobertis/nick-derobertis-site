@@ -1,7 +1,8 @@
 import type { SkillTree, SkillTreeNode } from "@site/data-access-skills";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Chart } from "./chart";
+import { must } from "./must";
 
 function node(
   id: string,
@@ -19,33 +20,60 @@ function node(
   };
 }
 
-const python = node("python", "Python");
+const flask = node("flask", "Flask");
+const backEnd = node("back-end", "Back-End", [flask]);
+const python = node("python", "Python", [backEnd]);
 const rust = node("rust", "Rust");
 const programming = node("programming", "Programming", [python, rust]);
 const frameworks = node("frameworks", "Frameworks", [node("react", "React")]);
 const presentation = node("presentation", "Presentation");
 const tree: SkillTree = {
   children: [presentation, frameworks, programming],
-  skillCount: 3,
+  skillCount: 5,
   title: "Skills",
 };
 
-/**
- * Every sector the chart draws, by the name a screen reader announces for it.
- * The sunburst is one SVG, so this list is the only way to say which slices of
- * the tree a visitor is actually looking at.
- */
-function sectorNames() {
-  return screen
-    .getAllByLabelText(/(?: category, \d+ skills|, level \d+)$/)
-    .map((sector) => sector.getAttribute("aria-label"));
+// Every zoom here lands at once, as it does for a visitor who asked for
+// reduced motion; use-chart-model.spec.ts and the browser journeys cover the
+// animation itself.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+/** The keyboard's buttons, one per drawn segment, by the name each announces. */
+function segmentButtons() {
+  return within(
+    screen.getByRole("group", { name: "Chart segments" }),
+  ).getAllByRole("button");
+}
+
+function segmentNames() {
+  return segmentButtons().map((button) => button.getAttribute("aria-label"));
+}
+
+/** The drawn segment carrying `name` as its label. */
+function drawn(name: string) {
+  return must(
+    screen
+      .getByRole("img", { name: "Skills sunburst chart" })
+      .querySelectorAll("g")[segmentNames().indexOf(name)],
+    `the drawn segment ${name}`,
+  );
+}
+
+function stats() {
+  return screen.queryByRole("complementary", { name: "Skill stats" });
 }
 
 /**
  * Presses Enter on a control the way a keyboard visitor reaches it. jsdom
  * dispatches the key events but never runs a button's activation behaviour, so
  * the click a browser synthesises from Enter is dispatched here too;
- * apps/skills/e2e/skills.spec.ts drives the real key press in a real browser.
+ * apps/skills/e2e/chart-interactions.spec.ts presses real keys.
  */
 function pressEnter(control: HTMLElement) {
   act(() => control.focus());
@@ -54,126 +82,187 @@ function pressEnter(control: HTMLElement) {
   fireEvent.keyUp(control, { key: "Enter" });
 }
 
-function stats() {
-  return screen.queryByRole("complementary", { name: "Skill stats" });
-}
-
-test("draws every category and every skill beneath it", () => {
+test("draws every category and every skill beneath it, each reachable from the keyboard", () => {
   render(<Chart tree={tree} />);
 
   expect(
     screen.getByRole("img", { name: "Skills sunburst chart" }),
-  ).toBeInTheDocument();
-  // The tree lists Programming last; the chart draws its categories as the
-  // live sunburst does, the most skills first, and the tree's order between
-  // categories of equal share.
-  expect(sectorNames()).toEqual([
+  ).toHaveAttribute("data-graphic", "chart");
+  // The most skills first, the tree's order between equals.
+  expect(segmentNames()).toEqual([
     "Programming category, 2 skills",
     "Python, level 5",
     "Rust, level 5",
-    // A category the CV lists no skills under still gets an outer sector of its
-    // own, so it stays visible rather than collapsing out of the chart.
     "Presentation category, 0 skills",
     "Presentation, level 5",
     "Frameworks category, 1 skills",
     "React, level 5",
   ]);
-  expect(
-    screen.getByText("Activate an inner category to drill down."),
-  ).toBeInTheDocument();
+  // One Tab stop for the whole chart.
+  expect(segmentButtons().map((button) => button.tabIndex)).toEqual([
+    0, -1, -1, -1, -1, -1, -1,
+  ]);
 });
 
-test("reveals a skill's stats to the pointer resting on its sector", () => {
+test("writes each segment's name on it where it fits", () => {
   render(<Chart tree={tree} />);
-  expect(stats()).not.toBeInTheDocument();
+  const chart = screen.getByRole("img", { name: "Skills sunburst chart" });
 
-  fireEvent.pointerOver(screen.getByLabelText("Python, level 5"));
-
-  expect(stats()).toHaveTextContent("Python");
-  expect(stats()).toHaveTextContent("High Aptitude");
-
-  fireEvent.pointerOut(screen.getByLabelText("Python, level 5"));
-
-  expect(stats()).not.toBeInTheDocument();
-});
-
-test("reveals a category's own stats from its inner-ring sector", () => {
-  render(<Chart tree={tree} />);
-  const sector = screen.getByLabelText("Programming category, 2 skills");
-
-  fireEvent.pointerOver(sector);
-
-  expect(stats()).toHaveTextContent("Programming");
-
-  fireEvent.pointerOut(sector);
-
-  expect(stats()).not.toBeInTheDocument();
-});
-
-test("reveals the same stats to a keyboard reaching the category's control", () => {
-  render(<Chart tree={tree} />);
-  const control = screen.getByRole("button", {
-    name: "Explore Frameworks category",
-  });
-
-  act(() => control.focus());
-
-  expect(document.activeElement).toBe(control);
-  expect(stats()).toHaveTextContent("Frameworks");
-
-  fireEvent.blur(control);
-
-  expect(stats()).not.toBeInTheDocument();
-});
-
-test("drills into a category a visitor clicks, and back out again", () => {
-  render(<Chart tree={tree} />);
-
-  fireEvent.click(
-    screen.getByRole("button", { name: "Explore Programming category" }),
+  expect(within(chart).getByText("Programming")).toHaveAttribute(
+    "lengthAdjust",
+    "spacingAndGlyphs",
   );
+  expect(within(chart).getByText("Rust")).toBeInTheDocument();
+});
 
-  expect(sectorNames()).toEqual([
+test("zooms into a clicked segment and back out from its centre, through three levels", () => {
+  render(<Chart tree={tree} />);
+
+  fireEvent.click(drawn("Programming category, 2 skills"));
+  expect(segmentNames()).toEqual([
     "Programming category, 2 skills",
     "Python, level 5",
     "Rust, level 5",
   ]);
-  expect(screen.getByText("Programming")).toBeInTheDocument();
-  expect(
-    screen.getByText(
-      "Programming expanded. Activate the center category to zoom out.",
-    ),
-  ).toBeInTheDocument();
+  expect(screen.getByText(/^Programming expanded\./)).toBeInTheDocument();
 
-  fireEvent.click(
-    screen.getByRole("button", { name: "Zoom out from Programming" }),
-  );
+  fireEvent.click(drawn("Python, level 5"));
+  expect(segmentNames()).toEqual(["Python, level 5", "Back-End, level 5"]);
+  fireEvent.click(drawn("Back-End, level 5"));
+  expect(segmentNames()).toEqual(["Back-End, level 5", "Flask, level 5"]);
 
-  expect(sectorNames()).toHaveLength(7);
-  expect(
-    screen.getByRole("button", { name: "Explore Frameworks category" }),
-  ).toBeInTheDocument();
+  // The centre zooms out one level at a time.
+  fireEvent.click(drawn("Back-End, level 5"));
+  expect(segmentNames()).toEqual(["Python, level 5", "Back-End, level 5"]);
+  fireEvent.click(drawn("Python, level 5"));
+  fireEvent.click(drawn("Programming category, 2 skills"));
+  expect(segmentNames()).toHaveLength(7);
 });
 
-test("drills into a category from the keyboard alone", () => {
+test("shows a hovered segment's facts beside it in its colour, and hides them as the pointer leaves", () => {
   render(<Chart tree={tree} />);
+  const python = drawn("Python, level 5");
 
-  pressEnter(
-    screen.getByRole("button", { name: "Explore Frameworks category" }),
-  );
+  fireEvent.pointerOver(python, { pointerType: "mouse" });
+  expect(stats()).toHaveTextContent("Python");
+  expect(stats()).toHaveTextContent("High Aptitude, level 5 of 5");
+  expect(stats()?.style.backgroundColor).not.toBe("");
 
-  expect(sectorNames()).toEqual([
+  fireEvent.pointerOut(python, { pointerType: "mouse" });
+  expect(stats()).not.toBeInTheDocument();
+});
+
+test("turns the hover label off and back on from the toolbar", () => {
+  render(<Chart tree={tree} />);
+  const toggle = screen.getByRole("button", {
+    name: "Show closest data on hover",
+  });
+  expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-pressed", "false");
+  fireEvent.pointerOver(drawn("Rust, level 5"), { pointerType: "mouse" });
+  expect(stats()).not.toBeInTheDocument();
+
+  fireEvent.click(toggle);
+  expect(stats()).toHaveTextContent("Rust");
+});
+
+test("a tap zooms in and leaves the tapped segment's facts showing, where a hover would not", () => {
+  render(<Chart tree={tree} />);
+  const programmingSegment = drawn("Programming category, 2 skills");
+
+  // A touch's own enter and leave show nothing; the tap's click does.
+  fireEvent.pointerOver(programmingSegment, { pointerType: "touch" });
+  expect(stats()).not.toBeInTheDocument();
+  fireEvent.pointerDown(programmingSegment, { pointerType: "touch" });
+  fireEvent.pointerOut(programmingSegment, { pointerType: "touch" });
+  fireEvent.click(programmingSegment);
+
+  expect(segmentNames()).toHaveLength(3);
+  expect(stats()).toHaveTextContent("Programming");
+});
+
+test("moves between segments with the arrow keys and zooms with Enter and Escape", () => {
+  render(<Chart tree={tree} />);
+  const first = must(segmentButtons()[0], "segment button 0");
+  act(() => first.focus());
+  expect(stats()).toHaveTextContent("Programming");
+  expect(document.querySelector(".segment-focus-ring")).not.toBeNull();
+
+  fireEvent.keyDown(first, { key: "ArrowRight" });
+  expect(segmentButtons()[1]).toHaveFocus();
+  expect(segmentButtons()[1]?.tabIndex).toBe(0);
+  fireEvent.keyDown(must(segmentButtons()[1], "segment button 1"), {
+    key: "ArrowLeft",
+  });
+  expect(segmentButtons()[0]).toHaveFocus();
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "ArrowUp",
+  });
+  expect(segmentButtons()[6]).toHaveFocus();
+  fireEvent.keyDown(must(segmentButtons()[6], "segment button 6"), {
+    key: "ArrowDown",
+  });
+  expect(segmentButtons()[0]).toHaveFocus();
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "End",
+  });
+  fireEvent.keyDown(must(segmentButtons()[6], "segment button 6"), {
+    key: "Home",
+  });
+  expect(segmentButtons()[0]).toHaveFocus();
+  // Other keys are left to the browser.
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "a",
+  });
+  expect(segmentButtons()[0]).toHaveFocus();
+  // Escape at the top has nowhere to go.
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "Escape",
+  });
+  expect(segmentNames()).toHaveLength(7);
+
+  pressEnter(must(segmentButtons()[0], "segment button 0"));
+  expect(segmentNames()).toHaveLength(3);
+  // Focus follows into the new view, on its centre.
+  expect(segmentButtons()[0]).toHaveFocus();
+
+  fireEvent.keyDown(must(segmentButtons()[0], "segment button 0"), {
+    key: "Escape",
+  });
+  expect(segmentNames()).toHaveLength(7);
+  expect(segmentButtons()[0]).toHaveFocus();
+
+  fireEvent.blur(must(segmentButtons()[0], "segment button 0"));
+  expect(stats()).not.toBeInTheDocument();
+  expect(document.querySelector(".segment-focus-ring")).toBeNull();
+});
+
+test("a leaf pressed from the keyboard keeps its view and its focus", () => {
+  render(<Chart tree={tree} />);
+  pressEnter(must(segmentButtons()[2], "segment button 2"));
+
+  expect(segmentNames()).toHaveLength(7);
+  expect(segmentButtons()[2]).toHaveFocus();
+});
+
+test("zooms into a category from its button and back out from the zoom-out button", () => {
+  render(<Chart tree={tree} />);
+  const explore = screen.getByRole("button", {
+    name: "Explore Frameworks category",
+  });
+  act(() => explore.focus());
+  expect(stats()).toHaveTextContent("Frameworks");
+
+  pressEnter(explore);
+  expect(segmentNames()).toEqual([
     "Frameworks category, 1 skills",
     "React, level 5",
   ]);
+  const out = screen.getByRole("button", { name: "Zoom out from Frameworks" });
+  expect(out).toHaveFocus();
 
-  pressEnter(screen.getByRole("button", { name: "Zoom out from Frameworks" }));
-
-  expect(sectorNames()).toHaveLength(7);
-});
-
-test("marks the sunburst as a named data chart rather than imagery", () => {
-  render(<Chart tree={tree} />);
-  const chart = screen.getByRole("img", { name: "Skills sunburst chart" });
-  expect(chart).toHaveAttribute("data-graphic", "chart");
+  pressEnter(out);
+  expect(segmentNames()).toHaveLength(7);
 });

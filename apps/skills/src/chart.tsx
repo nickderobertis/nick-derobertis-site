@@ -1,39 +1,65 @@
 import type { SkillTree } from "@site/data-access-skills";
+import { useId, useRef } from "react";
 import { ChartControls } from "./chart-controls";
-import { arc } from "./chart-geometry";
+import { anchorOf, keyOf, placeLabel, type Segment } from "./chart-layout";
+import { ChartSegments } from "./chart-segments";
+import { ChartToolbar } from "./chart-toolbar";
 import { SkillDetails } from "./skill-details";
 import { useChartModel } from "./use-chart-model";
+import { useChartPointer } from "./use-chart-pointer";
+import { useSegmentGeometry } from "./use-segment-geometry";
 
-const COLORS: readonly string[] = [
-  "#267bb5",
-  "#ff7f0e",
-  "#2ca02c",
-  "#d62728",
-  "#9467bd",
-  "#8c564b",
-  "#df65b0",
-];
+/** A segment's name, written along it at the size that fits, or nothing when none does. */
+function SegmentLabel({ item }: { item: Segment }) {
+  const place = placeLabel(item);
+  if (!place) return null;
+  return (
+    <text
+      x={place.x}
+      y={place.y}
+      transform={`rotate(${place.rotate} ${place.x} ${place.y})`}
+      fontSize={place.size}
+      textLength={place.length}
+      lengthAdjust="spacingAndGlyphs"
+      textAnchor="middle"
+      dominantBaseline="central"
+      fill={item.ink}
+      className="segment-label"
+    >
+      {item.node.title}
+    </text>
+  );
+}
 
 /**
- * The sunburst. The inner ring is one sector per category and the outer ring is
- * its skills; drilling into a category redraws both rings from that category
- * alone, and every sector keeps the colour its category has at the top level so
- * a visitor who zoomed in still recognises where they are.
+ * The sunburst. At the top level the inner ring is the tree's categories and
+ * the outer ring the skills one level inside each; clicking or tapping a
+ * segment with children zooms into it, so it fills the centre with its own
+ * children around it, and clicking the centre zooms back out one level. Each
+ * zoom is animated unless the visitor asked for reduced motion. Each segment's
+ * name is written on it wherever it fits, and the label for the segment under
+ * the pointer, under the keyboard, or last tapped is drawn beside it.
  */
 export function Chart({ tree }: { tree: SkillTree }) {
-  const {
-    active,
-    orderedCategories,
-    categories,
-    focused,
-    setActive,
-    setFocused,
-    total,
-  } = useChartModel(tree);
-  let cursor = 0;
+  const model = useChartModel(tree);
+  const svg = useRef<SVGSVGElement>(null);
+  const chartPointer = useChartPointer(model);
+  const draw = useSegmentGeometry(model.path, model.zoom);
+  const instructionId = useId();
+  const zoom = model.zoom;
+  const viewKey = keyOf(model.path);
+  const ring = chartPointer.ring;
+  const shown = model.shown;
+
   return (
     <div className="chart-wrap">
+      <ChartToolbar
+        chart={svg}
+        hoverOn={model.hoverOn}
+        onToggleHover={model.toggleHover}
+      />
       <svg
+        ref={svg}
         className="skills-chart"
         viewBox="0 0 500 500"
         // Marks this inline SVG as a data chart, which the shell's
@@ -41,64 +67,62 @@ export function Chart({ tree }: { tree: SkillTree }) {
         data-graphic="chart"
         role="img"
         aria-label="Skills sunburst chart"
+        onPointerDown={chartPointer.pressed}
       >
-        {categories.map((category) => {
-          const colorIndex = orderedCategories.findIndex(
-            (item) => item.id === category.id,
-          );
-          const span = (Math.max(1, category.children.length) / total) * 359.9;
-          const start = cursor;
-          const end = cursor + span;
-          cursor = end;
-          const children = category.children.length
-            ? category.children
-            : [category];
-          return (
-            <g key={category.id}>
-              <path
-                d={arc(0, active ? 145 : 125, start, end)}
-                fill={COLORS[colorIndex]}
-                className="skill-sector category-sector"
-                aria-label={`${category.title} category, ${category.children.length} skills`}
-                onPointerEnter={() => setFocused(category)}
-                onPointerLeave={() => setFocused(null)}
-              />
-              {children.map((skill, index) => {
-                const childStart = start + (span * index) / children.length;
-                const childEnd = start + (span * (index + 1)) / children.length;
-                return (
-                  <path
-                    key={skill.id}
-                    d={arc(active ? 145 : 125, 245, childStart, childEnd)}
-                    fill={COLORS[colorIndex]}
-                    opacity="0.75"
-                    className="skill-sector"
-                    aria-label={`${skill.title}, level ${skill.level}`}
-                    onPointerEnter={() => setFocused(skill)}
-                    onPointerLeave={() => setFocused(null)}
-                  />
-                );
-              })}
-            </g>
-          );
-        })}
-        {active ? (
-          <text x="250" y="255" textAnchor="middle" className="chart-label">
-            {active.title}
-          </text>
+        {model.segments.map((item) => (
+          // biome-ignore lint/a11y/noStaticElementInteractions: the drawn chart is one image to assistive technology; every segment's keyboard and screen-reader route is its button in ChartSegments below.
+          <g
+            key={item.key}
+            className={
+              item.centre ? "skill-sector centre-sector" : "skill-sector"
+            }
+            onPointerEnter={(event) => chartPointer.entered(item, event)}
+            onPointerLeave={chartPointer.left}
+            onClick={() => chartPointer.clicked(item)}
+          >
+            <path d={draw(item)} fill={item.fill} stroke="#ffffff" />
+            {zoom ? null : <SegmentLabel item={item} />}
+          </g>
+        ))}
+        {ring ? (
+          <path
+            d={draw(ring)}
+            className="segment-focus-ring"
+            data-export="skip"
+            fill="none"
+          />
         ) : null}
       </svg>
-      <ChartControls
-        active={active}
-        categories={categories}
-        onSelect={(category) => setActive(active ? null : category)}
-        onSpotlight={setFocused}
+      <ChartSegments
+        segments={model.segments}
+        viewKey={viewKey}
+        describedBy={instructionId}
+        onActivate={(item) => model.activate(item, false)}
+        onEscape={model.zoomOut}
+        onFocusChange={chartPointer.focused}
       />
-      {focused ? <SkillDetails skill={focused} /> : null}
-      <p className="chart-instruction">
-        {active
-          ? `${active.title} expanded. Activate the center category to zoom out.`
-          : "Activate an inner category to drill down."}
+      <ChartControls
+        centre={model.centre}
+        centreKey={viewKey}
+        categories={model.categories}
+        onExplore={chartPointer.explore}
+        onZoomOut={model.zoomOut}
+        onSpotlight={model.setFocused}
+      />
+      {shown ? (
+        <SkillDetails
+          key={shown.key}
+          skill={shown.node}
+          anchor={anchorOf(shown)}
+          fill={shown.fill}
+          ink={shown.ink}
+          chart={svg}
+        />
+      ) : null}
+      <p className="chart-instruction" id={instructionId}>
+        {model.centre
+          ? `${model.centre.title} expanded. Click the centre, press Escape on the chart or use the Zoom out button to zoom out.`
+          : "Click a segment to zoom in. From the keyboard, Tab to the chart, move between segments with the arrow keys and press Enter to zoom in."}
       </p>
     </div>
   );

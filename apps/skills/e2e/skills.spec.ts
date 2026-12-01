@@ -253,16 +253,17 @@ test("standalone skills remote loads the shared design-system", async ({
 });
 
 for (const renderPath of renderPaths)
-  test(`${renderPath.name} keeps the live site's skills info marker, named by its note`, async ({
+  test(`${renderPath.name} keeps the live site's skills info marker, described by its note`, async ({
     page,
   }) => {
     await openSkills(page, renderPath.url);
     const options = page
       .getByRole("region", { name: "Skilled in…" })
       .getByRole("region", { name: "Skills options" });
-    const info = options.getByRole("img", {
-      name: /^Each segment is a skill, inside the category it is filed under/,
-    });
+    const info = options.getByRole("button", { name: "About this view" });
     await expect(info).toBeVisible();
+    await expect(info).toHaveAccessibleDescription(
+      /^Each segment is a skill, inside the category it is filed under/,
+    );
     await expectIcon(page, options, "circle-info");
   });

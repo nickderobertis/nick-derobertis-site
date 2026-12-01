@@ -1,38 +1,67 @@
 import type { SkillTreeNode } from "@site/data-access-skills";
+import { useReplacementFocus } from "./use-replacement-focus";
 
 /**
- * The chart's keyboard path. Every sector is drawn in SVG a pointer can hover
- * but a keyboard cannot reach, so each category also gets a button that both
- * drills the chart in and out and spotlights the same skill stats a hover does.
+ * The chart's category buttons. At the top level each category gets a button
+ * that zooms the chart into it; zoomed in, one button zooms back out a level.
+ * Pointing at or focusing a button shows the facts of the segment it names,
+ * beside that segment. A button pressed from the keyboard is replaced by the
+ * zoom it asked for, so focus moves to the button that replaces it.
  */
 export function ChartControls({
-  active,
+  centre,
+  centreKey,
   categories,
-  onSelect,
+  onExplore,
+  onZoomOut,
   onSpotlight,
 }: {
-  active: SkillTreeNode | null;
+  centre: SkillTreeNode | null;
+  /** The key of the segment `centre` is drawn as. */
+  centreKey: string;
   categories: readonly SkillTreeNode[];
-  onSelect: (category: SkillTreeNode) => void;
-  onSpotlight: (skill: SkillTreeNode | null) => void;
+  onExplore: (category: SkillTreeNode) => void;
+  onZoomOut: () => void;
+  onSpotlight: (key: string | null) => void;
 }) {
+  const { container, pressed } = useReplacementFocus(centreKey);
+  const clear = () => onSpotlight(null);
+
   return (
-    <div className="chart-keyboard-controls">
-      {categories.map((category) => (
+    <div className="chart-keyboard-controls" ref={container}>
+      {centre ? (
         <button
           type="button"
-          key={category.id}
-          onClick={() => onSelect(category)}
-          onFocus={() => onSpotlight(category)}
-          onBlur={() => onSpotlight(null)}
-          onPointerEnter={() => onSpotlight(category)}
-          onPointerLeave={() => onSpotlight(null)}
+          onClick={(event) => {
+            pressed(event);
+            onZoomOut();
+          }}
+          onFocus={() => onSpotlight(centreKey)}
+          onBlur={clear}
+          onPointerEnter={() => onSpotlight(centreKey)}
+          onPointerLeave={clear}
         >
-          {active
-            ? `Zoom out from ${category.title}`
-            : `Explore ${category.title} category`}
+          {`Zoom out from ${centre.title}`}
         </button>
-      ))}
+      ) : (
+        categories.map((category) => (
+          <button
+            type="button"
+            key={category.id}
+            value={category.id}
+            onClick={(event) => {
+              pressed(event);
+              onExplore(category);
+            }}
+            onFocus={() => onSpotlight(category.id)}
+            onBlur={clear}
+            onPointerEnter={() => onSpotlight(category.id)}
+            onPointerLeave={clear}
+          >
+            {`Explore ${category.title} category`}
+          </button>
+        ))
+      )}
     </div>
   );
 }
