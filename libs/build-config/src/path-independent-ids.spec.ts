@@ -281,6 +281,9 @@ describe("the group that names a share's chunk", () => {
     const pick = (selection: Parameters<typeof selects>[0]) =>
       [initial, lazy]
         .filter((chunk) =>
+          // rspack's Chunk wraps a native chunk and has no public constructor,
+          // so a chunk outside a compilation can only be a stand-in; `selects`
+          // reads nothing but the name and `canBeInitial` this one carries.
           selects(selection, chunk as Parameters<typeof selects>[1]),
         )
         .map((chunk) => chunk.name);
