@@ -34,7 +34,7 @@
         "js": {
           "async": [],
           "sync": [
-            "805.b6aefe279d9a1b78.js"
+            "805.f1fa9efbbecabeba.js"
           ]
         },
         "css": {
@@ -56,7 +56,7 @@
         "js": {
           "async": [],
           "sync": [
-            "138.35531ce7c02cda68.js"
+            "138.695ebb8680eeb83f.js"
           ]
         },
         "css": {
@@ -76,7 +76,7 @@
         "js": {
           "async": [],
           "sync": [
-            "main.3071ac7e8da5f486.js",
+            "main.c3c6d7dace37e03a.js",
             "remoteEntry.js"
           ]
         },
@@ -99,7 +99,7 @@
         "js": {
           "async": [],
           "sync": [
-            "main.3071ac7e8da5f486.js",
+            "main.c3c6d7dace37e03a.js",
             "remoteEntry.js"
           ]
         },
@@ -141,11 +141,11 @@
       "assets": {
         "js": {
           "sync": [
-            "__federation_expose_Page.ad5c08687607f39c.js"
+            "__federation_expose_Page.812d0fea62e8de0e.js"
           ],
           "async": [
             "6.3c02eb60583fc499.js",
-            "bio-content.f7bf077fa3148fae.js"
+            "bio-content.34f948a625019caa.js"
           ]
         },
         "css": {
