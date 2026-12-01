@@ -11,10 +11,10 @@ const contactNote =
  * note is the live site's, about the bars and hours its rows show; the chart
  * draws neither, so its note says what the chart does show.
  */
-const skillsInfo = {
+const skillsInfo: Record<"chart" | "dropdowns", string> = {
   chart: `Each segment is a skill, inside the category it is filed under; point at one, or focus a category's button, to see its experience, estimated hours and first use. ${contactNote}`,
   dropdowns: `The bars represent a self-evaluation of skill level from 1 to 5, and each row's Est. Hours is the estimated time spent using that skill. ${contactNote}`,
-} as const;
+};
 
 import { Chart } from "./chart";
 import { Dropdowns } from "./dropdowns";

@@ -1,8 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
-import softSkills from "./fixtures/unlisted-soft-skills.json" with {
-  type: "json",
-};
+import { unreachedSkillNames } from "./unreached-skills";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -71,8 +69,8 @@ for (const renderPath of renderPaths) {
       "Presentation category, 9 skills",
       "IoT category, 4 skills",
     ]);
-    // Every sector the chart draws is labelled, and none names one of the soft
-    // skills the CV files under Other but the live site never showed.
+    // Every sector the chart draws is labelled, and none names one of the
+    // skills no category leads to in the CV, which the live site never showed.
     const sectors = await page
       .getByLabel(/category, \d+ skills|, level \d$/)
       .evaluateAll((all) =>
@@ -83,14 +81,17 @@ for (const renderPath of renderPaths) {
         ),
       );
     expect(sectors).toHaveLength(209);
+    const unreached = unreachedSkillNames();
+    expect(unreached.length).toBeGreaterThan(0);
     expect(
-      softSkills.names.filter((name) => sectors.includes(name.toLowerCase())),
+      unreached.filter((name) => sectors.includes(name.toLowerCase())),
     ).toEqual([]);
-    for (const [name, count] of [
+    const explored: [category: string, skills: number][] = [
       ["Frameworks", 66],
       ["Presentation", 9],
       ["IoT", 4],
-    ] as const) {
+    ];
+    for (const [name, count] of explored) {
       await page
         .getByRole("button", { name: `Explore ${name} category` })
         .click();

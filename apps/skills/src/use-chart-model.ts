@@ -39,11 +39,19 @@ export function chartCategories(tree: SkillTree) {
 export function useChartModel(tree: SkillTree) {
   const [active, setActive] = useState<SkillTreeNode | null>(null);
   const [focused, setFocused] = useState<SkillTreeNode | null>(null);
-  const all = chartCategories(tree);
-  const categories = active ? [active] : all;
+  const orderedCategories = chartCategories(tree);
+  const categories = active ? [active] : orderedCategories;
   const total = categories.reduce(
     (count, category) => count + Math.max(1, category.children.length),
     0,
   );
-  return { active, all, categories, focused, setActive, setFocused, total };
+  return {
+    active,
+    orderedCategories,
+    categories,
+    focused,
+    setActive,
+    setFocused,
+    total,
+  };
 }

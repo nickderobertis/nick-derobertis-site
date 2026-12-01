@@ -118,7 +118,7 @@ export function buildSkillTree(skills: Skills): SkillTree {
     const node: SkillTreeNode = {
       children,
       experience: experienceLabel(skill.level),
-      firstUsed: starts.length > 0 ? (starts.sort()[0] as string) : null,
+      firstUsed: starts.sort()[0] ?? null,
       hours: skill.experience?.total_hours ?? null,
       id: skill.id,
       level: skill.level,

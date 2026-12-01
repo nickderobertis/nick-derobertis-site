@@ -139,8 +139,10 @@ async function build(root: string, withPlugin: boolean) {
   const emitted = Object.fromEntries(
     await Promise.all(
       scripts.map(
-        async (file) =>
-          [file, await readFile(join(output, file), "utf8")] as const,
+        async (file): Promise<[string, string]> => [
+          file,
+          await readFile(join(output, file), "utf8"),
+        ],
       ),
     ),
   );

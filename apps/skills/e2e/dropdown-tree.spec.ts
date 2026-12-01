@@ -2,9 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { contrastViolations } from "@site/e2e-harness";
 import live from "./fixtures/live-skill-rows.json" with { type: "json" };
-import softSkills from "./fixtures/unlisted-soft-skills.json" with {
-  type: "json",
-};
+import { liveCategories, unreachedSkillNames } from "./unreached-skills";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
 // workspace keeps each app's browser journeys on that app's own Nx e2e target
@@ -23,8 +21,11 @@ const renderPaths = [
   { name: "standalone remote", url: "remotes/skills/" },
 ];
 
-/** What every row's hours line reads, whether or not the CV records them. */
-const HOURS_LINE =
+/**
+ * What every row's facts line reads — its hours, then its first use — whether
+ * or not the CV records them.
+ */
+const HOURS_AND_FIRST_USE_LINE =
   /^(Est\. Hours: \d{1,3}(,\d{3})*|Hours not recorded), (First used: \d+ years ago|First use not recorded)$/;
 
 async function openDropdowns(page: Page, url: string) {
@@ -44,10 +45,12 @@ function branch(scope: Locator | Page, name: string) {
  * that name among the tree's top-level rows only.
  */
 function category(tree: Locator, name: string) {
-  // llmlint: ignore[e2e_uses_accessible_selectors] A role locator matches at any depth, and the same named row is nested inside another category too; only a child combinator says "a top-level row", so the rows are narrowed by it and then found by their accessible name.
-  return tree
-    .locator(":scope > li > button")
-    .filter({ hasText: new RegExp(`^${name} ?Level`) });
+  return (
+    tree
+      // llmlint: ignore[e2e_uses_accessible_selectors] A role locator matches at any depth, and the same named row is nested inside another category too, while a list's nesting depth has no accessible name or attribute to select by; only a child combinator says "a top-level row", so the rows are narrowed by it and then found by their accessible name.
+      .locator(":scope > li > button")
+      .filter({ hasText: new RegExp(`^${name} ?Level`) })
+  );
 }
 
 /** The rows a branch has opened beneath it. */
@@ -63,6 +66,46 @@ function row(list: Locator, name: string) {
     .first();
 }
 
+/** One row of the tree as the accessibility tree reads it. */
+interface RenderedRow {
+  readonly path: readonly string[];
+  readonly level: number;
+  readonly facts: string;
+}
+
+/**
+ * Reads every row of the tree, in order, from the tree's accessibility
+ * snapshot: each row is a list item whose button, or whose own text when it
+ * opens nothing, reads "<name> Level <n> of 5. <facts>", and its parent path
+ * is the rows whose lists it is nested in, as the snapshot indents them.
+ */
+function rowsOf(snapshot: string): RenderedRow[] {
+  const rows: RenderedRow[] = [];
+  const open: { indent: number; name: string }[] = [];
+  for (const line of snapshot.split("\n")) {
+    const entry =
+      /^( *)- (listitem: |'?button )"?(.*?)"?(?: \[expanded\])?'?:?$/.exec(
+        line,
+      );
+    if (!entry || !/ ?Level [1-5] of 5\./.test(entry[3] ?? "")) continue;
+    // A button sits one step inside its list item; a row that opens nothing
+    // is the list item itself. Both are measured from the list item.
+    const indent =
+      (entry[1]?.length ?? 0) - (entry[2]?.startsWith("listitem") ? 0 : 2);
+    const row = /^(.+?) ?Level ([1-5]) of 5\. ?(.+)$/.exec(entry[3] ?? "");
+    if (!row?.[1] || !row[2] || !row[3])
+      throw new Error(`Unreadable tree row: ${line}`);
+    while ((open.at(-1)?.indent ?? -1) >= indent) open.pop();
+    open.push({ indent, name: row[1] });
+    rows.push({
+      path: open.map((ancestor) => ancestor.name),
+      level: Number(row[2]),
+      facts: row[3],
+    });
+  }
+  return rows;
+}
+
 /**
  * Asserts a row shows its level bar drawn to its level and its hours line.
  * The bar is drawn for a sighted visitor and hidden from a screen reader,
@@ -73,11 +116,13 @@ async function expectRowFacts(item: Locator, level: number, hours: string) {
   // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader; what is asserted is that a sighted visitor sees it, drawn to that level's share, so it can only be reached by its class.
   const bar = item.locator(".skill-level-bar > span").first();
   await expect(bar).toBeVisible();
-  const share = await bar.evaluate(
-    (fill) =>
-      fill.getBoundingClientRect().width /
-      (fill.parentElement as HTMLElement).getBoundingClientRect().width,
-  );
+  const share = await bar.evaluate((fill) => {
+    const track = fill.parentElement;
+    if (!track) throw new Error("A level bar's fill sits outside its track");
+    return (
+      fill.getBoundingClientRect().width / track.getBoundingClientRect().width
+    );
+  });
   expect(share).toBeCloseTo(level / 5, 2);
   await expect(item.getByText(hours, { exact: true }).first()).toBeVisible();
 }
@@ -96,29 +141,11 @@ for (const renderPath of renderPaths) {
         );
         await closed.first().click();
       }
-      // llmlint: ignore[e2e_uses_accessible_selectors,tests_mirror_real_usage] The assertion is about the whole rendered hierarchy, over twelve hundred rows: one read of the page the browser rendered, walking each list item up through the lists it sits in, is what gives every row's parent path, where a locator per row would only give it a name.
-      const rendered = await tree.evaluate((root) =>
-        [...root.querySelectorAll("li")].map((item) => {
-          const path: string[] = [];
-          for (
-            let at: Element | null = item;
-            at && root.contains(at);
-            at = at.parentElement?.closest("li") ?? null
-          )
-            path.unshift(
-              at.querySelector(":scope > .skill-row .skill-row-name")
-                ?.textContent ?? "",
-            );
-          const facts = item.querySelector(":scope > .skill-row");
-          return {
-            path,
-            bar: (
-              facts?.querySelector(".skill-level-bar > span") as HTMLElement
-            )?.style.width,
-            hours: facts?.querySelector(".skill-row-facts")?.textContent,
-          };
-        }),
-      );
+      const rendered = rowsOf(await tree.ariaSnapshot());
+      // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader, so the width it is drawn at has no accessible surface; one read of every bar, in the order the rows are listed, is the narrowest that shows each row draws its own level.
+      const bars = await tree
+        .locator(".skill-level-bar > span")
+        .evaluateAll((fills) => fills.map((fill) => fill.style.width));
       const key = (path: readonly string[]) => path.join(" > ");
       // The categories, in the live dropdown view's order and case.
       expect(
@@ -130,19 +157,21 @@ for (const renderPath of renderPaths) {
       expect(rendered.map((r) => key(r.path)).sort()).toEqual(
         live.rows.map(key).sort(),
       );
-      // And every one of them shows a level bar and an hours line.
-      for (const { path, bar, hours } of rendered) {
-        expect(bar, key(path)).toMatch(/^(20|40|60|80|100)%$/);
-        expect(hours, key(path)).toMatch(HOURS_LINE);
-      }
-      // The soft skills the CV files under Other are not on the live site, and
-      // with every branch open, not one of them is named anywhere in the tree.
+      // And every one of them shows a level bar drawn to its level, and its
+      // hours and first-use line.
+      expect(bars).toEqual(rendered.map((r) => `${r.level * 20}%`));
+      for (const { path, facts } of rendered)
+        expect(facts, key(path)).toMatch(HOURS_AND_FIRST_USE_LINE);
+      // The skills no category leads to in the CV are not on the live site,
+      // and with every branch open, not one of them is named in the tree.
+      const unreached = unreachedSkillNames();
+      expect(unreached.length).toBeGreaterThan(0);
       const shown = new Set(
         rendered.flatMap((r) => r.path).map((name) => name.toLowerCase()),
       );
-      expect(
-        softSkills.names.filter((name) => shown.has(name.toLowerCase())),
-      ).toEqual([]);
+      expect(unreached.filter((name) => shown.has(name.toLowerCase()))).toEqual(
+        [],
+      );
     });
 
     test("keeps two branches open together, and its info marker describes their rows", async ({
@@ -340,20 +369,19 @@ for (const viewport of [
       }) => {
         const tree = await openDropdowns(page, renderPath.url);
         await page.getByRole("button", { name: "View Dropdowns" }).focus();
-        for (const name of live.rows
-          .filter((path) => path.length === 1)
-          .map(([name]) => name as string)) {
+        for (const name of liveCategories) {
           await page.keyboard.press("Tab");
           const row = category(tree, name);
           await expect(row).toBeFocused();
           const ring = await row.evaluate((element) => {
             const style = getComputedStyle(element);
+            const pane = element.closest("section");
+            if (!pane) throw new Error("A category row sits outside its pane");
             return {
               style: style.outlineStyle,
               width: Number.parseFloat(style.outlineWidth),
               color: style.outlineColor,
-              surface: getComputedStyle(element.closest("section") as Element)
-                .backgroundColor,
+              surface: getComputedStyle(pane).backgroundColor,
             };
           });
           expect(ring.style).toBe("solid");
