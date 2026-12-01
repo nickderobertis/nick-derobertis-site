@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectIcon, heldDataJourneys } from "@site/e2e-harness";
-import { liveSunburstCategories } from "./live-snapshot";
+import { liveChartCategoryAccessibleLabels } from "./live-snapshot";
 import { unreachedSkillNames } from "./unreached-skills";
 
 // llmlint: ignore-file[browser_journeys_run_against_the_built_app] This
@@ -62,7 +62,7 @@ for (const renderPath of renderPaths) {
       .evaluateAll((sectors) =>
         sectors.map((sector) => sector.getAttribute("aria-label")),
       );
-    expect(categories).toEqual(liveSunburstCategories);
+    expect(categories).toEqual(liveChartCategoryAccessibleLabels);
     // Every sector the chart draws is labelled, and none names one of the
     // skills no category leads to in the CV, which the live site never showed.
     const sectors = await page

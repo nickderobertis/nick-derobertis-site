@@ -12,10 +12,47 @@ import { ModuleFederationPlugin } from "@module-federation/enhanced/rspack";
 import { rspack } from "@rspack/core";
 import { afterAll, describe, expect, test } from "vitest";
 import {
+  federationSharesGroup,
   PathIndependentFederationIdsPlugin,
   pathIndependentName,
+  selects,
   shareChunkName,
 } from "./path-independent-ids";
+import { remoteConfig } from "./rspack-remote";
+
+/**
+ * The split-chunks options a remote's production build really runs with: one
+ * remote's own configuration, Nx's app plugin and this one included, handed to
+ * rspack the way a build task hands it over, so the groups read back are the
+ * ones Nx generated rather than a copy of them. Nx's plugin reads the project
+ * from the task environment and writes its groups only for a production
+ * build, so both are declared for the call and then put back.
+ */
+function generatedSplitChunks() {
+  const saved = {
+    NODE_ENV: process.env.NODE_ENV,
+    NX_TASK_TARGET_PROJECT: process.env.NX_TASK_TARGET_PROJECT,
+    NX_TASK_TARGET_TARGET: process.env.NX_TASK_TARGET_TARGET,
+  };
+  Object.assign(process.env, {
+    NODE_ENV: "production",
+    NX_TASK_TARGET_PROJECT: "awards",
+    NX_TASK_TARGET_TARGET: "build",
+  });
+  try {
+    const splitChunks = rspack(remoteConfig("awards")).options.optimization
+      .splitChunks;
+    if (typeof splitChunks !== "object" || !splitChunks.cacheGroups)
+      throw new Error("Nx's app plugin wrote no split-chunks groups");
+    return splitChunks.cacheGroups;
+  } finally {
+    for (const [key, value] of Object.entries(saved))
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+  }
+}
+
+const generated = generatedSplitChunks();
 
 /**
  * A miniature of one of this workspace's remotes: a container exposing a page,
@@ -100,12 +137,11 @@ async function build(root: string, withPlugin: boolean) {
     optimization: {
       moduleIds: "deterministic",
       chunkIds: "deterministic",
-      // Nx's app plugin writes these same groups into every remote's build.
+      // The `default` group Nx's app plugin writes into every remote's build,
+      // with no minimum size, since the fixture's modules are a few bytes.
       splitChunks: {
         minSize: 0,
-        cacheGroups: {
-          default: { chunks: "async", minChunks: 2, priority: 10 },
-        },
+        cacheGroups: { default: generated.default ?? false },
       },
     },
     plugins: [
@@ -212,6 +248,49 @@ describe("federation ids that do not depend on the checkout", () => {
     );
 
     expect(failure).toBeNull();
+  });
+});
+
+describe("the group that names a share's chunk", () => {
+  // If Nx changes the group it generates, this fails rather than leaving the
+  // companion claiming chunks that group no longer splits.
+  test("claims what Nx's generated default group splits, just before it", () => {
+    const nx = generated.default;
+    if (typeof nx !== "object")
+      throw new Error("Nx generated no default group");
+
+    expect(generated.federationShares).toMatchObject({
+      type: "consume-shared-module",
+      chunks: nx.chunks,
+      minChunks: nx.minChunks,
+      priority: (nx.priority ?? 0) + 1,
+    });
+  });
+
+  test("is not added where Nx wrote no default group to follow", () => {
+    expect(federationSharesGroup(false)).toBeUndefined();
+    expect(federationSharesGroup({})).toBeUndefined();
+    expect(
+      federationSharesGroup({ cacheGroups: { default: false } }),
+    ).toBeUndefined();
+  });
+
+  test("selects chunks the way a group's chunks option names them", () => {
+    const initial = { name: "main", canBeInitial: () => true };
+    const lazy = { name: "page", canBeInitial: () => false };
+    const pick = (selection: Parameters<typeof selects>[0]) =>
+      [initial, lazy]
+        .filter((chunk) =>
+          selects(selection, chunk as Parameters<typeof selects>[1]),
+        )
+        .map((chunk) => chunk.name);
+
+    expect(pick(undefined)).toEqual(["page"]);
+    expect(pick("async")).toEqual(["page"]);
+    expect(pick("initial")).toEqual(["main"]);
+    expect(pick("all")).toEqual(["main", "page"]);
+    expect(pick(/^ma/)).toEqual(["main"]);
+    expect(pick((chunk) => chunk.name === "page")).toEqual(["page"]);
   });
 });
 

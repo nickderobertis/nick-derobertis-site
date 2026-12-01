@@ -111,7 +111,11 @@ function rowsOf(snapshot: string): RenderedRow[] {
  * The bar is drawn for a sighted visitor and hidden from a screen reader,
  * which reads the level written beside it, so both are checked.
  */
-async function expectRowFacts(item: Locator, level: number, hours: string) {
+async function expectRowFacts(
+  item: Locator,
+  level: number,
+  factsLine: string,
+) {
   await expect(item).toContainText(`Level ${level} of 5.`);
   // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader; what is asserted is that a sighted visitor sees it, drawn to that level's share, so its track can only be reached by its class.
   const track = item.locator(".skill-level-bar").first();
@@ -125,7 +129,9 @@ async function expectRowFacts(item: Locator, level: number, hours: string) {
   if (!trackBox || !fillBox) throw new Error("A level bar is not laid out");
   const share = fillBox.width / trackBox.width;
   expect(share).toBeCloseTo(level / 5, 2);
-  await expect(item.getByText(hours, { exact: true }).first()).toBeVisible();
+  await expect(
+    item.getByText(factsLine, { exact: true }).first(),
+  ).toBeVisible();
 }
 
 for (const renderPath of renderPaths) {
@@ -143,7 +149,7 @@ for (const renderPath of renderPaths) {
         await closed.first().click();
       }
       const rendered = rowsOf(await tree.ariaSnapshot());
-      const bars = await tree
+      const barWidths = await tree
         // llmlint: ignore[e2e_uses_accessible_selectors] The level bar is decorative and aria-hidden, because the level it draws is written out for a screen reader, so the width it is drawn at has no accessible surface; one read of every bar, in the order the rows are listed, is the narrowest that shows each row draws its own level.
         .locator(".skill-level-bar > span")
         .evaluateAll((fills) => fills.map((fill) => fill.style.width));
@@ -160,7 +166,7 @@ for (const renderPath of renderPaths) {
       );
       // And every one of them shows a level bar drawn to its level, and its
       // hours and first-use line.
-      expect(bars).toEqual(rendered.map((r) => `${r.level * 20}%`));
+      expect(barWidths).toEqual(rendered.map((r) => `${r.level * 20}%`));
       for (const { path, facts } of rendered)
         expect(facts, key(path)).toMatch(HOURS_AND_FIRST_USE_LINE);
       // The skills no category leads to in the CV are not on the live site,
@@ -379,6 +385,9 @@ for (const viewport of [
         page,
       }) => {
         const tree = await openDropdowns(page, renderPath.url);
+        const surface = await page
+          .getByRole("region", { name: "Skills dropdown browser" })
+          .evaluate((pane) => getComputedStyle(pane).backgroundColor);
         await page.getByRole("button", { name: "View Dropdowns" }).focus();
         for (const name of liveCategories) {
           await page.keyboard.press("Tab");
@@ -386,18 +395,15 @@ for (const viewport of [
           await expect(row).toBeFocused();
           const ring = await row.evaluate((element) => {
             const style = getComputedStyle(element);
-            const pane = element.closest("section");
-            if (!pane) throw new Error("A category row sits outside its pane");
             return {
               style: style.outlineStyle,
               width: Number.parseFloat(style.outlineWidth),
               color: style.outlineColor,
-              surface: getComputedStyle(pane).backgroundColor,
             };
           });
           expect(ring.style).toBe("solid");
           expect(ring.width).toBeGreaterThanOrEqual(2);
-          expect(ring.color).not.toBe(ring.surface);
+          expect(ring.color).not.toBe(surface);
         }
       });
     });

@@ -3,6 +3,7 @@ import { sep } from "node:path";
 import type {
   Compiler,
   Module,
+  OptimizationSplitChunksCacheGroup,
   OptimizationSplitChunksCacheGroupTestFn,
 } from "@rspack/core";
 
@@ -83,29 +84,79 @@ export function shareChunkName(identifier: string) {
     : undefined;
 }
 
+/** The chunks a split-chunks group selects from, as its `chunks` option names them. */
+type ChunkSelection = OptimizationSplitChunksCacheGroup["chunks"];
+type GraphChunk = ReturnType<ChunkGraph["getModuleChunks"]>[number];
+
 /**
- * Whether Nx's `default` split-chunks group would put this consumed share into
- * a chunk with nothing else in it: it is consumed from at least two async
- * chunks, which is what that group requires, and no other module sits in
- * exactly the same async chunks, which is what that group would bundle it with.
- * Claiming only those keeps every chunk the build already had, so the one
- * thing taking them over changes is the name a chunk's id is hashed from.
+ * Whether `selection` -- a split-chunks group's `chunks` option, which rspack
+ * defaults to `async` -- picks `chunk`.
  */
-export function splitsAlone(module: Module, chunkGraph: ChunkGraph) {
-  const asyncChunks = (candidate: Module) =>
-    chunkGraph.getModuleChunks(candidate).filter((c) => !c.canBeInitial());
-  const own = asyncChunks(module);
+export function selects(selection: ChunkSelection, chunk: GraphChunk) {
+  if (typeof selection === "function") return selection(chunk);
+  if (selection instanceof RegExp) return selection.test(chunk.name ?? "");
+  if (selection === "all") return true;
+  if (selection === "initial") return chunk.canBeInitial();
+  return !chunk.canBeInitial();
+}
+
+/**
+ * Whether the split-chunks group `nx` would put this consumed share into a
+ * chunk with nothing else in it: it sits in at least the group's `minChunks`
+ * of the chunks the group selects, which is what that group requires, and no
+ * other module sits in exactly the same selected chunks, which is what that
+ * group would bundle it with. Claiming only those keeps every chunk the build
+ * already had, so the one thing taking them over changes is the name a
+ * chunk's id is hashed from.
+ */
+export function splitsAlone(
+  module: Module,
+  chunkGraph: ChunkGraph,
+  nx: Pick<OptimizationSplitChunksCacheGroup, "chunks" | "minChunks">,
+) {
+  const selected = (candidate: Module) =>
+    chunkGraph
+      .getModuleChunks(candidate)
+      .filter((chunk) => selects(nx.chunks, chunk));
+  const own = selected(module);
   const [first] = own;
-  if (first === undefined || own.length < 2) return false;
+  if (first === undefined || own.length < (nx.minChunks ?? 1)) return false;
   const identifier = module.identifier();
   return chunkGraph.getChunkModules(first).every((other) => {
     if (other.identifier() === identifier) return true;
-    const theirs = asyncChunks(other);
+    const theirs = selected(other);
     return (
       theirs.length !== own.length ||
       theirs.some((chunk) => !own.includes(chunk))
     );
   });
+}
+
+type SplitChunks = NonNullable<
+  Compiler["options"]["optimization"]
+>["splitChunks"];
+
+/**
+ * The split-chunks group that names the chunks `splitsAlone` picks out,
+ * derived from the `default` group Nx's app plugin wrote into `splitChunks`
+ * rather than restating it: the same `chunks` and `minChunks`, so it claims
+ * only what that group would have split, at one priority above it, so it
+ * claims them first. A build Nx wrote no such group into gets none.
+ */
+export function federationSharesGroup(splitChunks: SplitChunks) {
+  if (typeof splitChunks !== "object" || !splitChunks.cacheGroups) return;
+  const nx = splitChunks.cacheGroups.default;
+  if (typeof nx !== "object") return;
+  const group = {
+    type: "consume-shared-module",
+    chunks: nx.chunks,
+    minChunks: nx.minChunks,
+    priority: (nx.priority ?? 0) + 1,
+    test: (module: Module, { chunkGraph }: { chunkGraph: ChunkGraph }) =>
+      splitsAlone(module, chunkGraph, nx),
+    name: (module: Module) => shareChunkName(module.identifier()),
+  } satisfies OptimizationSplitChunksCacheGroup;
+  return { cacheGroups: splitChunks.cacheGroups, group };
 }
 
 /**
@@ -130,8 +181,8 @@ export function splitsAlone(module: Module, chunkGraph: ChunkGraph) {
  * own, so that chunk's id hashed its fallback's absolute path, and could take
  * the id an exposed page's chunk would otherwise have had. rspack offers no
  * hook to assign a chunk id, so this splits exactly those chunks — the ones
- * `splitsAlone` picks out — at a priority just above that group, and names
- * each after its share. Such a chunk carries no JavaScript, so its name
+ * `splitsAlone` picks out — through `federationSharesGroup`, read from that
+ * group, and names each after its share. Such a chunk carries no JavaScript, so its name
  * reaches no file; it only gives `deterministic` a name to hash. It must
  * therefore be listed after `NxAppRspackPlugin`, which replaces the whole
  * `optimization` it finds.
@@ -142,16 +193,10 @@ export class PathIndependentFederationIdsPlugin {
 
   apply(compiler: Compiler) {
     const root = this.root;
-    const splitChunks = compiler.options.optimization?.splitChunks;
-    if (typeof splitChunks === "object" && splitChunks.cacheGroups)
-      splitChunks.cacheGroups.federationShares = {
-        type: "consume-shared-module",
-        chunks: "async",
-        minChunks: 2,
-        priority: 11,
-        test: (module, { chunkGraph }) => splitsAlone(module, chunkGraph),
-        name: (module) => shareChunkName(module.identifier()),
-      };
+    const companion = federationSharesGroup(
+      compiler.options.optimization?.splitChunks,
+    );
+    if (companion) companion.cacheGroups.federationShares = companion.group;
     compiler.hooks.compilation.tap(
       "PathIndependentFederationIdsPlugin",
       (compilation) => {

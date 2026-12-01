@@ -21,12 +21,13 @@ export const liveCategories: string[] = live.rows
   .flat();
 
 /**
- * The live sunburst's category sectors, as the chart labels them: Plotly sizes
+ * The accessible labels of the live sunburst's category sectors, in the
+ * order the chart draws them: Plotly sizes
  * each category by the skills directly inside it and, by default, draws the
  * largest first, so the order is the snapshot's categories by that count, most
  * first, keeping the dropdown view's order between equals.
  */
-export const liveSunburstCategories: string[] = liveCategories
+export const liveChartCategoryAccessibleLabels: string[] = liveCategories
   .map((name) => ({
     name,
     count: live.rows.filter((path) => path.length === 2 && path[0] === name)
