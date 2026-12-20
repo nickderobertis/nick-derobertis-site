@@ -90,11 +90,11 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: nickderobertis/screencomp/.github/workflows/visual-docs-reusable.yml@v0.4.8
+    uses: nickderobertis/screencomp/.github/workflows/visual-docs-reusable.yml@v0.5.2
     with:
       projects: ${{ needs.affected.outputs.projects || '[]' }}
       container: mcr.microsoft.com/playwright:v1.65.1-noble
-      screencomp-version: v0.4.8
+      screencomp-version: v0.5.2
       gallery-title: Nick DeRobertis site visual docs
       fail-on-drift: true
       pages-repository: nickderobertis/nick-derobertis-site-visual-docs
