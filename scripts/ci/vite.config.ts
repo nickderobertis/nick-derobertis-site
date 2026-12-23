@@ -7,6 +7,7 @@ export default defineConfig({
   root: fileURLToPath(new URL("../..", import.meta.url)),
   test: {
     include: [
+      "scripts/ci/budget-results-workflow.spec.ts",
       "scripts/ci/ci-tools-contract.spec.ts",
       "scripts/ci/runtime-pins.spec.ts",
     ],

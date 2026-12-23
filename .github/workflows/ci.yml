@@ -25,6 +25,39 @@ jobs:
         run: just check
       - if: github.event_name == 'push'
         run: just check all
+      # Uploaded whatever the gate said, so budget-results also collects a failed
+      # check's figures. A range that reaches no budget saves no report.
+      # llmlint: ignore[changed_behavior_has_e2e] Uploading the saved budget report is CI wiring with no browser interface; budget-results-workflow.spec.ts fails when this upload is missing, skipped after a failure, or leaves the report out.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: budget-check-results-check
+          path: dist/budget-results/
+  # Collects what `check` saved and keeps the base branch's budget history. It runs
+  # no budget command and fails on no budget, so it is not a required check. Its
+  # group is per pull request or per pushed commit, so no push to master cancels
+  # or replaces another's collection.
+  budget-results:
+    needs: [check]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    concurrency:
+      group: budget-report-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: false
+    steps:
+      # Full history: onevcs proves each saved base commit's ancestry from it.
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # llmlint: ignore[changed_behavior_has_e2e] Collecting saved budget reports is CI wiring with no browser interface; budget-results-workflow.spec.ts holds this job to collect-only, its grants and its triggers, and the action's own journeys prove what it does with each report.
+      - uses: nickderobertis/onebudgetspec-github-action@v0.5.0
+        with:
+          token: ${{ github.token }}
+          collect-only: true
+          saved-results-artifacts: budget-check-results-*
   llmlint:
     runs-on: ubuntu-latest
     steps:
