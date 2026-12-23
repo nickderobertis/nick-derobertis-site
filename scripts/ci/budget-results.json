@@ -1,0 +1,64 @@
+{
+  "collector": {
+    "workflow": ".github/workflows/ci.yml",
+    "job": "budget-results"
+  },
+  "budgetFiles": [
+    {
+      "file": "scripts/perf/budgets.yaml",
+      "measurements": [
+        {
+          "project": "tooling-perf",
+          "target": "budgets",
+          "report": "dist/budget-results/tooling-perf.json",
+          "workflow": ".github/workflows/ci.yml",
+          "job": "check",
+          "runs": ["just check", "just check all"]
+        }
+      ],
+      "budgets": {
+        "route-image-transfer-bytes": "tooling-perf:budgets",
+        "lighthouse-home-mobile-performance": "tooling-perf:budgets",
+        "lighthouse-home-mobile-accessibility": "tooling-perf:budgets",
+        "lighthouse-home-mobile-best-practices": "tooling-perf:budgets",
+        "lighthouse-home-mobile-seo": "tooling-perf:budgets",
+        "lighthouse-home-desktop-performance": "tooling-perf:budgets",
+        "lighthouse-home-desktop-accessibility": "tooling-perf:budgets",
+        "lighthouse-home-desktop-best-practices": "tooling-perf:budgets",
+        "lighthouse-home-desktop-seo": "tooling-perf:budgets",
+        "lighthouse-bio-mobile-performance": "tooling-perf:budgets",
+        "lighthouse-bio-mobile-accessibility": "tooling-perf:budgets",
+        "lighthouse-bio-mobile-best-practices": "tooling-perf:budgets",
+        "lighthouse-bio-mobile-seo": "tooling-perf:budgets",
+        "lighthouse-bio-desktop-performance": "tooling-perf:budgets",
+        "lighthouse-bio-desktop-accessibility": "tooling-perf:budgets",
+        "lighthouse-bio-desktop-best-practices": "tooling-perf:budgets",
+        "lighthouse-bio-desktop-seo": "tooling-perf:budgets",
+        "lighthouse-research-mobile-performance": "tooling-perf:budgets",
+        "lighthouse-research-mobile-accessibility": "tooling-perf:budgets",
+        "lighthouse-research-mobile-best-practices": "tooling-perf:budgets",
+        "lighthouse-research-mobile-seo": "tooling-perf:budgets",
+        "lighthouse-research-desktop-performance": "tooling-perf:budgets",
+        "lighthouse-research-desktop-accessibility": "tooling-perf:budgets",
+        "lighthouse-research-desktop-best-practices": "tooling-perf:budgets",
+        "lighthouse-research-desktop-seo": "tooling-perf:budgets",
+        "lighthouse-software-mobile-performance": "tooling-perf:budgets",
+        "lighthouse-software-mobile-accessibility": "tooling-perf:budgets",
+        "lighthouse-software-mobile-best-practices": "tooling-perf:budgets",
+        "lighthouse-software-mobile-seo": "tooling-perf:budgets",
+        "lighthouse-software-desktop-performance": "tooling-perf:budgets",
+        "lighthouse-software-desktop-accessibility": "tooling-perf:budgets",
+        "lighthouse-software-desktop-best-practices": "tooling-perf:budgets",
+        "lighthouse-software-desktop-seo": "tooling-perf:budgets",
+        "lighthouse-courses-mobile-performance": "tooling-perf:budgets",
+        "lighthouse-courses-mobile-accessibility": "tooling-perf:budgets",
+        "lighthouse-courses-mobile-best-practices": "tooling-perf:budgets",
+        "lighthouse-courses-mobile-seo": "tooling-perf:budgets",
+        "lighthouse-courses-desktop-performance": "tooling-perf:budgets",
+        "lighthouse-courses-desktop-accessibility": "tooling-perf:budgets",
+        "lighthouse-courses-desktop-best-practices": "tooling-perf:budgets",
+        "lighthouse-courses-desktop-seo": "tooling-perf:budgets"
+      }
+    }
+  ]
+}

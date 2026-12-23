@@ -19,6 +19,14 @@
     },
     "test": {
       "executor": "nx:run-commands",
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/.github/workflows/*.yml",
+        "{workspaceRoot}/**/budgets.yaml",
+        "{workspaceRoot}/**/project.json",
+        "{workspaceRoot}/nx.json"
+      ],
       "options": {
         "command": "scripts/ci/run-tooling-target.sh ci test vitest run --reporter=dot --maxWorkers=1 --config scripts/ci/vite.config.ts"
       },
