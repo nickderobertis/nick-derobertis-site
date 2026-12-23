@@ -247,7 +247,7 @@ describe("just budgets", () => {
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      `budget ${domainBudget}: actual 400 bytes, budget 100 bytes`,
+      `${domainBudget}: 400 bytes, max 100 bytes, 300 bytes over`,
     );
     expect(result.stderr).toContain(
       "budgets: a project budget is over its threshold or could not be measured; fix what the report above names, then rerun just budgets all",
@@ -269,7 +269,7 @@ describe("just budgets", () => {
     expect(passed.status).toBe(0);
     expect(failed.status).toBe(1);
     expect(failed.stderr).toContain(
-      "budget site-root-bytes: actual 400 bytes, budget 100 bytes",
+      "site-root-bytes: 400 bytes, max 100 bytes, 300 bytes over",
     );
     expect(failed.stderr).toContain(
       "budgets: a budget in budgets.yaml is over its threshold or could not be measured; fix what the report above names, then rerun just budgets",
@@ -306,7 +306,7 @@ describe("just budgets", () => {
     expect(unreached.status).toBe(0);
     expect(reached.status).toBe(1);
     expect(reached.stderr).toContain(
-      `budget ${domainBudget}: actual 400 bytes`,
+      `${domainBudget}: 400 bytes, max 100 bytes`,
     );
     expect(reached.stderr).toContain(
       "budgets: a project budget is over its threshold or could not be measured; fix what the report above names, then rerun just budgets",
@@ -380,7 +380,7 @@ describe("just check runs the budgets", () => {
     expect(result.stderr).not.toContain("check: ");
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain(
-      "budget site-root-bytes: actual 400 bytes, budget 100 bytes",
+      "site-root-bytes: 400 bytes, max 100 bytes, 300 bytes over",
     );
   });
 
@@ -396,7 +396,9 @@ describe("just check runs the budgets", () => {
       "x nx run-many -t e2e,screenshot --all --parallel=3",
     ]);
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain(`budget ${domainBudget}: actual 400 bytes`);
+    expect(result.stderr).toContain(
+      `${domainBudget}: 400 bytes, max 100 bytes`,
+    );
     expect(result.stderr).toContain("rerun just budgets all");
   });
 });
