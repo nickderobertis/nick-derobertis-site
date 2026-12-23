@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { z } from "zod";
@@ -113,7 +113,14 @@ const workflowSchema = z.looseObject({
   jobs: z.record(z.string(), jobSchema),
 });
 
-const root = path.resolve(process.argv[2] ?? ".");
+const args = process.argv.slice(2);
+const root = path.resolve(args[0] ?? ".");
+if (args.length > 1 || !existsSync(path.join(root, "nx.json"))) {
+  console.error(
+    `verify-budget-results: expected at most one argument naming a workspace root that holds nx.json, got ${JSON.stringify(args)}; pass the workspace root or run it from there`,
+  );
+  process.exit(2);
+}
 const problems = [];
 
 function readParsed(file, schema, parse) {

@@ -94,6 +94,16 @@ describe("the committed budget-results wiring", () => {
 });
 
 describe("a planted wiring fault fails the check", () => {
+  it("refuses a root that is not a workspace", () => {
+    const empty = mkdtempSync(path.join(tmpdir(), "budget-results-empty."));
+    temporaryDirectories.push(empty);
+    const result = verify(empty);
+    expect(result.stderr).toContain(
+      "verify-budget-results: expected at most one argument naming a workspace root that holds nx.json",
+    );
+    expect(result.status).toBe(2);
+  });
+
   it("refuses a budgets file the list does not name", () => {
     const copy = committedWiring();
     mkdirSync(path.join(copy, "apps/bio"), { recursive: true });
