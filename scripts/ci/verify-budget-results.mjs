@@ -66,6 +66,7 @@ const budgetsFileSchema = z.looseObject({
 });
 const targetSchema = z.looseObject({
   cache: z.boolean().optional(),
+  inputs: z.array(z.union([z.string(), z.looseObject({})])).optional(),
   outputs: z.array(z.string()).optional(),
   options: z
     .looseObject({
@@ -286,6 +287,7 @@ function main() {
         );
 
   checkCollector(list, nx, workflows, [...measured.values()]);
+  checkOwnInputs(list, projects);
 }
 
 /** Returns the labels the measuring command always excludes. */
@@ -390,6 +392,34 @@ function checkMeasurement(file, measurement, projects, nx, workflows) {
   for (let index = 0; index < words.length - 1; index += 1)
     if (words[index] === "--exclude-label") excluded.push(words[index + 1]);
   return excluded;
+}
+
+/**
+ * The spec driving this verifier runs in tooling-ci's `test` target, which
+ * reaches a change only through the inputs it names. Those stay narrow, so
+ * tooling-ci's other specs do not run for unrelated changes, and so they must
+ * name each file whose wiring this verifier reads.
+ */
+function checkOwnInputs(list, projects) {
+  const owner = [...projects.values()].find(
+    (project) => project.root === path.dirname(listPath),
+  );
+  const inputs = owner?.targets?.test?.inputs ?? [];
+  const wanted = [
+    "{workspaceRoot}/**/budgets.yaml",
+    `{workspaceRoot}/${list.collector.workflow}`,
+    ...list.budgetFiles.flatMap((entry) =>
+      entry.measurements.flatMap((measurement) => [
+        `{workspaceRoot}/${measurement.workflow}`,
+        `{workspaceRoot}/${projects.get(measurement.project)?.root}/project.json`,
+      ]),
+    ),
+  ];
+  for (const input of new Set(wanted))
+    if (!inputs.includes(input))
+      problems.push(
+        `the test target in ${path.dirname(listPath)}/project.json does not take ${input} as an input, so a change to it would not rerun this check; add it`,
+      );
 }
 
 function checkCollector(list, nx, workflows, measurements) {

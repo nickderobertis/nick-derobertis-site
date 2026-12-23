@@ -198,6 +198,20 @@ describe("a planted wiring fault fails the check", () => {
     );
   });
 
+  it("refuses a measuring project the check's own target does not take as an input", () => {
+    const copy = committedWiring();
+    plant(
+      copy,
+      "scripts/ci/project.json",
+      '"{workspaceRoot}/scripts/perf/project.json"',
+      '"{workspaceRoot}/scripts/perf/package.json"',
+    );
+    expectRefused(
+      copy,
+      "the test target in scripts/ci/project.json does not take {workspaceRoot}/scripts/perf/project.json as an input",
+    );
+  });
+
   it("refuses a measuring job that does not upload its report", () => {
     const copy = committedWiring();
     plant(copy, ci, upload, "");

@@ -22,10 +22,9 @@
       "inputs": [
         "default",
         "^default",
-        "{workspaceRoot}/.github/workflows/*.yml",
+        "{workspaceRoot}/.github/workflows/ci.yml",
         "{workspaceRoot}/**/budgets.yaml",
-        "{workspaceRoot}/**/project.json",
-        "{workspaceRoot}/nx.json"
+        "{workspaceRoot}/scripts/perf/project.json"
       ],
       "options": {
         "command": "scripts/ci/run-tooling-target.sh ci test vitest run --reporter=dot --maxWorkers=1 --config scripts/ci/vite.config.ts"
