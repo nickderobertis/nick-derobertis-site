@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       # llmlint: ignore[changed_behavior_has_e2e] Collecting saved budget reports is CI wiring with no browser interface; budget-results-workflow.spec.ts holds this job to collect-only, its grants and its triggers, and the action's own journeys prove what it does with each report.
-      - uses: nickderobertis/onebudgetspec-github-action@v0.5.0
+      - uses: nickderobertis/onebudgetspec-github-action@v1
         with:
           token: ${{ github.token }}
           collect-only: true
